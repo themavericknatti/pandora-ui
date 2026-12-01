@@ -1524,4 +1524,66 @@
       display: none;
     }
   }
+
+  /* ----------------------------------------------------------------------
+     Reports Page (Cash Flow Bars & Breakdowns)
+     ---------------------------------------------------------------------- */
+  .reports-grid-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 48rem) {
+    .reports-grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .chart-bars {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .chart-row {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .chart-row-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+
+  .chart-track {
+    inline-size: 100%;
+    block-size: 0.65rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-surface-muted);
+    overflow: hidden;
+  }
+
+  .chart-fill {
+    block-size: 100%;
+    inline-size: var(--bar-pct, 50%);
+    border-radius: var(--radius-pill);
+    background-color: var(--brand-primary);
+    transition: inline-size 260ms ease;
+
+    &[data-tone="success"] {
+      background-color: var(--status-success);
+    }
+
+    &[data-tone="danger"] {
+      background-color: var(--status-danger);
+    }
+
+    &[data-tone="warning"] {
+      background-color: var(--brand-accent);
+    }
+  }
 }

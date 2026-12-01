@@ -801,9 +801,89 @@ function initSalesPage() {
   document.addEventListener("pb:sales-updated", refreshSalesStats);
 }
 
+function initReportsPage() {
+  const periodBtns = document.querySelectorAll("[data-report-period]");
+  const periodBadge = document.getElementById("report-period-badge");
+  const balanceEl = document.getElementById("wallet-balance");
+  const subEl = document.getElementById("wallet-submetrics");
+  const balanceToggleBtn = document.getElementById("toggle-balance-btn");
+  const marginPctEl = document.getElementById("report-margin-pct");
+  const taxEstEl = document.getElementById("report-tax-est");
+  const unpaidArEl = document.getElementById("report-unpaid-ar");
+  const marginTextEl = document.getElementById("report-margin-text");
+  const marginProgress = document.getElementById("report-margin-progress");
+  const expTotalLabel = document.getElementById("expense-total-label");
+  const exportBtn = document.getElementById("export-report-btn");
+
+  if (!periodBtns.length || !periodBadge) return;
+
+  const DATA = {
+    month: { label: "This Month", rev: 38978, exp: 12450, ar: 8420 },
+    "last-month": { label: "Last Month", rev: 34200, exp: 11100, ar: 2100 },
+    q4: { label: "Q4 2026", rev: 108450, exp: 34800, ar: 10520 },
+    ytd: { label: "Year to Date", rev: 412900, exp: 138400, ar: 12900 },
+  };
+
+  let activeKey = "month";
+
+  function renderPeriod(key) {
+    activeKey = key;
+    const d = DATA[key] || DATA.month;
+    const profit = d.rev - d.exp;
+    const margin = Math.round((profit / d.rev) * 100);
+    const tax = Math.round(profit * 0.15);
+
+    periodBadge.textContent = `Profit & Loss • ${d.label}`;
+    const rawBal = formatMoney(profit);
+    const rawSub = `Rev ${formatMoney(d.rev).replace(/\.00$/, "")} • Exp ${formatMoney(d.exp).replace(/\.00$/, "")}`;
+
+    if (balanceEl && subEl) {
+      balanceEl.dataset.raw = rawBal;
+      subEl.dataset.raw = rawSub;
+      const isHidden = balanceToggleBtn?.getAttribute("aria-pressed") === "true";
+      if (!isHidden) {
+        balanceEl.textContent = rawBal;
+        subEl.textContent = rawSub;
+      }
+    }
+
+    if (marginPctEl) marginPctEl.textContent = `${margin}%`;
+    if (taxEstEl) taxEstEl.textContent = formatMoney(tax).replace(/\.00$/, "");
+    if (unpaidArEl) unpaidArEl.textContent = formatMoney(d.ar).replace(/\.00$/, "");
+    if (marginTextEl) marginTextEl.textContent = `${margin}% net profit retained`;
+    if (marginProgress) {
+      marginProgress.value = margin;
+      marginProgress.textContent = `${margin}%`;
+    }
+    if (expTotalLabel) expTotalLabel.textContent = `${formatMoney(d.exp).replace(/\.00$/, "")} total`;
+  }
+
+  periodBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.reportPeriod || "month";
+      periodBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      renderPeriod(key);
+    });
+  });
+
+  exportBtn?.addEventListener("click", () => {
+    const d = DATA[activeKey] || DATA.month;
+    const profit = d.rev - d.exp;
+    const csv = `Period,Revenue,Expenses,Net Profit,Unpaid AR\n"${d.label}",${d.rev},${d.exp},${profit},${d.ar}\n`;
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `pandora-books-report-${activeKey}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+}
+
 initTheme();
 initBalancePrivacyToggle();
 initCatalogFilter();
 initRecordSale();
 initInventoryPage();
 initSalesPage();
+initReportsPage();
