@@ -52,7 +52,7 @@
             </a>
           </li>
           <li>
-            <a href="#invoices" class="sidebar-link">
+            <a href="sales.html" class="sidebar-link">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
               </svg>
@@ -361,7 +361,7 @@
         <section class="activity-card" id="activity" aria-labelledby="activity-heading">
           <div class="section-header">
             <h2 class="section-title" id="activity-heading">Recent Transactions</h2>
-            <a href="ledger.php" class="section-link">Full ledger</a>
+            <a href="sales.html" class="section-link">View all sales</a>
           </div>
 
           <ul class="activity-list" id="activity-list">
@@ -438,11 +438,11 @@
         </a>
       </li>
       <li>
-        <a href="#activity" class="bottom-nav-link">
+        <a href="sales.html" class="bottom-nav-link">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
           </svg>
-          <span>Invoices</span>
+          <span>Sales</span>
         </a>
       </li>
       <li>
@@ -472,45 +472,59 @@
     <form id="record-sale-form" class="sale-form" action="record-sale.php" method="POST" aria-labelledby="record-sale-title">
       <!-- PHP: <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>"> -->
 
-      <div class="form-field">
-        <label class="form-label" for="sale-customer">Customer Name <span aria-hidden="true">*</span></label>
-        <input
-          type="text"
-          id="sale-customer"
-          name="customer"
-          class="form-control"
-          autocomplete="name"
-          enterkeyhint="next"
-          placeholder="e.g. Acme Studio"
-          required
-        >
-      </div>
-
       <div class="form-row-2">
         <div class="form-field">
-          <label class="form-label" for="sale-item">Product / Service <span aria-hidden="true">*</span></label>
-          <select id="sale-item" name="item_sku" class="form-control" required>
-            <option value="SVC-204" data-price="145" data-name="Cloud Architecture Consulting">Cloud Architecture Consulting ($145/hr)</option>
-            <option value="SKU-1042" data-price="289" data-name="Wireless POS Terminal">Wireless POS Terminal ($289)</option>
-            <option value="SUB-089" data-price="450" data-name="Managed Hosting Retainer">Managed Hosting Retainer ($450/mo)</option>
-            <option value="SKU-3190" data-price="79" data-name="Ergonomic Aluminum Stand">Ergonomic Aluminum Stand ($79)</option>
-            <option value="SVC-512" data-price="1850" data-name="UX & Accessibility Audit">UX &amp; Accessibility Audit ($1,850)</option>
-          </select>
-        </div>
-
-        <div class="form-field">
-          <label class="form-label" for="sale-qty">Qty <span aria-hidden="true">*</span></label>
+          <label class="form-label" for="sale-customer">Customer Name <span aria-hidden="true">*</span></label>
           <input
             type="text"
-            id="sale-qty"
-            name="quantity"
+            id="sale-customer"
+            name="customer"
             class="form-control"
-            inputmode="numeric"
-            pattern="[1-9][0-9]*"
-            value="1"
-            enterkeyhint="done"
+            autocomplete="name"
+            enterkeyhint="next"
+            placeholder="e.g. Acme Studio"
             required
           >
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="sale-whatsapp">WhatsApp #</label>
+          <input
+            type="tel"
+            id="sale-whatsapp"
+            name="whatsapp"
+            class="form-control"
+            inputmode="tel"
+            autocomplete="tel"
+            placeholder="+1 555 0148"
+          >
+        </div>
+      </div>
+
+      <div class="line-items-group">
+        <div class="line-items-header">
+          <span class="form-label">Products &amp; Services</span>
+          <button type="button" class="add-line-btn" id="add-sale-line-btn">+ Add item</button>
+        </div>
+
+        <div id="sale-line-items" class="line-items-group">
+          <div class="line-item-row" data-line-row>
+            <select name="item_sku[]" class="form-control" data-line-select aria-label="Product or service" required>
+              <option value="SVC-204" data-price="145" data-name="Cloud Architecture Consulting">Cloud Architecture Consulting ($145/hr)</option>
+              <option value="SKU-1042" data-price="289" data-name="Wireless POS Terminal">Wireless POS Terminal ($289)</option>
+              <option value="SUB-089" data-price="450" data-name="Managed Hosting Retainer">Managed Hosting Retainer ($450/mo)</option>
+              <option value="SKU-3190" data-price="79" data-name="Ergonomic Aluminum Stand">Ergonomic Aluminum Stand ($79)</option>
+              <option value="SVC-512" data-price="1850" data-name="UX & Accessibility Audit">UX &amp; Accessibility Audit ($1,850)</option>
+            </select>
+            <div class="line-item-controls">
+              <input type="text" name="quantity[]" class="form-control" data-line-qty inputmode="numeric" pattern="[1-9][0-9]*" value="1" aria-label="Quantity" required>
+              <span class="line-subtotal" data-line-subtotal>$145.00</span>
+              <button type="button" class="icon-btn" data-remove-line aria-label="Remove item" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 

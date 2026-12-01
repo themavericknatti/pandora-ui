@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("pb-color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Sales &amp; Invoices — Pandora Books</title>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ====================================================================
+         PHP PARTIAL: partials/sidebar.php (Desktop >= 1120px)
+         ==================================================================== -->
+    <aside class="desktop-sidebar" aria-label="Desktop navigation">
+      <a href="index.html" class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>
+          </svg>
+        </span>
+        <span>Pandora Books</span>
+      </a>
+
+      <nav aria-label="Primary">
+        <ul class="sidebar-nav-list">
+          <li>
+            <a href="index.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+              </svg>
+              <span>Home</span>
+            </a>
+          </li>
+          <li>
+            <a href="inventory.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>
+              </svg>
+              <span>Inventory</span>
+            </a>
+          </li>
+          <li>
+            <a href="sales.html" class="sidebar-link" aria-current="page">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+              <span>Invoices &amp; Sales</span>
+            </a>
+          </li>
+          <li>
+            <a href="index.html#activity" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+              <span>Expenses</span>
+            </a>
+          </li>
+          <li>
+            <a href="#reports" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+              </svg>
+              <span>Reports</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-promo">
+        <p class="sidebar-promo-title">WhatsApp Invoicing</p>
+        <p class="sidebar-promo-desc">Send itemized receipts &amp; payment links to clients in one tap.</p>
+      </div>
+    </aside>
+
+    <!-- ====================================================================
+         MAIN COLUMN
+         ==================================================================== -->
+    <div class="app-main-column">
+
+      <!-- PHP PARTIAL: partials/header.php -->
+      <header class="app-header">
+        <div class="header-inner">
+          <div class="user-greeting">
+            <div class="avatar-badge" aria-hidden="true">AM</div>
+            <div class="greeting-text">
+              <span class="greeting-sub">Northstar Studio LLC</span>
+              <span class="greeting-name">Sales &amp; Invoices</span>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button
+              type="button"
+              class="icon-btn"
+              popovertarget="notifications-popover"
+              aria-label="Notifications"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+              </svg>
+              <span class="notif-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="icon-btn"
+              popovertarget="theme-popover"
+              aria-label="Appearance settings"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="notifications-popover" class="app-popover" popover="auto">
+        <h2 class="popover-title">Invoice Alerts</h2>
+        <p class="activity-date"><strong>#INV-2046 (Brightline Co.)</strong> is 3 days overdue. Send a WhatsApp reminder.</p>
+      </div>
+
+      <div id="theme-popover" class="app-popover" popover="auto">
+        <h2 class="popover-title">Display Theme</h2>
+        <div class="theme-segmented" role="group" aria-label="Color theme">
+          <button type="button" class="theme-option" data-theme-value="system" aria-pressed="true">System</button>
+          <button type="button" class="theme-option" data-theme-value="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-option" data-theme-value="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+
+      <main class="page-container">
+        <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);">Sales &amp; Invoices — Pandora Books</h1>
+
+        <!-- Search Section -->
+        <section class="search-section" aria-label="Search sales and invoices">
+          <search>
+            <form class="search-form" action="sales.php" method="get" id="home-search-form">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <label for="catalog-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);">Search by customer, invoice number, or item</label>
+              <input
+                id="catalog-search"
+                name="q"
+                type="search"
+                class="search-input"
+                placeholder="Search customer, #INV, or item..."
+              >
+              <button type="submit" class="search-submit">Search</button>
+            </form>
+          </search>
+        </section>
+
+        <!-- Live Status Toast -->
+        <div id="sale-status-toast" class="status-toast" role="status" aria-live="polite" hidden></div>
+
+        <!-- ================================================================
+             SALES SUMMARY BENTO
+             ================================================================ -->
+        <section class="hero-bento" aria-label="Sales overview">
+          <article class="wallet-card">
+            <div class="wallet-top">
+              <span class="wallet-tier">Monthly Sales • Dec 2026</span>
+              <button
+                type="button"
+                class="wallet-eye-btn"
+                id="toggle-balance-btn"
+                aria-pressed="false"
+                aria-label="Hide sales totals"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+                <span id="toggle-balance-label">Hide</span>
+              </button>
+            </div>
+
+            <div>
+              <p class="wallet-balance-label">Total Sales Recorded</p>
+              <p class="wallet-balance-amount" id="wallet-balance" data-raw="$38,978.00">$38,978.00</p>
+            </div>
+
+            <div class="wallet-footer">
+              <span class="wallet-points" id="wallet-submetrics" data-raw="Paid $30,558 • AR $8,420">Paid $30,558 • AR $8,420</span>
+              <button type="button" class="wallet-cta" data-open-sale>+ New Sale / Invoice</button>
+            </div>
+          </article>
+
+          <!-- Collection Status Panel -->
+          <div class="quick-panel">
+            <div class="stock-health-grid" role="group" aria-label="Filter by invoice status">
+              <button type="button" class="stock-stat-tile" data-quick-filter="paid">
+                <span class="stock-stat-value" data-tone="success" id="stat-paid">2</span>
+                <span class="stock-stat-label">Paid</span>
+              </button>
+              <button type="button" class="stock-stat-tile" data-quick-filter="pending">
+                <span class="stock-stat-value" data-tone="warning" id="stat-pending">1</span>
+                <span class="stock-stat-label">Pending AR</span>
+              </button>
+              <button type="button" class="stock-stat-tile" data-quick-filter="overdue">
+                <span class="stock-stat-value" data-tone="danger" id="stat-overdue">1</span>
+                <span class="stock-stat-label">Overdue</span>
+              </button>
+            </div>
+
+            <div class="reading-goal-box">
+              <div class="reading-goal-row">
+                <span>Collection Rate</span>
+                <span id="collection-rate-text">78% collected on time</span>
+              </div>
+              <progress class="reading-progress" value="78" max="100" aria-label="Collection rate">78%</progress>
+            </div>
+          </div>
+        </section>
+
+        <!-- Status Filter Pills -->
+        <section aria-label="Sales filters">
+          <div class="filter-bar" role="group" aria-label="Filter sales by status">
+            <button type="button" class="filter-pill" data-category="all" aria-pressed="true">All Sales</button>
+            <button type="button" class="filter-pill" data-category="paid" aria-pressed="false">Paid</button>
+            <button type="button" class="filter-pill" data-category="pending" aria-pressed="false">Pending (AR)</button>
+            <button type="button" class="filter-pill" data-category="overdue" aria-pressed="false">Overdue</button>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             SALES & WHATSAPP INVOICES LIST (PHP Loop Ready)
+             ================================================================ -->
+        <section class="catalog-section" aria-labelledby="sales-list-heading">
+          <div class="section-header">
+            <h2 class="section-title" id="sales-list-heading">Sales &amp; Invoices</h2>
+            <span class="item-sku" id="sales-count-label">4 records</span>
+          </div>
+
+          <div class="sales-list" id="sales-list">
+            <!-- Sale 1: Paid Multi-Item -->
+            <article
+              class="sale-record-card"
+              data-category="paid"
+              data-sale-card
+              data-inv="#INV-2050"
+              data-date="Today, 11:40 AM"
+              data-customer="Bluewave Cafe"
+              data-phone="15550148"
+              data-total="$723.00"
+              data-items='[{"name":"Wireless POS Terminal","qty":2,"subtotal":"$578.00"},{"name":"Cloud Architecture Consulting","qty":1,"subtotal":"$145.00"}]'
+            >
+              <div class="sale-record-top">
+                <span class="item-type-badge" data-tone="service" data-sale-badge>Paid • Card</span>
+                <span class="item-sku">#INV-2050 • Today, 11:40 AM</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">Bluewave Cafe</h3>
+                <p class="item-detail">Wireless POS Terminal ×2, Cloud Architecture Consulting ×1</p>
+              </div>
+              <div class="sale-record-actions">
+                <span class="item-price">$723.00</span>
+                <div class="sale-btn-group">
+                  <button type="button" class="item-action-btn" data-view-receipt>Receipt</button>
+                  <a
+                    class="whatsapp-btn"
+                    href="https://wa.me/15550148?text=*Northstar%20Studio%20LLC%20%E2%80%94%20Pandora%20Books*%0A*Receipt%20%23INV-2050*%0AStatus%3A%20Paid%20(Card)%0A%0ACustomer%3A%20Bluewave%20Cafe%0AItems%3A%0A%E2%80%A2%20Wireless%20POS%20Terminal%20%C3%972%20%E2%80%94%20%24578.00%0A%E2%80%A2%20Cloud%20Architecture%20Consulting%20%C3%971%20%E2%80%94%20%24145.00%0A%0A*Total%3A%20%24723.00*%0A%0AThank%20you%20for%20your%20business!"
+                    target="_blank"
+                    rel="noopener"
+                  >Send on WhatsApp</a>
+                </div>
+              </div>
+            </article>
+
+            <!-- Sale 2: Pending AR -->
+            <article
+              class="sale-record-card"
+              data-category="pending"
+              data-sale-card
+              data-inv="#INV-2049"
+              data-date="Yesterday, 3:15 PM"
+              data-customer="Acme Studio"
+              data-phone="15550192"
+              data-total="$2,008.00"
+              data-items='[{"name":"UX & Accessibility Audit","qty":1,"subtotal":"$1,850.00"},{"name":"Ergonomic Aluminum Stand","qty":2,"subtotal":"$158.00"}]'
+            >
+              <div class="sale-record-top">
+                <span class="item-type-badge" data-tone="warning" data-sale-badge>Pending (AR)</span>
+                <span class="item-sku">#INV-2049 • Yesterday, 3:15 PM</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">Acme Studio</h3>
+                <p class="item-detail">UX &amp; Accessibility Audit ×1, Ergonomic Aluminum Stand ×2</p>
+              </div>
+              <div class="sale-record-actions">
+                <span class="item-price">$2,008.00</span>
+                <div class="sale-btn-group">
+                  <button type="button" class="item-action-btn" data-view-receipt>Receipt</button>
+                  <button type="button" class="item-action-btn" data-mark-paid>Mark Paid</button>
+                  <a
+                    class="whatsapp-btn"
+                    href="https://wa.me/15550192?text=*Northstar%20Studio%20LLC%20%E2%80%94%20Pandora%20Books*%0A*Invoice%20%23INV-2049*%0AStatus%3A%20Pending%20(AR)%0A%0ACustomer%3A%20Acme%20Studio%0AItems%3A%0A%E2%80%A2%20UX%20%26%20Accessibility%20Audit%20%C3%971%20%E2%80%94%20%241%2C850.00%0A%E2%80%A2%20Ergonomic%20Aluminum%20Stand%20%C3%972%20%E2%80%94%20%24158.00%0A%0A*Total%20Due%3A%20%242%2C008.00*%0A%0APlease%20reply%20with%20your%20payment%20confirmation.%20Thank%20you!"
+                    target="_blank"
+                    rel="noopener"
+                  >Send on WhatsApp</a>
+                </div>
+              </div>
+            </article>
+
+            <!-- Sale 3: Paid -->
+            <article
+              class="sale-record-card"
+              data-category="paid"
+              data-sale-card
+              data-inv="#INV-2048"
+              data-date="Nov 29, 2026"
+              data-customer="Nova Retail"
+              data-phone="15550177"
+              data-total="$450.00"
+              data-items='[{"name":"Managed Hosting Retainer","qty":1,"subtotal":"$450.00"}]'
+            >
+              <div class="sale-record-top">
+                <span class="item-type-badge" data-tone="service" data-sale-badge>Paid • Transfer</span>
+                <span class="item-sku">#INV-2048 • Nov 29, 2026</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">Nova Retail</h3>
+                <p class="item-detail">Managed Hosting Retainer ×1</p>
+              </div>
+              <div class="sale-record-actions">
+                <span class="item-price">$450.00</span>
+                <div class="sale-btn-group">
+                  <button type="button" class="item-action-btn" data-view-receipt>Receipt</button>
+                  <a
+                    class="whatsapp-btn"
+                    href="https://wa.me/15550177?text=*Northstar%20Studio%20LLC%20%E2%80%94%20Pandora%20Books*%0A*Receipt%20%23INV-2048*%0AStatus%3A%20Paid%20(Transfer)%0A%0ACustomer%3A%20Nova%20Retail%0AItems%3A%0A%E2%80%A2%20Managed%20Hosting%20Retainer%20%C3%971%20%E2%80%94%20%24450.00%0A%0A*Total%3A%20%24450.00*%0A%0AThank%20you%20for%20your%20business!"
+                    target="_blank"
+                    rel="noopener"
+                  >Send on WhatsApp</a>
+                </div>
+              </div>
+            </article>
+
+            <!-- Sale 4: Overdue -->
+            <article
+              class="sale-record-card"
+              data-category="overdue"
+              data-sale-card
+              data-inv="#INV-2046"
+              data-date="Nov 25, 2026"
+              data-customer="Brightline Co."
+              data-phone="15550133"
+              data-total="$580.00"
+              data-items='[{"name":"Cloud Architecture Consulting","qty":4,"subtotal":"$580.00"}]'
+            >
+              <div class="sale-record-top">
+                <span class="item-type-badge" data-tone="danger" data-sale-badge>Overdue • 3d</span>
+                <span class="item-sku">#INV-2046 • Nov 25, 2026</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">Brightline Co.</h3>
+                <p class="item-detail">Cloud Architecture Consulting ×4 hrs</p>
+              </div>
+              <div class="sale-record-actions">
+                <span class="item-price">$580.00</span>
+                <div class="sale-btn-group">
+                  <button type="button" class="item-action-btn" data-view-receipt>Receipt</button>
+                  <button type="button" class="item-action-btn" data-mark-paid>Mark Paid</button>
+                  <a
+                    class="whatsapp-btn"
+                    href="https://wa.me/15550133?text=*Northstar%20Studio%20LLC%20%E2%80%94%20Pandora%20Books*%0A*Invoice%20%23INV-2046%20(Overdue)*%0AStatus%3A%20Overdue%20%E2%80%A2%203d%0A%0ACustomer%3A%20Brightline%20Co.%0AItems%3A%0A%E2%80%A2%20Cloud%20Architecture%20Consulting%20%C3%974%20%E2%80%94%20%24580.00%0A%0A*Total%20Due%3A%20%24580.00*%0A%0AFriendly%20reminder%20to%20settle%20this%20invoice.%20Thank%20you!"
+                    target="_blank"
+                    rel="noopener"
+                  >Remind on WhatsApp</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       PHP PARTIAL: partials/bottom-nav.php (Mobile & Tablet)
+       ==================================================================== -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <ul class="bottom-nav-list">
+      <li>
+        <a href="index.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          <span>Home</span>
+        </a>
+      </li>
+      <li>
+        <a href="inventory.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>
+          </svg>
+          <span>Inventory</span>
+        </a>
+      </li>
+      <li>
+        <a href="sales.html" class="bottom-nav-link" aria-current="page">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <span>Sales</span>
+        </a>
+      </li>
+      <li>
+        <a href="#reports" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span>Reports</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- ====================================================================
+       NATIVE <dialog>: Multi-Item Record Sale / Invoice Modal
+       ==================================================================== -->
+  <dialog id="record-sale-dialog" class="app-dialog" closedby="any" aria-labelledby="record-sale-title">
+    <div class="dialog-header">
+      <h2 class="dialog-title" id="record-sale-title">Record Sale / Invoice</h2>
+      <button type="button" class="icon-btn" id="close-sale-dialog" aria-label="Close record sale dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <form id="record-sale-form" class="sale-form" action="record-sale.php" method="POST" aria-labelledby="record-sale-title">
+      <div class="form-row-2">
+        <div class="form-field">
+          <label class="form-label" for="sale-customer">Customer Name <span aria-hidden="true">*</span></label>
+          <input type="text" id="sale-customer" name="customer" class="form-control" autocomplete="name" placeholder="e.g. Bluewave Cafe" required>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="sale-whatsapp">WhatsApp #</label>
+          <input type="tel" id="sale-whatsapp" name="whatsapp" class="form-control" inputmode="tel" autocomplete="tel" placeholder="+1 555 0148">
+        </div>
+      </div>
+
+      <div class="line-items-group">
+        <div class="line-items-header">
+          <span class="form-label">Products &amp; Services</span>
+          <button type="button" class="add-line-btn" id="add-sale-line-btn">+ Add item</button>
+        </div>
+
+        <div id="sale-line-items" class="line-items-group">
+          <div class="line-item-row" data-line-row>
+            <select name="item_sku[]" class="form-control" data-line-select aria-label="Product or service" required>
+              <option value="SVC-204" data-price="145" data-name="Cloud Architecture Consulting">Cloud Architecture Consulting ($145/hr)</option>
+              <option value="SKU-1042" data-price="289" data-name="Wireless POS Terminal">Wireless POS Terminal ($289)</option>
+              <option value="SUB-089" data-price="450" data-name="Managed Hosting Retainer">Managed Hosting Retainer ($450/mo)</option>
+              <option value="SKU-3190" data-price="79" data-name="Ergonomic Aluminum Stand">Ergonomic Aluminum Stand ($79)</option>
+              <option value="SVC-512" data-price="1850" data-name="UX & Accessibility Audit">UX &amp; Accessibility Audit ($1,850)</option>
+            </select>
+            <div class="line-item-controls">
+              <input type="text" name="quantity[]" class="form-control" data-line-qty inputmode="numeric" pattern="[1-9][0-9]*" value="1" aria-label="Quantity" required>
+              <span class="line-subtotal" data-line-subtotal>$145.00</span>
+              <button type="button" class="icon-btn" data-remove-line aria-label="Remove item" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <fieldset class="payment-fieldset">
+        <legend class="payment-legend">Payment Method</legend>
+        <div class="payment-options">
+          <label class="payment-option"><input type="radio" name="payment_method" value="Card" checked><span>Card</span></label>
+          <label class="payment-option"><input type="radio" name="payment_method" value="Cash"><span>Cash</span></label>
+          <label class="payment-option"><input type="radio" name="payment_method" value="Transfer"><span>Bank Transfer</span></label>
+          <label class="payment-option"><input type="radio" name="payment_method" value="Invoice"><span>Invoice (AR)</span></label>
+        </div>
+      </fieldset>
+
+      <div class="sale-summary-bar">
+        <span>Total Amount</span>
+        <span class="sale-total-amount" id="sale-total-preview">$145.00</span>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" id="cancel-sale-dialog">Cancel</button>
+        <button type="submit" class="btn-primary" id="submit-sale-btn">Record Sale • $145.00</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ====================================================================
+       NATIVE <dialog>: Digital Receipt / Sale Details Modal
+       ==================================================================== -->
+  <dialog id="receipt-dialog" class="app-dialog" closedby="any" aria-labelledby="receipt-dialog-title">
+    <div class="dialog-header">
+      <h2 class="dialog-title" id="receipt-dialog-title">Sale Receipt</h2>
+      <button type="button" class="icon-btn" id="close-receipt-dialog" aria-label="Close receipt">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="receipt-sheet">
+      <div class="receipt-brand-header">
+        <div>
+          <p class="item-title">Northstar Studio LLC</p>
+          <p class="item-detail">Powered by Pandora Books</p>
+        </div>
+        <span class="item-type-badge" id="receipt-status-badge">Paid</span>
+      </div>
+
+      <div class="receipt-meta-grid">
+        <div>
+          <span class="receipt-meta-label">Invoice #</span>
+          <span class="receipt-meta-value" id="receipt-inv">#INV-2050</span>
+        </div>
+        <div>
+          <span class="receipt-meta-label">Date</span>
+          <span class="receipt-meta-value" id="receipt-date">Today</span>
+        </div>
+        <div>
+          <span class="receipt-meta-label">Customer</span>
+          <span class="receipt-meta-value" id="receipt-customer">Bluewave Cafe</span>
+        </div>
+        <div>
+          <span class="receipt-meta-label">WhatsApp</span>
+          <span class="receipt-meta-value" id="receipt-phone">—</span>
+        </div>
+      </div>
+
+      <div class="receipt-lines" id="receipt-lines"></div>
+
+      <div class="sale-summary-bar">
+        <span>Total</span>
+        <span class="sale-total-amount" id="receipt-total">$0.00</span>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" id="print-receipt-btn">Print</button>
+        <button type="button" class="btn-secondary" id="copy-receipt-btn">Copy Text</button>
+        <a class="whatsapp-btn" id="receipt-whatsapp-link" href="https://wa.me/" target="_blank" rel="noopener">Send on WhatsApp</a>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

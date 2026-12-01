@@ -79,7 +79,7 @@ function initCatalogFilter() {
   const filterBtns = document.querySelectorAll(".filter-pill[data-category]");
   const searchInput = document.getElementById("catalog-search");
   const searchForm = document.getElementById("home-search-form");
-  const cards = document.querySelectorAll("#catalog-grid .item-card");
+  const cards = document.querySelectorAll("#catalog-grid .item-card, #sales-list .sale-record-card");
 
   let activeCategory = "all";
   let searchQuery = "";
@@ -127,6 +127,36 @@ function formatMoney(amount) {
   }).format(amount);
 }
 
+function formatWhatsAppReceipt(customer, invNumber, statusText, items, totalFormatted, isUnpaid) {
+  const heading = isUnpaid ? `*Invoice ${invNumber}*` : `*Receipt ${invNumber}*`;
+  const totalLabel = isUnpaid ? `*Total Due: ${totalFormatted}*` : `*Total: ${totalFormatted}*`;
+  const closing = isUnpaid
+    ? "Please reply with your payment confirmation. Thank you!"
+    : "Thank you for your business!";
+  const lines = items.map((item) => `• ${item.name} ×${item.qty} — ${item.subtotal}`).join("\n");
+
+  return [
+    "*Northstar Studio LLC — Pandora Books*",
+    heading,
+    `Status: ${statusText}`,
+    "",
+    `Customer: ${customer}`,
+    "Items:",
+    lines,
+    "",
+    totalLabel,
+    "",
+    closing,
+  ].join("\n");
+}
+
+function buildWhatsAppUrl(phone, customer, invNumber, statusText, items, totalFormatted, isUnpaid) {
+  const digits = (phone || "").replace(/\D/g, "");
+  const msg = formatWhatsAppReceipt(customer, invNumber, statusText, items, totalFormatted, isUnpaid);
+  const base = digits ? `https://wa.me/${digits}` : "https://wa.me/";
+  return `${base}?text=${encodeURIComponent(msg)}`;
+}
+
 function initRecordSale() {
   const dialog = document.getElementById("record-sale-dialog");
   const form = document.getElementById("record-sale-form");
@@ -135,8 +165,9 @@ function initRecordSale() {
   const cancelBtn = document.getElementById("cancel-sale-dialog");
 
   const customerInput = document.getElementById("sale-customer");
-  const itemSelect = document.getElementById("sale-item");
-  const qtyInput = document.getElementById("sale-qty");
+  const whatsappInput = document.getElementById("sale-whatsapp");
+  const lineItemsContainer = document.getElementById("sale-line-items");
+  const addLineBtn = document.getElementById("add-sale-line-btn");
   const totalPreview = document.getElementById("sale-total-preview");
   const submitBtn = document.getElementById("submit-sale-btn");
 
@@ -146,31 +177,93 @@ function initRecordSale() {
   const targetText = document.getElementById("revenue-target-text");
   const targetProgress = document.getElementById("revenue-target-progress");
   const activityList = document.getElementById("activity-list");
+  const salesList = document.getElementById("sales-list");
   const statusToast = document.getElementById("sale-status-toast");
 
-  if (!dialog || !form || !itemSelect || !qtyInput) return;
+  if (!dialog || !form || !lineItemsContainer) return;
 
+  const templateRow = lineItemsContainer.querySelector("[data-line-row]")?.cloneNode(true);
   let cashBalance = 42850;
   let arBalance = 8420;
   const apBalance = 3150;
   let monthlyRevenue = 38400;
   const monthlyGoal = 50000;
+  let invoiceSeq = 2051;
 
   function computeTotal() {
-    const selectedOption = itemSelect.options[itemSelect.selectedIndex];
-    const unitPrice = Number(selectedOption?.dataset.price || 0);
-    const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
-    const total = unitPrice * qty;
-    const formatted = formatMoney(total);
+    const rows = Array.from(lineItemsContainer.querySelectorAll("[data-line-row]"));
+    let grandTotal = 0;
+    const summaryParts = [];
+    const items = [];
+
+    rows.forEach((row) => {
+      const select = row.querySelector("[data-line-select]");
+      const qtyInput = row.querySelector("[data-line-qty]");
+      const subEl = row.querySelector("[data-line-subtotal]");
+      const removeBtn = row.querySelector("[data-remove-line]");
+
+      const opt = select?.options[select.selectedIndex];
+      const unitPrice = Number(opt?.dataset.price || 0);
+      const qty = Math.max(1, parseInt(qtyInput?.value || "1", 10) || 1);
+      const lineTotal = unitPrice * qty;
+      const lineFormatted = formatMoney(lineTotal);
+      grandTotal += lineTotal;
+
+      if (subEl) subEl.textContent = lineFormatted;
+      if (removeBtn) removeBtn.disabled = rows.length <= 1;
+
+      const name = opt?.dataset.name || "Item";
+      summaryParts.push(`${name} ×${qty}`);
+      items.push({ name, qty, subtotal: lineFormatted });
+    });
+
+    const formatted = formatMoney(grandTotal);
     if (totalPreview) totalPreview.textContent = formatted;
     if (submitBtn) submitBtn.textContent = `Record Sale • ${formatted}`;
-    return { total, qty, itemName: selectedOption?.dataset.name || "Item" };
+    return { total: grandTotal, formatted, itemsSummary: summaryParts.join(", "), items };
   }
+
+  function bindRowEvents(row) {
+    const select = row.querySelector("[data-line-select]");
+    const qtyInput = row.querySelector("[data-line-qty]");
+    const removeBtn = row.querySelector("[data-remove-line]");
+
+    select?.addEventListener("change", computeTotal);
+    qtyInput?.addEventListener("input", () => {
+      qtyInput.setCustomValidity("");
+      computeTotal();
+    });
+    qtyInput?.addEventListener("invalid", () => {
+      qtyInput.setCustomValidity("Please enter a quantity of 1 or more.");
+    });
+    removeBtn?.addEventListener("click", () => {
+      if (lineItemsContainer.querySelectorAll("[data-line-row]").length > 1) {
+        row.remove();
+        computeTotal();
+      }
+    });
+  }
+
+  lineItemsContainer.querySelectorAll("[data-line-row]").forEach(bindRowEvents);
+
+  addLineBtn?.addEventListener("click", () => {
+    if (!templateRow) return;
+    const newRow = templateRow.cloneNode(true);
+    const select = newRow.querySelector("[data-line-select]");
+    if (select && select.options.length > 1) {
+      const idx = lineItemsContainer.querySelectorAll("[data-line-row]").length % select.options.length;
+      select.selectedIndex = idx;
+    }
+    bindRowEvents(newRow);
+    lineItemsContainer.append(newRow);
+    computeTotal();
+  });
 
   openBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       if (btn.dataset.sku) {
-        itemSelect.value = btn.dataset.sku;
+        const firstSelect = lineItemsContainer.querySelector("[data-line-select]");
+        if (firstSelect) firstSelect.value = btn.dataset.sku;
       }
       computeTotal();
       dialog.showModal();
@@ -182,25 +275,19 @@ function initRecordSale() {
     btn?.addEventListener("click", () => dialog.close());
   });
 
-  itemSelect.addEventListener("change", computeTotal);
-  qtyInput.addEventListener("input", () => {
-    qtyInput.setCustomValidity("");
-    computeTotal();
-  });
-
-  qtyInput.addEventListener("invalid", () => {
-    qtyInput.setCustomValidity("Please enter a quantity of 1 or more.");
-  });
-
   form.addEventListener("submit", (event) => {
     // Prevent page reload on static demo; remove when wired to record-sale.php
     event.preventDefault();
     if (!form.reportValidity()) return;
 
-    const { total, qty, itemName } = computeTotal();
+    const { total, formatted, itemsSummary, items } = computeTotal();
     const customer = customerInput?.value.trim() || "Walk-in Customer";
+    const phone = whatsappInput?.value.trim() || "";
     const method = form.querySelector('input[name="payment_method"]:checked')?.value || "Card";
     const isInvoiceAR = method === "Invoice";
+    const statusText = isInvoiceAR ? "Pending (AR)" : `Paid (${method})`;
+    const invNumber = `#INV-${invoiceSeq++}`;
+    const waUrl = buildWhatsAppUrl(phone, customer, invNumber, statusText, items, formatted, isInvoiceAR);
 
     if (isInvoiceAR) {
       arBalance += total;
@@ -209,7 +296,7 @@ function initRecordSale() {
     }
     monthlyRevenue += total;
 
-    if (balanceEl && submetricsEl) {
+    if (balanceEl && submetricsEl && !salesList) {
       const rawBalance = formatMoney(cashBalance);
       const rawSub = `AR ${formatMoney(arBalance).replace(/\.00$/, "")} • AP ${formatMoney(apBalance).replace(/\.00$/, "")}`;
       balanceEl.dataset.raw = rawBalance;
@@ -245,7 +332,7 @@ function initRecordSale() {
 
       const title = document.createElement("p");
       title.className = "activity-title";
-      title.textContent = `${itemName} ×${qty} • ${customer}`;
+      title.textContent = `${invNumber} • ${customer} (${itemsSummary})`;
 
       const date = document.createElement("p");
       date.className = "activity-date";
@@ -257,18 +344,107 @@ function initRecordSale() {
       const amount = document.createElement("span");
       amount.className = "activity-amount";
       if (!isInvoiceAR) amount.dataset.type = "credit";
-      amount.textContent = `+${formatMoney(total)}`;
+      amount.textContent = `+${formatted}`;
 
       li.append(left, amount);
       activityList.prepend(li);
     }
 
+    if (salesList) {
+      const card = document.createElement("article");
+      card.className = "sale-record-card";
+      card.dataset.category = isInvoiceAR ? "pending" : "paid";
+      card.dataset.saleCard = "";
+      card.dataset.inv = invNumber;
+      card.dataset.date = "Just now";
+      card.dataset.customer = customer;
+      card.dataset.phone = phone;
+      card.dataset.total = formatted;
+      card.dataset.items = JSON.stringify(items);
+
+      const top = document.createElement("div");
+      top.className = "sale-record-top";
+      const badge = document.createElement("span");
+      badge.className = "item-type-badge";
+      badge.dataset.tone = isInvoiceAR ? "warning" : "service";
+      badge.dataset.saleBadge = "";
+      badge.textContent = isInvoiceAR ? "Pending (AR)" : `Paid • ${method}`;
+      const sku = document.createElement("span");
+      sku.className = "item-sku";
+      sku.textContent = `${invNumber} • Just now`;
+      top.append(badge, sku);
+
+      const meta = document.createElement("div");
+      meta.className = "item-meta";
+      const title = document.createElement("h3");
+      title.className = "item-title";
+      title.textContent = customer;
+      const detail = document.createElement("p");
+      detail.className = "item-detail";
+      detail.textContent = itemsSummary;
+      meta.append(title, detail);
+
+      const actions = document.createElement("div");
+      actions.className = "sale-record-actions";
+      const price = document.createElement("span");
+      price.className = "item-price";
+      price.textContent = formatted;
+      const btnGroup = document.createElement("div");
+      btnGroup.className = "sale-btn-group";
+
+      const receiptBtn = document.createElement("button");
+      receiptBtn.type = "button";
+      receiptBtn.className = "item-action-btn";
+      receiptBtn.dataset.viewReceipt = "";
+      receiptBtn.textContent = "Receipt";
+      btnGroup.append(receiptBtn);
+
+      if (isInvoiceAR) {
+        const markBtn = document.createElement("button");
+        markBtn.type = "button";
+        markBtn.className = "item-action-btn";
+        markBtn.dataset.markPaid = "";
+        markBtn.textContent = "Mark Paid";
+        btnGroup.append(markBtn);
+      }
+
+      const waLink = document.createElement("a");
+      waLink.className = "whatsapp-btn";
+      waLink.href = waUrl;
+      waLink.target = "_blank";
+      waLink.rel = "noopener";
+      waLink.textContent = "Send on WhatsApp";
+      btnGroup.append(waLink);
+
+      actions.append(price, btnGroup);
+      card.append(top, meta, actions);
+      salesList.prepend(card);
+      document.dispatchEvent(new CustomEvent("pb:sales-updated"));
+    }
+
     if (statusToast) {
-      statusToast.textContent = `Recorded sale: ${itemName} (×${qty}) for ${customer} — ${formatMoney(total)} via ${method}.`;
+      statusToast.replaceChildren();
+      const wrap = document.createElement("div");
+      wrap.className = "status-toast-inner";
+      const msgSpan = document.createElement("span");
+      msgSpan.textContent = `Recorded ${invNumber} for ${customer} — ${formatted} (${itemsSummary}).`;
+      const waToastLink = document.createElement("a");
+      waToastLink.className = "whatsapp-btn";
+      waToastLink.href = waUrl;
+      waToastLink.target = "_blank";
+      waToastLink.rel = "noopener";
+      waToastLink.textContent = "Send on WhatsApp";
+      wrap.append(msgSpan, waToastLink);
+      statusToast.append(wrap);
       statusToast.hidden = false;
     }
 
     form.reset();
+    // Reset to 1 row
+    const rows = lineItemsContainer.querySelectorAll("[data-line-row]");
+    rows.forEach((r, i) => {
+      if (i > 0) r.remove();
+    });
     computeTotal();
     dialog.close();
   });
@@ -499,8 +675,135 @@ function initInventoryPage() {
   }
 }
 
+function initSalesPage() {
+  const salesList = document.getElementById("sales-list");
+  if (!salesList) return;
+
+  const statPaid = document.getElementById("stat-paid");
+  const statPending = document.getElementById("stat-pending");
+  const statOverdue = document.getElementById("stat-overdue");
+  const countLabel = document.getElementById("sales-count-label");
+
+  function refreshSalesStats() {
+    const cards = Array.from(salesList.querySelectorAll("[data-sale-card]"));
+    let paid = 0;
+    let pending = 0;
+    let overdue = 0;
+    cards.forEach((c) => {
+      const cat = c.dataset.category || "";
+      if (cat === "paid") paid += 1;
+      else if (cat === "pending") pending += 1;
+      else if (cat === "overdue") overdue += 1;
+    });
+    if (statPaid) statPaid.textContent = String(paid);
+    if (statPending) statPending.textContent = String(pending);
+    if (statOverdue) statOverdue.textContent = String(overdue);
+    if (countLabel) countLabel.textContent = `${cards.length} records`;
+  }
+
+  const receiptDialog = document.getElementById("receipt-dialog");
+  const closeReceiptBtn = document.getElementById("close-receipt-dialog");
+  const copyReceiptBtn = document.getElementById("copy-receipt-btn");
+  const printReceiptBtn = document.getElementById("print-receipt-btn");
+  const receiptWaLink = document.getElementById("receipt-whatsapp-link");
+
+  let activeReceiptText = "";
+
+  closeReceiptBtn?.addEventListener("click", () => receiptDialog?.close());
+  printReceiptBtn?.addEventListener("click", () => window.print());
+
+  copyReceiptBtn?.addEventListener("click", async () => {
+    if (!activeReceiptText) return;
+    try {
+      await navigator.clipboard.writeText(activeReceiptText);
+      const orig = copyReceiptBtn.textContent;
+      copyReceiptBtn.textContent = "Copied!";
+      setTimeout(() => {
+        copyReceiptBtn.textContent = orig;
+      }, 1500);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  });
+
+  salesList.addEventListener("click", (event) => {
+    const viewBtn = event.target.closest("[data-view-receipt]");
+    if (viewBtn && receiptDialog) {
+      const card = viewBtn.closest("[data-sale-card]");
+      if (!card) return;
+
+      const inv = card.dataset.inv || "#INV";
+      const date = card.dataset.date || "Today";
+      const customer = card.dataset.customer || "Customer";
+      const phone = card.dataset.phone || "";
+      const total = card.dataset.total || "$0.00";
+      const badgeEl = card.querySelector("[data-sale-badge]");
+      const statusText = badgeEl?.textContent || "Paid";
+      const isUnpaid = card.dataset.category !== "paid";
+
+      let items = [];
+      try {
+        items = JSON.parse(card.dataset.items || "[]");
+      } catch {
+        items = [];
+      }
+
+      document.getElementById("receipt-inv").textContent = inv;
+      document.getElementById("receipt-date").textContent = date;
+      document.getElementById("receipt-customer").textContent = customer;
+      document.getElementById("receipt-phone").textContent = phone || "—";
+      document.getElementById("receipt-total").textContent = total;
+
+      const modalBadge = document.getElementById("receipt-status-badge");
+      if (modalBadge) {
+        modalBadge.textContent = statusText;
+        modalBadge.dataset.tone = badgeEl?.dataset.tone || "service";
+      }
+
+      const linesContainer = document.getElementById("receipt-lines");
+      if (linesContainer) {
+        linesContainer.replaceChildren();
+        items.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "receipt-line";
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = `${item.name} ×${item.qty}`;
+          const priceSpan = document.createElement("span");
+          priceSpan.className = "receipt-line-price";
+          priceSpan.textContent = item.subtotal;
+          row.append(nameSpan, priceSpan);
+          linesContainer.append(row);
+        });
+      }
+
+      activeReceiptText = formatWhatsAppReceipt(customer, inv, statusText, items, total, isUnpaid);
+      if (receiptWaLink) {
+        receiptWaLink.href = buildWhatsAppUrl(phone, customer, inv, statusText, items, total, isUnpaid);
+      }
+
+      receiptDialog.showModal();
+      return;
+    }
+
+    const markBtn = event.target.closest("[data-mark-paid]");
+    if (!markBtn) return;
+    const card = markBtn.closest("[data-sale-card]");
+    const badge = card?.querySelector("[data-sale-badge]");
+    if (!card || !badge) return;
+
+    card.dataset.category = "paid";
+    badge.dataset.tone = "service";
+    badge.textContent = "Paid • Marked";
+    markBtn.remove();
+    refreshSalesStats();
+  });
+
+  document.addEventListener("pb:sales-updated", refreshSalesStats);
+}
+
 initTheme();
 initBalancePrivacyToggle();
 initCatalogFilter();
 initRecordSale();
 initInventoryPage();
+initSalesPage();
