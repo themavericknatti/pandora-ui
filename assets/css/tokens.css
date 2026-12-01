@@ -1,0 +1,192 @@
+/* ==========================================================================
+   Pandora Books — Design Tokens (2026 Modern CSS)
+   Uses OKLCH perceptual colors, light-dark(), color-mix(in oklab, ...),
+   and prefers-color-scheme fallbacks for broad browser support.
+   ========================================================================== */
+
+@layer tokens {
+  :root {
+    /* Tell the browser we support both light and dark schemes */
+    color-scheme: light dark;
+
+    /* Sync CSS color-scheme with <meta name="color-scheme"> override */
+    &:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+    &:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+
+    /* ----------------------------------------------------------------------
+       Tier 1: Literal Palette (OKLCH for uniform perceived brightness)
+       Brand: Deep Royal Indigo + Warm Amber Gold (Editorial / Fintech feel)
+       ---------------------------------------------------------------------- */
+    --pb-indigo-600: oklch(45% 0.19 264);
+    --pb-indigo-500: oklch(53% 0.20 264);
+    --pb-indigo-400: oklch(68% 0.16 264);
+    --pb-indigo-300: oklch(78% 0.12 264);
+
+    --pb-gold-500: oklch(76% 0.15 75);
+    --pb-gold-400: oklch(83% 0.13 75);
+
+    --pb-emerald-600: oklch(54% 0.15 158);
+    --pb-emerald-400: oklch(73% 0.14 158);
+
+    --pb-rose-600: oklch(55% 0.19 18);
+    --pb-rose-400: oklch(72% 0.16 18);
+
+    /* Neutrals (subtle cool slate tint) */
+    --pb-slate-50: oklch(98.5% 0.004 264);
+    --pb-slate-100: oklch(96% 0.007 264);
+    --pb-slate-200: oklch(91.5% 0.01 264);
+    --pb-slate-300: oklch(84% 0.014 264);
+    --pb-slate-500: oklch(55% 0.018 264);
+    --pb-slate-700: oklch(36% 0.02 264);
+    --pb-slate-800: oklch(25% 0.02 264);
+    --pb-slate-900: oklch(18% 0.022 264);
+    --pb-slate-950: oklch(13% 0.02 264);
+
+    /* ----------------------------------------------------------------------
+       Tier 2: Semantic Tokens (Fallback values for light mode first)
+       ---------------------------------------------------------------------- */
+    --bg-canvas: var(--pb-slate-50);
+    --bg-surface: oklch(100% 0 0);
+    --bg-surface-elevated: oklch(100% 0 0);
+    --bg-surface-muted: var(--pb-slate-100);
+    --bg-glass: oklch(100% 0 0 / 0.82);
+
+    --text-primary: var(--pb-slate-900);
+    --text-secondary: var(--pb-slate-700);
+    --text-muted: var(--pb-slate-500);
+    --text-on-brand: oklch(99% 0.005 264);
+
+    --brand-primary: var(--pb-indigo-600);
+    --brand-primary-hover: var(--pb-indigo-500);
+    --brand-accent: var(--pb-gold-500);
+
+    --status-success: var(--pb-emerald-600);
+    --status-danger: var(--pb-rose-600);
+
+    --border-subtle: var(--pb-slate-200);
+    --border-strong: var(--pb-slate-300);
+
+    --scrollbar-track: var(--pb-slate-100);
+    --scrollbar-thumb: var(--pb-slate-500);
+
+    /* Fallback for browsers without light-dark() */
+    @media (prefers-color-scheme: dark) {
+      --bg-canvas: var(--pb-slate-950);
+      --bg-surface: var(--pb-slate-900);
+      --bg-surface-elevated: var(--pb-slate-800);
+      --bg-surface-muted: oklch(21% 0.02 264);
+      --bg-glass: oklch(18% 0.022 264 / 0.82);
+
+      --text-primary: var(--pb-slate-50);
+      --text-secondary: var(--pb-slate-300);
+      --text-muted: oklch(74% 0.014 264);
+      --text-on-brand: var(--pb-slate-950);
+
+      --brand-primary: var(--pb-indigo-400);
+      --brand-primary-hover: var(--pb-indigo-300);
+      --brand-accent: var(--pb-gold-400);
+
+      --status-success: var(--pb-emerald-400);
+      --status-danger: var(--pb-rose-400);
+
+      --border-subtle: oklch(27% 0.02 264);
+      --border-strong: oklch(36% 0.024 264);
+
+      --scrollbar-track: var(--pb-slate-900);
+      --scrollbar-thumb: oklch(58% 0.02 264);
+    }
+
+    /* Modern light-dark() tokens (automatically react to color-scheme toggle) */
+    @supports (color: light-dark(white, black)) {
+      --bg-canvas: light-dark(var(--pb-slate-50), var(--pb-slate-950));
+      --bg-surface: light-dark(oklch(100% 0 0), var(--pb-slate-900));
+      --bg-surface-elevated: light-dark(oklch(100% 0 0), var(--pb-slate-800));
+      --bg-surface-muted: light-dark(var(--pb-slate-100), oklch(21% 0.02 264));
+      --bg-glass: light-dark(oklch(100% 0 0 / 0.82), oklch(18% 0.022 264 / 0.82));
+
+      --text-primary: light-dark(var(--pb-slate-900), var(--pb-slate-50));
+      --text-secondary: light-dark(var(--pb-slate-700), var(--pb-slate-300));
+      --text-muted: light-dark(var(--pb-slate-500), oklch(74% 0.014 264));
+      --text-on-brand: light-dark(oklch(99% 0.005 264), var(--pb-slate-950));
+
+      --brand-primary: light-dark(var(--pb-indigo-600), var(--pb-indigo-400));
+      --brand-primary-hover: light-dark(var(--pb-indigo-500), var(--pb-indigo-300));
+      --brand-accent: light-dark(var(--pb-gold-500), var(--pb-gold-400));
+
+      --status-success: light-dark(var(--pb-emerald-600), var(--pb-emerald-400));
+      --status-danger: light-dark(var(--pb-rose-600), var(--pb-rose-400));
+
+      --border-subtle: light-dark(var(--pb-slate-200), oklch(27% 0.02 264));
+      --border-strong: light-dark(var(--pb-slate-300), oklch(36% 0.024 264));
+
+      --scrollbar-track: light-dark(var(--pb-slate-100), var(--pb-slate-900));
+      --scrollbar-thumb: light-dark(var(--pb-slate-500), oklch(58% 0.02 264));
+    }
+
+    /* Dynamic tints via color-mix(in oklab, ...) — never in oklch with neutrals */
+    --brand-soft: color-mix(in oklab, var(--brand-primary) 13%, transparent);
+    --brand-soft-hover: color-mix(in oklab, var(--brand-primary) 22%, transparent);
+    --success-soft: color-mix(in oklab, var(--status-success) 14%, transparent);
+    --accent-soft: color-mix(in oklab, var(--brand-accent) 18%, transparent);
+
+    /* Native browser UI theming */
+    accent-color: var(--brand-primary);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+
+    /* ----------------------------------------------------------------------
+       Tier 3: Typography, Spacing, Radii & Elevation
+       ---------------------------------------------------------------------- */
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-serif: Georgia, "Times New Roman", serif;
+
+    /* Fluid typography (max <= 2.5x min for WCAG 1.4.4 zoom compliance) */
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+    --text-xl: clamp(1.25rem, 1.1rem + 0.75vw, 1.625rem);
+    --text-2xl: clamp(1.5rem, 1.25rem + 1.2vw, 2.25rem);
+
+    --radius-sm: 0.625rem;
+    --radius-md: 1rem;
+    --radius-lg: 1.375rem;
+    --radius-xl: 1.75rem;
+    --radius-pill: 9999px;
+
+    --shadow-sm: 0 1px 2px oklch(15% 0.02 264 / 0.06);
+    --shadow-md: 0 8px 24px -6px oklch(15% 0.03 264 / 0.12), 0 2px 6px -2px oklch(15% 0.02 264 / 0.06);
+    --shadow-card: 0 16px 36px -10px oklch(30% 0.14 264 / 0.28);
+
+    /* Touch target sizing (44px on touch, 24px+ on pointer) */
+    --target-size: 36px;
+    --bottom-nav-height: 4.25rem;
+    --sidebar-width: 15.5rem;
+  }
+
+  @media (pointer: coarse) {
+    :root {
+      --target-size: 44px;
+    }
+  }
+
+  /* Forced Colors Mode (Windows High Contrast) */
+  @media (forced-colors: active) {
+    :root {
+      --bg-canvas: Canvas;
+      --bg-surface: Canvas;
+      --bg-surface-elevated: Canvas;
+      --bg-surface-muted: Canvas;
+      --text-primary: CanvasText;
+      --text-secondary: CanvasText;
+      --text-muted: GrayText;
+      --brand-primary: Highlight;
+      --text-on-brand: HighlightText;
+      --border-subtle: CanvasText;
+      --border-strong: CanvasText;
+    }
+  }
+}
