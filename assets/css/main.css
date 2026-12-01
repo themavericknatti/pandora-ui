@@ -1189,4 +1189,119 @@
     font-size: var(--text-sm);
     font-weight: 600;
   }
+
+  /* ----------------------------------------------------------------------
+     Inventory Page Components (Stock Health, Margin & Stepper)
+     ---------------------------------------------------------------------- */
+  .stock-health-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .stock-stat-tile {
+    padding: 0.8rem 0.65rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-surface-muted);
+    border: 1px solid var(--border-subtle);
+    display: grid;
+    gap: 0.2rem;
+    text-align: start;
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease;
+
+    &:hover {
+      border-color: var(--brand-primary);
+    }
+  }
+
+  .stock-stat-value {
+    font-size: var(--text-xl);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+
+    &[data-tone="warning"] {
+      color: light-dark(oklch(50% 0.15 65), oklch(82% 0.13 75));
+    }
+
+    &[data-tone="danger"] {
+      color: var(--status-danger);
+    }
+
+    &[data-tone="success"] {
+      color: var(--status-success);
+    }
+  }
+
+  .stock-stat-label {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .inventory-pricing {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .inventory-margin {
+    color: var(--status-success);
+    font-weight: 700;
+  }
+
+  .stock-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-surface-muted);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .stepper-btn {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    min-block-size: 1.75rem;
+    border-radius: var(--radius-pill);
+    border: 0;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    font-weight: 700;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+
+    &:hover:not(:disabled) {
+      background-color: var(--brand-soft);
+      color: var(--brand-primary);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+
+  .stepper-count {
+    min-inline-size: 1.75rem;
+    text-align: center;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .item-type-badge[data-tone="danger"] {
+    background-color: color-mix(in oklab, var(--status-danger) 15%, transparent);
+    color: var(--status-danger);
+  }
+
+  .form-field[hidden] {
+    display: none;
+  }
 }

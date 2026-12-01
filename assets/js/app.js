@@ -274,7 +274,233 @@ function initRecordSale() {
   });
 }
 
+function initInventoryPage() {
+  const grid = document.getElementById("catalog-grid");
+  const statLow = document.getElementById("stat-low-stock");
+  const statOut = document.getElementById("stat-out-stock");
+  const statServices = document.getElementById("stat-services");
+  const availText = document.getElementById("availability-text");
+  const availProgress = document.getElementById("availability-progress");
+  const visibleLabel = document.getElementById("visible-count-label");
+  const quickFilters = document.querySelectorAll("[data-quick-filter]");
+  const filterBtns = document.querySelectorAll(".filter-pill[data-category]");
+  const toast = document.getElementById("inventory-status-toast");
+
+  const addDialog = document.getElementById("add-item-dialog");
+  const addForm = document.getElementById("add-item-form");
+  const openAddBtn = document.getElementById("open-add-item-btn");
+  const closeAddBtn = document.getElementById("close-add-item");
+  const cancelAddBtn = document.getElementById("cancel-add-item");
+  const stockQtyField = document.getElementById("stock-qty-field");
+  const costPriceField = document.getElementById("cost-price-field");
+
+  if (!grid || !statLow) return;
+
+  function refreshInventoryStats() {
+    const cards = Array.from(grid.querySelectorAll(".item-card"));
+    let low = 0;
+    let out = 0;
+    let services = 0;
+
+    cards.forEach((card) => {
+      const cats = (card.dataset.category || "").split(/\s+/);
+      if (cats.includes("low-stock")) low += 1;
+      if (cats.includes("out-of-stock")) out += 1;
+      if (cats.includes("service")) services += 1;
+    });
+
+    const total = cards.length;
+    const available = total - out;
+    const pct = total ? Math.round((available / total) * 100) : 100;
+
+    statLow.textContent = String(low);
+    if (statOut) statOut.textContent = String(out);
+    if (statServices) statServices.textContent = String(services);
+    if (availText) availText.textContent = `${available} of ${total} items available (${pct}%)`;
+    if (availProgress) {
+      availProgress.value = pct;
+      availProgress.textContent = `${pct}%`;
+    }
+    if (visibleLabel) visibleLabel.textContent = `${total} items`;
+  }
+
+  function bindStepper(card) {
+    const countEl = card.querySelector("[data-stock-count]");
+    const badgeEl = card.querySelector("[data-stock-badge]");
+    const decBtn = card.querySelector('[data-step="-1"]');
+    const reorderAt = Number(card.dataset.reorder || 10);
+
+    card.querySelectorAll(".stepper-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!countEl || !badgeEl) return;
+        const delta = Number(btn.dataset.step || 0);
+        const nextQty = Math.max(0, Number(countEl.textContent || 0) + delta);
+        countEl.textContent = String(nextQty);
+        if (decBtn) decBtn.disabled = nextQty === 0;
+
+        if (nextQty === 0) {
+          card.dataset.category = "product out-of-stock";
+          badgeEl.dataset.tone = "danger";
+          badgeEl.textContent = "Out of Stock";
+        } else if (nextQty <= reorderAt) {
+          card.dataset.category = "product low-stock";
+          badgeEl.dataset.tone = "warning";
+          badgeEl.textContent = "Low Stock";
+        } else {
+          card.dataset.category = "product";
+          delete badgeEl.dataset.tone;
+          badgeEl.textContent = "In Stock";
+        }
+        refreshInventoryStats();
+      });
+    });
+  }
+
+  grid.querySelectorAll(".item-card[data-stock-item]").forEach(bindStepper);
+
+  quickFilters.forEach((tile) => {
+    tile.addEventListener("click", () => {
+      const targetCat = tile.dataset.quickFilter;
+      const matchingPill = Array.from(filterBtns).find((b) => b.dataset.category === targetCat);
+      matchingPill?.click();
+    });
+  });
+
+  if (addDialog && addForm && openAddBtn) {
+    openAddBtn.addEventListener("click", () => {
+      addDialog.showModal();
+      document.getElementById("item-name")?.focus();
+    });
+
+    [closeAddBtn, cancelAddBtn].forEach((btn) => {
+      btn?.addEventListener("click", () => addDialog.close());
+    });
+
+    addForm.querySelectorAll('input[name="item_type"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        const isService = radio.value === "service";
+        if (stockQtyField) stockQtyField.hidden = isService;
+        if (costPriceField) costPriceField.hidden = isService;
+      });
+    });
+
+    addForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!addForm.reportValidity()) return;
+
+      const type = addForm.querySelector('input[name="item_type"]:checked')?.value || "product";
+      const name = document.getElementById("item-name")?.value.trim() || "New Item";
+      const sku = document.getElementById("item-sku")?.value.trim() || "SKU-NEW";
+      const sellPrice = Number(document.getElementById("item-sell-price")?.value || 0);
+      const costPrice = Number(document.getElementById("item-cost-price")?.value || 0);
+      const stockQty = Math.max(0, parseInt(document.getElementById("item-stock-qty")?.value || "0", 10));
+
+      const card = document.createElement("article");
+      card.className = "item-card";
+
+      const top = document.createElement("div");
+      top.className = "item-card-top";
+      const badge = document.createElement("span");
+      badge.className = "item-type-badge";
+      const skuEl = document.createElement("span");
+      skuEl.className = "item-sku";
+      skuEl.textContent = sku;
+
+      const meta = document.createElement("div");
+      meta.className = "item-meta";
+      const title = document.createElement("h3");
+      title.className = "item-title";
+      title.textContent = name;
+
+      const footer = document.createElement("div");
+      footer.className = "item-footer";
+      const priceEl = document.createElement("span");
+      priceEl.className = "item-price";
+      priceEl.textContent = formatMoney(sellPrice);
+
+      if (type === "service") {
+        card.dataset.category = "service";
+        badge.dataset.tone = "service";
+        badge.textContent = "Service";
+        const detail = document.createElement("p");
+        detail.className = "item-detail";
+        detail.textContent = "Service rate • No stock tracking";
+        meta.append(title, detail);
+
+        const activeTag = document.createElement("span");
+        activeTag.className = "item-sku";
+        activeTag.textContent = "Active";
+        footer.append(priceEl, activeTag);
+      } else {
+        card.dataset.stockItem = "";
+        card.dataset.reorder = "10";
+        badge.dataset.stockBadge = "";
+        if (stockQty === 0) {
+          card.dataset.category = "product out-of-stock";
+          badge.dataset.tone = "danger";
+          badge.textContent = "Out of Stock";
+        } else if (stockQty <= 10) {
+          card.dataset.category = "product low-stock";
+          badge.dataset.tone = "warning";
+          badge.textContent = "Low Stock";
+        } else {
+          card.dataset.category = "product";
+          badge.textContent = "In Stock";
+        }
+
+        const pricing = document.createElement("div");
+        pricing.className = "inventory-pricing";
+        const costSpan = document.createElement("span");
+        costSpan.textContent = `Cost: ${formatMoney(costPrice).replace(/\.00$/, "")}`;
+        const marginPct = sellPrice > 0 ? Math.round(((sellPrice - costPrice) / sellPrice) * 100) : 0;
+        const marginSpan = document.createElement("span");
+        marginSpan.className = "inventory-margin";
+        marginSpan.textContent = `${marginPct}% margin`;
+        pricing.append(costSpan, marginSpan);
+        meta.append(title, pricing);
+
+        const stepper = document.createElement("div");
+        stepper.className = "stock-stepper";
+        const dec = document.createElement("button");
+        dec.type = "button";
+        dec.className = "stepper-btn";
+        dec.dataset.step = "-1";
+        dec.textContent = "-";
+        dec.disabled = stockQty === 0;
+        const count = document.createElement("span");
+        count.className = "stepper-count";
+        count.dataset.stockCount = "";
+        count.textContent = String(stockQty);
+        const inc = document.createElement("button");
+        inc.type = "button";
+        inc.className = "stepper-btn";
+        inc.dataset.step = "1";
+        inc.textContent = "+";
+        stepper.append(dec, count, inc);
+        footer.append(priceEl, stepper);
+      }
+
+      top.append(badge, skuEl);
+      card.append(top, meta, footer);
+      grid.prepend(card);
+      if (type === "product") bindStepper(card);
+
+      refreshInventoryStats();
+      if (toast) {
+        toast.textContent = `Added ${type}: ${name} (${sku}) at ${formatMoney(sellPrice)}.`;
+        toast.hidden = false;
+      }
+
+      addForm.reset();
+      if (stockQtyField) stockQtyField.hidden = false;
+      if (costPriceField) costPriceField.hidden = false;
+      addDialog.close();
+    });
+  }
+}
+
 initTheme();
 initBalancePrivacyToggle();
 initCatalogFilter();
 initRecordSale();
+initInventoryPage();
