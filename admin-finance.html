@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("pb-color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Treasury &amp; Accounting — Pandora Admin</title>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="desktop-sidebar" aria-label="Admin navigation">
+      <a href="admin.html" class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>
+          </svg>
+        </span>
+        <span>Pandora Admin</span>
+      </a>
+
+      <nav aria-label="Primary">
+        <ul class="sidebar-nav-list">
+          <li>
+            <a href="admin.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+              </svg>
+              <span>Overview</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-finance.html" class="sidebar-link" aria-current="page">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+              <span>Treasury &amp; Accounting</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-categories.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h10"/>
+              </svg>
+              <span>Categories &amp; Tax</span>
+            </a>
+          </li>
+          <li>
+            <a href="index.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+              </svg>
+              <span>Vendor App View</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-promo">
+        <p class="sidebar-promo-title">Escrow &amp; Payouts</p>
+        <p class="sidebar-promo-desc">Manage vendor wallet funding, withdrawal approvals, and platform fees.</p>
+      </div>
+    </aside>
+
+    <!-- MAIN COLUMN -->
+    <div class="app-main-column">
+      <header class="app-header">
+        <div class="header-inner">
+          <div class="user-greeting">
+            <div class="avatar-badge" aria-hidden="true">SA</div>
+            <div class="greeting-text">
+              <span class="greeting-sub">Super Admin</span>
+              <span class="greeting-name">Treasury &amp; Accounting</span>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button type="button" class="icon-btn" popovertarget="theme-popover" aria-label="Appearance settings">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="theme-popover" class="app-popover" popover="auto">
+        <h2 class="popover-title">Display Theme</h2>
+        <div class="theme-segmented" role="group" aria-label="Color theme">
+          <button type="button" class="theme-option" data-theme-value="system" aria-pressed="true">System</button>
+          <button type="button" class="theme-option" data-theme-value="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-option" data-theme-value="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+
+      <main class="page-container">
+        <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);">Treasury &amp; Accounting — Pandora Admin</h1>
+
+        <!-- Search Section -->
+        <section class="search-section" aria-label="Search transactions">
+          <search>
+            <form class="search-form" action="#" method="get" id="home-search-form">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <label for="catalog-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);">Search ledger by vendor, reference, or type</label>
+              <input id="catalog-search" name="q" type="search" class="search-input" placeholder="Search vendor, TXN ID, or payout...">
+              <button type="submit" class="search-submit">Search</button>
+            </form>
+          </search>
+        </section>
+
+        <!-- Live Admin Toast -->
+        <div id="admin-finance-toast" class="status-toast" role="status" aria-live="polite" hidden></div>
+
+        <!-- ================================================================
+             PLATFORM TREASURY BENTO
+             ================================================================ -->
+        <section class="hero-bento" aria-label="Platform treasury overview">
+          <article class="wallet-card">
+            <div class="wallet-top">
+              <span class="wallet-tier">Platform Escrow &amp; Float</span>
+              <button type="button" class="wallet-eye-btn" id="toggle-balance-btn" aria-pressed="false" aria-label="Hide treasury balance">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+                <span id="toggle-balance-label">Hide</span>
+              </button>
+            </div>
+
+            <div>
+              <p class="wallet-balance-label">Total Platform Reserve</p>
+              <p class="wallet-balance-amount" id="wallet-balance" data-raw="$182,450.00">$182,450.00</p>
+            </div>
+
+            <div class="wallet-footer">
+              <span class="wallet-points" id="wallet-submetrics" data-raw="Platform Fees: $14,246 • Pending Payouts: $2,050">Platform Fees: $14,246 • Pending Payouts: $2,050</span>
+              <button type="button" class="wallet-cta" id="open-fund-modal-btn">+ Fund / Debit Vendor</button>
+            </div>
+          </article>
+
+          <!-- Accounting Summary Panel -->
+          <div class="quick-panel">
+            <div class="stock-health-grid">
+              <div class="stock-stat-tile">
+                <span class="stock-stat-value" data-tone="warning" id="stat-pending-payouts">2</span>
+                <span class="stock-stat-label">Payout Queue</span>
+              </div>
+              <div class="stock-stat-tile">
+                <span class="stock-stat-value" data-tone="success">$14.2k</span>
+                <span class="stock-stat-label">Net Fee Rev</span>
+              </div>
+              <div class="stock-stat-tile">
+                <span class="stock-stat-value" id="stat-ledger-count">4</span>
+                <span class="stock-stat-label">Entries</span>
+              </div>
+            </div>
+
+            <div class="reading-goal-box">
+              <div class="reading-goal-row">
+                <span>Settlement Reconciliation</span>
+                <span>100% Balanced</span>
+              </div>
+              <progress class="reading-progress" value="100" max="100" aria-label="Settlement reconciliation">100%</progress>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PENDING WITHDRAWAL REQUESTS
+             ================================================================ -->
+        <section class="catalog-section" aria-labelledby="withdrawals-heading">
+          <div class="section-header">
+            <h2 class="section-title" id="withdrawals-heading">Withdrawal Requests</h2>
+            <span class="item-sku" id="payout-queue-label">2 pending</span>
+          </div>
+
+          <div class="sales-list" id="withdrawals-list">
+            <article class="sale-record-card" data-payout-card data-vendor="Northstar Studio LLC" data-amount="$1,200.00">
+              <div class="sale-record-top">
+                <span class="item-type-badge" data-tone="warning" data-payout-badge>Pending Payout</span>
+                <span class="item-sku">REQ-904 • Bank •••• 7712</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">Northstar Studio LLC</h3>
+                <p class="item-detail">Requested Today, 9:15 AM • Wallet Bal: $12,450.00</p>
+              </div>
+              <div class="sale-record-actions">
+                <span class="item-price">$1,200.00</span>
+                <div class="sale-btn-group">
+                  <button type="button" class="btn-primary" style="padding:0.35rem 0.9rem;min-block-size:32px;font-size:var(--text-xs);" data-payout-action="approve">Approve</button>
+                  <button type="button" class="item-action-btn" data-payout-action="decline">Decline</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="sale-record-card" data-payout-card data-vendor="Bluewave Roasters" data-amount="$850.00">
+              <div class="sale-record-top">
+                <span class="item-type-badge" data-tone="warning" data-payout-badge>Pending Payout</span>
+                <span class="item-sku">REQ-903 • Bank •••• 3049</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">Bluewave Roasters</h3>
+                <p class="item-detail">Requested Yesterday • Wallet Bal: $4,890.00</p>
+              </div>
+              <div class="sale-record-actions">
+                <span class="item-price">$850.00</span>
+                <div class="sale-btn-group">
+                  <button type="button" class="btn-primary" style="padding:0.35rem 0.9rem;min-block-size:32px;font-size:var(--text-xs);" data-payout-action="approve">Approve</button>
+                  <button type="button" class="item-action-btn" data-payout-action="decline">Decline</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Filter Pills for Accounting Ledger -->
+        <section aria-label="Ledger filters">
+          <div class="filter-bar" role="group" aria-label="Filter accounting ledger">
+            <button type="button" class="filter-pill" data-category="all" aria-pressed="true">All Entries</button>
+            <button type="button" class="filter-pill" data-category="funding" aria-pressed="false">Funding</button>
+            <button type="button" class="filter-pill" data-category="withdrawal" aria-pressed="false">Withdrawals</button>
+            <button type="button" class="filter-pill" data-category="fee" aria-pressed="false">Platform Fees</button>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PLATFORM ACCOUNTING LEDGER
+             ================================================================ -->
+        <section class="activity-card" aria-labelledby="admin-ledger-heading">
+          <div class="section-header">
+            <h2 class="section-title" id="admin-ledger-heading">Accounting Ledger</h2>
+            <button type="button" class="section-link" style="background:none;border:0;cursor:pointer;" id="export-admin-csv">Export CSV</button>
+          </div>
+
+          <ul class="activity-list" id="admin-ledger-list">
+            <li class="activity-item" data-category="fee" data-ledger-row>
+              <div class="activity-left">
+                <span class="activity-icon" aria-hidden="true">+</span>
+                <div class="activity-info">
+                  <p class="activity-title">Platform Fee (2.5%) • Northstar Studio</p>
+                  <p class="activity-date">TXN-8842 • Today, 11:40 AM</p>
+                </div>
+              </div>
+              <span class="activity-amount" data-type="credit">+$18.08</span>
+            </li>
+            <li class="activity-item" data-category="funding" data-ledger-row>
+              <div class="activity-left">
+                <span class="activity-icon" aria-hidden="true">+</span>
+                <div class="activity-info">
+                  <p class="activity-title">Manual Wallet Credit • Bluewave Roasters</p>
+                  <p class="activity-date">TXN-8839 • Yesterday, 2:10 PM</p>
+                </div>
+              </div>
+              <span class="activity-amount" data-type="credit">+$500.00</span>
+            </li>
+            <li class="activity-item" data-category="withdrawal" data-ledger-row>
+              <div class="activity-left">
+                <span class="activity-icon" aria-hidden="true">-</span>
+                <div class="activity-info">
+                  <p class="activity-title">Vendor Payout Settled • Apex Tech Repairs</p>
+                  <p class="activity-date">TXN-8831 • Nov 29, 2026</p>
+                </div>
+              </div>
+              <span class="activity-amount">-$1,450.00</span>
+            </li>
+            <li class="activity-item" data-category="fee" data-ledger-row>
+              <div class="activity-left">
+                <span class="activity-icon" aria-hidden="true">+</span>
+                <div class="activity-info">
+                  <p class="activity-title">Platform Fee (2.5%) • Nova Retail</p>
+                  <p class="activity-date">TXN-8824 • Nov 28, 2026</p>
+                </div>
+              </div>
+              <span class="activity-amount" data-type="credit">+$11.25</span>
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MOBILE & TABLET BOTTOM NAV -->
+  <nav class="bottom-nav" aria-label="Admin mobile navigation">
+    <ul class="bottom-nav-list">
+      <li>
+        <a href="admin.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span>Overview</span>
+        </a>
+      </li>
+      <li>
+        <a href="admin-finance.html" class="bottom-nav-link" aria-current="page">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+          <span>Treasury</span>
+        </a>
+      </li>
+      <li>
+        <a href="admin-categories.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h10"/>
+          </svg>
+          <span>Categories</span>
+        </a>
+      </li>
+      <li>
+        <a href="index.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+          </svg>
+          <span>Vendor App</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- NATIVE <dialog>: Fund / Debit Vendor Wallet -->
+  <dialog id="admin-fund-dialog" class="app-dialog" closedby="any" aria-labelledby="admin-fund-title">
+    <div class="dialog-header">
+      <h2 class="dialog-title" id="admin-fund-title">Fund or Debit Vendor Wallet</h2>
+      <button type="button" class="icon-btn" id="close-fund-dialog" aria-label="Close fund dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <form id="admin-fund-form" class="sale-form" action="#" method="POST" aria-labelledby="admin-fund-title">
+      <div class="form-field">
+        <label class="form-label" for="fund-vendor">Vendor Store <span aria-hidden="true">*</span></label>
+        <select id="fund-vendor" name="vendor" class="form-control" required>
+          <option value="Northstar Studio LLC">Northstar Studio LLC ($12,450.00)</option>
+          <option value="Bluewave Roasters">Bluewave Roasters ($4,890.00)</option>
+          <option value="Kora Boutique">Kora Boutique ($0.00)</option>
+          <option value="Apex Tech Repairs">Apex Tech Repairs ($920.00)</option>
+        </select>
+      </div>
+
+      <fieldset class="payment-fieldset">
+        <legend class="payment-legend">Adjustment Type</legend>
+        <div class="payment-options">
+          <label class="payment-option"><input type="radio" name="adjust_type" value="credit" checked><span>Fund (Credit +)</span></label>
+          <label class="payment-option"><input type="radio" name="adjust_type" value="debit"><span>Debit / Hold (-)</span></label>
+        </div>
+      </fieldset>
+
+      <div class="form-row-2">
+        <div class="form-field">
+          <label class="form-label" for="fund-note">Reason / Reference</label>
+          <input type="text" id="fund-note" name="note" class="form-control" placeholder="e.g. Settlement adjustment" required>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="fund-amount">Amount ($) <span aria-hidden="true">*</span></label>
+          <input type="text" id="fund-amount" name="amount" class="form-control" inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" placeholder="250.00" required>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" id="cancel-fund-dialog">Cancel</button>
+        <button type="submit" class="btn-primary">Post Entry</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

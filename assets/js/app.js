@@ -79,7 +79,7 @@ function initCatalogFilter() {
   const filterBtns = document.querySelectorAll(".filter-pill[data-category]");
   const searchInput = document.getElementById("catalog-search");
   const searchForm = document.getElementById("home-search-form");
-  const cards = document.querySelectorAll("#catalog-grid .item-card, #sales-list .sale-record-card");
+  const cards = document.querySelectorAll("#catalog-grid .item-card, #sales-list .sale-record-card, #vendors-list [data-vendor-card], #admin-ledger-list [data-ledger-row]");
 
   let activeCategory = "all";
   let searchQuery = "";
@@ -880,6 +880,343 @@ function initReportsPage() {
   });
 }
 
+function initAdminPage() {
+  const vendorsList = document.getElementById("vendors-list");
+  if (!vendorsList) return;
+
+  const statActive = document.getElementById("admin-stat-active");
+  const statPending = document.getElementById("admin-stat-pending");
+  const statSuspended = document.getElementById("admin-stat-suspended");
+  const kycText = document.getElementById("admin-kyc-text");
+  const kycProgress = document.getElementById("admin-kyc-progress");
+  const toast = document.getElementById("admin-status-toast");
+
+  const catDialog = document.getElementById("add-category-dialog");
+  const catForm = document.getElementById("add-category-form");
+  const openCatBtn = document.getElementById("open-add-category-btn");
+  const closeCatBtn = document.getElementById("close-add-cat");
+  const cancelCatBtn = document.getElementById("cancel-add-cat");
+  const catList = document.getElementById("admin-categories-list");
+  const catCount = document.getElementById("categories-count");
+
+  function refreshVendorStats() {
+    const cards = Array.from(vendorsList.querySelectorAll("[data-vendor-card]"));
+    let active = 0;
+    let pending = 0;
+    let suspended = 0;
+
+    cards.forEach((c) => {
+      const cat = c.dataset.category || "";
+      if (cat === "active") active += 1;
+      else if (cat === "pending") pending += 1;
+      else if (cat === "suspended") suspended += 1;
+    });
+
+    if (statActive) statActive.textContent = String(active);
+    if (statPending) statPending.textContent = String(pending);
+    if (statSuspended) statSuspended.textContent = String(suspended);
+
+    const total = cards.length;
+    const pct = total ? Math.round((active / total) * 100) : 100;
+    if (kycText) kycText.textContent = `${active} of ${total} stores active (${pct}%)`;
+    if (kycProgress) {
+      kycProgress.value = pct;
+      kycProgress.textContent = `${pct}%`;
+    }
+  }
+
+  const detailDialog = document.getElementById("vendor-detail-dialog");
+  const closeDetailBtn = document.getElementById("close-vendor-detail");
+  closeDetailBtn?.addEventListener("click", () => detailDialog?.close());
+
+  vendorsList.addEventListener("click", (event) => {
+    const viewBtn = event.target.closest("[data-view-vendor]");
+    if (viewBtn && detailDialog) {
+      const card = viewBtn.closest("[data-vendor-card]");
+      if (!card) return;
+      const badgeEl = card.querySelector("[data-vendor-badge]");
+      const phone = card.dataset.vendorPhone || "";
+      const digits = phone.replace(/\D/g, "");
+
+      document.getElementById("vd-name").textContent = card.dataset.vendorName || "Vendor";
+      document.getElementById("vd-id").textContent = `ID: ${card.dataset.vendorId || ""}`;
+      document.getElementById("vd-owner").textContent = card.dataset.vendorOwner || "";
+      document.getElementById("vd-phone").textContent = phone || "—";
+      document.getElementById("vd-joined").textContent = card.dataset.vendorJoined || "";
+      document.getElementById("vd-items").textContent = card.dataset.vendorItems || "0 items";
+      document.getElementById("vd-gmv").textContent = card.dataset.vendorGmv || "$0.00";
+      document.getElementById("vd-wallet").textContent = card.dataset.vendorWallet || "$0.00";
+      document.getElementById("vd-payout").textContent = card.dataset.vendorPayout || "$0.00";
+
+      const modalBadge = document.getElementById("vd-status-badge");
+      if (modalBadge && badgeEl) {
+        modalBadge.textContent = badgeEl.textContent;
+        modalBadge.dataset.tone = badgeEl.dataset.tone || "service";
+      }
+
+      const waLink = document.getElementById("vd-whatsapp-link");
+      if (waLink) {
+        waLink.href = digits ? `https://wa.me/${digits}` : "https://wa.me/";
+      }
+
+      detailDialog.showModal();
+      return;
+    }
+
+    const btn = event.target.closest("[data-toggle-vendor]");
+    if (!btn) return;
+    const action = btn.dataset.toggleVendor;
+    const card = btn.closest("[data-vendor-card]");
+    const badge = card?.querySelector("[data-vendor-badge]");
+    const btnGroup = card?.querySelector(".sale-btn-group");
+    const storeName = card?.querySelector(".item-title")?.textContent || "Vendor";
+    if (!card || !badge || !btnGroup) return;
+
+    if (action === "approve") {
+      card.dataset.category = "active";
+      badge.dataset.tone = "service";
+      badge.textContent = "Active";
+      btnGroup.replaceChildren();
+      const suspendBtn = document.createElement("button");
+      suspendBtn.type = "button";
+      suspendBtn.className = "item-action-btn";
+      suspendBtn.dataset.toggleVendor = "suspend";
+      suspendBtn.textContent = "Suspend";
+      btnGroup.append(suspendBtn);
+      if (toast) {
+        toast.textContent = `${storeName} is now Active.`;
+        toast.hidden = false;
+      }
+    } else if (action === "suspend") {
+      card.dataset.category = "suspended";
+      badge.dataset.tone = "danger";
+      badge.textContent = "Suspended";
+      btnGroup.replaceChildren();
+      const reactivateBtn = document.createElement("button");
+      reactivateBtn.type = "button";
+      reactivateBtn.className = "item-action-btn";
+      reactivateBtn.dataset.toggleVendor = "approve";
+      reactivateBtn.textContent = "Reactivate";
+      btnGroup.append(reactivateBtn);
+      if (toast) {
+        toast.textContent = `${storeName} has been suspended.`;
+        toast.hidden = false;
+      }
+    }
+
+    refreshVendorStats();
+  });
+
+  if (catDialog && catForm && openCatBtn) {
+    openCatBtn.addEventListener("click", () => {
+      catDialog.showModal();
+      document.getElementById("cat-name")?.focus();
+    });
+    [closeCatBtn, cancelCatBtn].forEach((b) => {
+      b?.addEventListener("click", () => catDialog.close());
+    });
+
+    catForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!catForm.reportValidity()) return;
+
+      const name = document.getElementById("cat-name")?.value.trim() || "New Category";
+      const scope = document.getElementById("cat-scope")?.value || "Physical Products";
+      const tax = document.getElementById("cat-tax")?.value.trim() || "0";
+
+      if (catList) {
+        const li = document.createElement("li");
+        li.className = "activity-item";
+        const left = document.createElement("div");
+        left.className = "activity-left";
+        const icon = document.createElement("span");
+        icon.className = "activity-icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = "#";
+        const info = document.createElement("div");
+        info.className = "activity-info";
+        const title = document.createElement("p");
+        title.className = "activity-title";
+        title.textContent = name;
+        const date = document.createElement("p");
+        date.className = "activity-date";
+        date.textContent = `${scope} • Standard`;
+        info.append(title, date);
+        left.append(icon, info);
+
+        const amt = document.createElement("span");
+        amt.className = "activity-amount";
+        amt.textContent = `${tax}% Tax`;
+        li.append(left, amt);
+        catList.prepend(li);
+
+        if (catCount) catCount.textContent = `${catList.children.length} categories`;
+      }
+
+      if (toast) {
+        toast.textContent = `Added global category: ${name} (${tax}% Tax).`;
+        toast.hidden = false;
+      }
+
+      catForm.reset();
+      catDialog.close();
+    });
+  }
+}
+
+function initAdminFinancePage() {
+  const withdrawalsList = document.getElementById("withdrawals-list");
+  const ledgerList = document.getElementById("admin-ledger-list");
+  const toast = document.getElementById("admin-finance-toast");
+  const statPendingPayouts = document.getElementById("stat-pending-payouts");
+  const payoutQueueLabel = document.getElementById("payout-queue-label");
+  const statLedgerCount = document.getElementById("stat-ledger-count");
+
+  const fundDialog = document.getElementById("admin-fund-dialog");
+  const fundForm = document.getElementById("admin-fund-form");
+  const openFundBtn = document.getElementById("open-fund-modal-btn");
+  const closeFundBtn = document.getElementById("close-fund-dialog");
+  const cancelFundBtn = document.getElementById("cancel-fund-dialog");
+  const exportCsvBtn = document.getElementById("export-admin-csv");
+
+  const feeForm = document.getElementById("platform-fee-form");
+  const catToast = document.getElementById("admin-cat-toast");
+
+  if (feeForm) {
+    feeForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const feePct = document.getElementById("platform-fee-pct")?.value || "2.5";
+      const minPayout = document.getElementById("min-payout-amt")?.value || "50.00";
+      if (catToast) {
+        catToast.textContent = `Saved platform rules: ${feePct}% transaction fee, $${minPayout} min withdrawal.`;
+        catToast.hidden = false;
+      }
+    });
+  }
+
+  if (!withdrawalsList && !ledgerList) return;
+
+  function prependLedgerEntry(category, titleText, amountText, isCredit) {
+    if (!ledgerList) return;
+    const li = document.createElement("li");
+    li.className = "activity-item";
+    li.dataset.category = category;
+    li.dataset.ledgerRow = "";
+
+    const left = document.createElement("div");
+    left.className = "activity-left";
+    const icon = document.createElement("span");
+    icon.className = "activity-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = isCredit ? "+" : "-";
+    const info = document.createElement("div");
+    info.className = "activity-info";
+    const title = document.createElement("p");
+    title.className = "activity-title";
+    title.textContent = titleText;
+    const date = document.createElement("p");
+    date.className = "activity-date";
+    date.textContent = `TXN-${Math.floor(8850 + Math.random() * 900)} • Just now`;
+    info.append(title, date);
+    left.append(icon, info);
+
+    const amt = document.createElement("span");
+    amt.className = "activity-amount";
+    if (isCredit) amt.dataset.type = "credit";
+    amt.textContent = amountText;
+
+    li.append(left, amt);
+    ledgerList.prepend(li);
+    if (statLedgerCount) statLedgerCount.textContent = String(ledgerList.querySelectorAll("[data-ledger-row]").length);
+  }
+
+  withdrawalsList?.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-payout-action]");
+    if (!btn) return;
+    const action = btn.dataset.payoutAction;
+    const card = btn.closest("[data-payout-card]");
+    const badge = card?.querySelector("[data-payout-badge]");
+    const btnGroup = card?.querySelector(".sale-btn-group");
+    const vendor = card?.dataset.vendor || "Vendor";
+    const amount = card?.dataset.amount || "$0.00";
+    if (!card || !badge || !btnGroup) return;
+
+    if (action === "approve") {
+      badge.dataset.tone = "service";
+      badge.textContent = "Approved • Paid";
+      prependLedgerEntry("withdrawal", `Vendor Payout Approved • ${vendor}`, `-${amount}`, false);
+      if (toast) {
+        toast.textContent = `Approved ${amount} payout to ${vendor}.`;
+        toast.hidden = false;
+      }
+    } else {
+      badge.dataset.tone = "danger";
+      badge.textContent = "Declined";
+      if (toast) {
+        toast.textContent = `Declined ${amount} payout request for ${vendor}.`;
+        toast.hidden = false;
+      }
+    }
+
+    btnGroup.remove();
+    const remaining = withdrawalsList.querySelectorAll("[data-payout-action]").length > 0
+      ? withdrawalsList.querySelectorAll('.sale-btn-group').length
+      : 0;
+    if (statPendingPayouts) statPendingPayouts.textContent = String(remaining);
+    if (payoutQueueLabel) payoutQueueLabel.textContent = `${remaining} pending`;
+  });
+
+  if (fundDialog && fundForm && openFundBtn) {
+    openFundBtn.addEventListener("click", () => {
+      fundDialog.showModal();
+      document.getElementById("fund-note")?.focus();
+    });
+    [closeFundBtn, cancelFundBtn].forEach((b) => {
+      b?.addEventListener("click", () => fundDialog.close());
+    });
+
+    fundForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!fundForm.reportValidity()) return;
+
+      const vendor = document.getElementById("fund-vendor")?.value || "Vendor";
+      const type = fundForm.querySelector('input[name="adjust_type"]:checked')?.value || "credit";
+      const note = document.getElementById("fund-note")?.value.trim() || "Wallet adjustment";
+      const amount = Number(document.getElementById("fund-amount")?.value || 0);
+      const isCredit = type === "credit";
+      const formatted = formatMoney(amount);
+
+      prependLedgerEntry("funding", `${isCredit ? "Admin Credit" : "Admin Debit"} (${note}) • ${vendor}`, `${isCredit ? "+" : "-"}${formatted}`, isCredit);
+
+      if (toast) {
+        toast.textContent = `Posted ${isCredit ? "+" : "-"}${formatted} (${note}) for ${vendor}.`;
+        toast.hidden = false;
+      }
+
+      fundForm.reset();
+      fundDialog.close();
+    });
+  }
+
+  exportCsvBtn?.addEventListener("click", () => {
+    const rows = Array.from(ledgerList?.querySelectorAll("[data-ledger-row]") || []);
+    const lines = ["Description,Date,Amount"];
+    rows.forEach((r) => {
+      const t = r.querySelector(".activity-title")?.textContent || "";
+      const d = r.querySelector(".activity-date")?.textContent || "";
+      const a = r.querySelector(".activity-amount")?.textContent || "";
+      lines.push(`"${t}","${d}","${a}"`);
+    });
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "pandora-admin-ledger.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+}
+
 initTheme();
 initBalancePrivacyToggle();
 initCatalogFilter();
@@ -887,3 +1224,5 @@ initRecordSale();
 initInventoryPage();
 initSalesPage();
 initReportsPage();
+initAdminPage();
+initAdminFinancePage();

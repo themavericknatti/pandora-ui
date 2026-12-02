@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("pb-color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Categories &amp; Tax Rules — Pandora Admin</title>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="desktop-sidebar" aria-label="Admin navigation">
+      <a href="admin.html" class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>
+          </svg>
+        </span>
+        <span>Pandora Admin</span>
+      </a>
+
+      <nav aria-label="Primary">
+        <ul class="sidebar-nav-list">
+          <li>
+            <a href="admin.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+              </svg>
+              <span>Overview</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-finance.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+              <span>Treasury &amp; Accounting</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-categories.html" class="sidebar-link" aria-current="page">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h10"/>
+              </svg>
+              <span>Categories &amp; Tax</span>
+            </a>
+          </li>
+          <li>
+            <a href="index.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+              </svg>
+              <span>Vendor App View</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-promo">
+        <p class="sidebar-promo-title">Tax &amp; Fee Rules</p>
+        <p class="sidebar-promo-desc">Global categories and platform fees apply across all vendor stores.</p>
+      </div>
+    </aside>
+
+    <!-- MAIN COLUMN -->
+    <div class="app-main-column">
+      <header class="app-header">
+        <div class="header-inner">
+          <div class="user-greeting">
+            <div class="avatar-badge" aria-hidden="true">SA</div>
+            <div class="greeting-text">
+              <span class="greeting-sub">Super Admin</span>
+              <span class="greeting-name">Categories &amp; Tax Rules</span>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button type="button" class="icon-btn" popovertarget="theme-popover" aria-label="Appearance settings">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="theme-popover" class="app-popover" popover="auto">
+        <h2 class="popover-title">Display Theme</h2>
+        <div class="theme-segmented" role="group" aria-label="Color theme">
+          <button type="button" class="theme-option" data-theme-value="system" aria-pressed="true">System</button>
+          <button type="button" class="theme-option" data-theme-value="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-option" data-theme-value="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+
+      <main class="page-container">
+        <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);">Categories &amp; Tax Rules — Pandora Admin</h1>
+
+        <div id="admin-cat-toast" class="status-toast" role="status" aria-live="polite" hidden></div>
+
+        <!-- Global Categories Card -->
+        <section class="activity-card" aria-labelledby="cat-list-heading">
+          <div class="section-header">
+            <h2 class="section-title" id="cat-list-heading">Global Categories &amp; Tax</h2>
+            <button type="button" class="btn-primary" style="padding:0.4rem 0.95rem;min-block-size:36px;font-size:var(--text-xs);" id="open-add-category-btn">+ Add Category</button>
+          </div>
+
+          <ul class="activity-list" id="admin-categories-list">
+            <li class="activity-item">
+              <div class="activity-left">
+                <span class="activity-icon" aria-hidden="true">#</span>
+                <div class="activity-info">
+                  <p class="activity-title">Electronics &amp; POS Hardware</p>
+                  <p class="activity-date">Physical Products • Taxable</p>
+                </div>
+              </div>
+              <span class="activity-amount">7.5% Tax</span>
+            </li>
+            <li class="activity-item">
+              <div class="activity-left">
+                <span class="activity-icon" aria-hidden="true">#</span>
+                <div class="activity-info">
+                  <p class="activity-title">Consulting &amp; Digital Services</p>
+                  <p class="activity-date">Services • Standard Rate</p>
+                </div>
+              </div>
+              <span class="activity-amount">0% Tax</span>
+            </li>
+            <li class="activity-item">
+              <div class="activity-left">
+                <span class="activity-icon" aria-hidden="true">#</span>
+                <div class="activity-info">
+                  <p class="activity-title">Food, Cafe &amp; Beverage</p>
+                  <p class="activity-date">Physical Products • Reduced</p>
+                </div>
+              </div>
+              <span class="activity-amount">5.0% Tax</span>
+            </li>
+            <li class="activity-item">
+              <div class="activity-left">
+                <span class="activity-icon" aria-hidden="true">#</span>
+                <div class="activity-info">
+                  <p class="activity-title">Subscriptions &amp; Retainers</p>
+                  <p class="activity-date">Recurring Billing • Auto-Invoice</p>
+                </div>
+              </div>
+              <span class="activity-amount">5.0% Tax</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Platform Fee & Payout Settings -->
+        <section class="activity-card" aria-labelledby="fee-settings-heading">
+          <div class="section-header">
+            <h2 class="section-title" id="fee-settings-heading">Platform Fee &amp; Payout Settings</h2>
+          </div>
+
+          <form id="platform-fee-form" class="sale-form" style="padding:0;" action="#" method="POST">
+            <div class="form-row-2">
+              <div class="form-field">
+                <label class="form-label" for="platform-fee-pct">Transaction Fee (%)</label>
+                <input type="text" id="platform-fee-pct" class="form-control" inputmode="decimal" value="2.5" required>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="min-payout-amt">Min Withdrawal ($)</label>
+                <input type="text" id="min-payout-amt" class="form-control" inputmode="decimal" value="50.00" required>
+              </div>
+            </div>
+
+            <div class="dialog-actions">
+              <button type="submit" class="btn-primary">Save Settings</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MOBILE & TABLET BOTTOM NAV -->
+  <nav class="bottom-nav" aria-label="Admin mobile navigation">
+    <ul class="bottom-nav-list">
+      <li>
+        <a href="admin.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span>Overview</span>
+        </a>
+      </li>
+      <li>
+        <a href="admin-finance.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+          <span>Treasury</span>
+        </a>
+      </li>
+      <li>
+        <a href="admin-categories.html" class="bottom-nav-link" aria-current="page">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h10"/>
+          </svg>
+          <span>Categories</span>
+        </a>
+      </li>
+      <li>
+        <a href="index.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+          </svg>
+          <span>Vendor App</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- NATIVE <dialog>: Add Global Category -->
+  <dialog id="add-category-dialog" class="app-dialog" closedby="any" aria-labelledby="add-cat-title">
+    <div class="dialog-header">
+      <h2 class="dialog-title" id="add-cat-title">Add Global Category</h2>
+      <button type="button" class="icon-btn" id="close-add-cat" aria-label="Close add category dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <form id="add-category-form" class="sale-form" action="#" method="POST" aria-labelledby="add-cat-title">
+      <div class="form-field">
+        <label class="form-label" for="cat-name">Category Name <span aria-hidden="true">*</span></label>
+        <input type="text" id="cat-name" name="category_name" class="form-control" placeholder="e.g. Beauty & Wellness" required>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-field">
+          <label class="form-label" for="cat-scope">Default Scope</label>
+          <select id="cat-scope" name="scope" class="form-control">
+            <option value="Physical Products">Physical Products</option>
+            <option value="Services">Services</option>
+            <option value="Subscriptions">Subscriptions</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="cat-tax">Tax Rate (%)</label>
+          <input type="text" id="cat-tax" name="tax_rate" class="form-control" inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" value="7.5" required>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" id="cancel-add-cat">Cancel</button>
+        <button type="submit" class="btn-primary">Save Category</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
