@@ -1,0 +1,6 @@
+Indigo / Purple (default): --brand-hue: 264;
+Royal Blue: --brand-hue: 235;
+Emerald Green: --brand-hue: 162; (--brand-chroma: 0.15;)
+Ocean Teal: --brand-hue: 195; (--brand-chroma: 0.14;)
+Warm Coral: --brand-hue: 28; (--brand-chroma: 0.17;)
+Monochrome / Slate Black: --brand-chroma: 0;

@@ -17,17 +17,33 @@
       color-scheme: light;
     }
 
-    /* ----------------------------------------------------------------------
-       Tier 1: Literal Palette (OKLCH for uniform perceived brightness)
-       Brand: Deep Royal Indigo + Warm Amber Gold (Editorial / Fintech feel)
-       ---------------------------------------------------------------------- */
-    --pb-indigo-600: oklch(45% 0.19 264);
-    --pb-indigo-500: oklch(53% 0.20 264);
-    --pb-indigo-400: oklch(68% 0.16 264);
-    --pb-indigo-300: oklch(78% 0.12 264);
+    /* ======================================================================
+       THEME QUICK-CUSTOMIZE (Change these 3 numbers to re-skin the whole app!)
+       Examples for --brand-hue:
+         264 = Indigo/Purple (default)   235 = Royal Blue
+         162 = Emerald Green             195 = Ocean Teal
+          28 = Warm Coral                 12 = Crimson
+       ====================================================================== */
+    --brand-hue: 264;
+    --brand-chroma: 0.19;
+    --accent-hue: 75;
 
-    --pb-gold-500: oklch(76% 0.15 75);
-    --pb-gold-400: oklch(83% 0.13 75);
+    /* ----------------------------------------------------------------------
+       Tier 1: Dynamic Palette (Derived from --brand-hue & --brand-chroma)
+       ---------------------------------------------------------------------- */
+    --pb-brand-600: oklch(45% var(--brand-chroma) var(--brand-hue));
+    --pb-brand-500: oklch(53% var(--brand-chroma) var(--brand-hue));
+    --pb-brand-400: oklch(68% calc(var(--brand-chroma) * 0.84) var(--brand-hue));
+    --pb-brand-300: oklch(78% calc(var(--brand-chroma) * 0.65) var(--brand-hue));
+
+    /* Backward-compatible aliases */
+    --pb-indigo-600: var(--pb-brand-600);
+    --pb-indigo-500: var(--pb-brand-500);
+    --pb-indigo-400: var(--pb-brand-400);
+    --pb-indigo-300: var(--pb-brand-300);
+
+    --pb-gold-500: oklch(76% 0.15 var(--accent-hue));
+    --pb-gold-400: oklch(83% 0.13 var(--accent-hue));
 
     --pb-emerald-600: oklch(54% 0.15 158);
     --pb-emerald-400: oklch(73% 0.14 158);
@@ -35,19 +51,25 @@
     --pb-rose-600: oklch(55% 0.19 18);
     --pb-rose-400: oklch(72% 0.16 18);
 
-    /* Neutrals (subtle cool slate tint) */
-    --pb-slate-50: oklch(98.5% 0.004 264);
-    --pb-slate-100: oklch(96% 0.007 264);
-    --pb-slate-200: oklch(91.5% 0.01 264);
-    --pb-slate-300: oklch(84% 0.014 264);
-    --pb-slate-500: oklch(55% 0.018 264);
-    --pb-slate-700: oklch(36% 0.02 264);
-    --pb-slate-800: oklch(25% 0.02 264);
-    --pb-slate-900: oklch(18% 0.022 264);
-    --pb-slate-950: oklch(13% 0.02 264);
+    /* Neutrals (subtle tint matching --brand-hue) */
+    --pb-slate-50: oklch(98.5% 0.004 var(--brand-hue));
+    --pb-slate-100: oklch(96% 0.007 var(--brand-hue));
+    --pb-slate-200: oklch(91.5% 0.01 var(--brand-hue));
+    --pb-slate-300: oklch(84% 0.014 var(--brand-hue));
+    --pb-slate-500: oklch(55% 0.018 var(--brand-hue));
+    --pb-slate-700: oklch(36% 0.02 var(--brand-hue));
+    --pb-slate-800: oklch(25% 0.02 var(--brand-hue));
+    --pb-slate-900: oklch(18% 0.022 var(--brand-hue));
+    --pb-slate-950: oklch(13% 0.02 var(--brand-hue));
+
+    /* Hero Wallet Card Gradient (adapts to --brand-hue) */
+    --wallet-bg-start: oklch(38% var(--brand-chroma) var(--brand-hue));
+    --wallet-bg-mid: oklch(50% var(--brand-chroma) calc(var(--brand-hue) + 14));
+    --wallet-bg-end: oklch(42% calc(var(--brand-chroma) * 0.9) calc(var(--brand-hue) - 14));
+    --wallet-glow: oklch(85% 0.14 var(--accent-hue) / 0.25);
 
     /* ----------------------------------------------------------------------
-       Tier 2: Semantic Tokens (Fallback values for light mode first)
+       Tier 2: Semantic Tokens (Light mode defaults + Dark mode fallbacks)
        ---------------------------------------------------------------------- */
     --bg-canvas: var(--pb-slate-50);
     --bg-surface: oklch(100% 0 0);
@@ -58,10 +80,10 @@
     --text-primary: var(--pb-slate-900);
     --text-secondary: var(--pb-slate-700);
     --text-muted: var(--pb-slate-500);
-    --text-on-brand: oklch(99% 0.005 264);
+    --text-on-brand: oklch(99% 0.005 var(--brand-hue));
 
-    --brand-primary: var(--pb-indigo-600);
-    --brand-primary-hover: var(--pb-indigo-500);
+    --brand-primary: var(--pb-brand-600);
+    --brand-primary-hover: var(--pb-brand-500);
     --brand-accent: var(--pb-gold-500);
 
     --status-success: var(--pb-emerald-600);
@@ -78,26 +100,26 @@
       --bg-canvas: var(--pb-slate-950);
       --bg-surface: var(--pb-slate-900);
       --bg-surface-elevated: var(--pb-slate-800);
-      --bg-surface-muted: oklch(21% 0.02 264);
-      --bg-glass: oklch(18% 0.022 264 / 0.82);
+      --bg-surface-muted: oklch(21% 0.02 var(--brand-hue));
+      --bg-glass: oklch(18% 0.022 var(--brand-hue) / 0.82);
 
       --text-primary: var(--pb-slate-50);
       --text-secondary: var(--pb-slate-300);
-      --text-muted: oklch(74% 0.014 264);
+      --text-muted: oklch(74% 0.014 var(--brand-hue));
       --text-on-brand: var(--pb-slate-950);
 
-      --brand-primary: var(--pb-indigo-400);
-      --brand-primary-hover: var(--pb-indigo-300);
+      --brand-primary: var(--pb-brand-400);
+      --brand-primary-hover: var(--pb-brand-300);
       --brand-accent: var(--pb-gold-400);
 
       --status-success: var(--pb-emerald-400);
       --status-danger: var(--pb-rose-400);
 
-      --border-subtle: oklch(27% 0.02 264);
-      --border-strong: oklch(36% 0.024 264);
+      --border-subtle: oklch(27% 0.02 var(--brand-hue));
+      --border-strong: oklch(36% 0.024 var(--brand-hue));
 
       --scrollbar-track: var(--pb-slate-900);
-      --scrollbar-thumb: oklch(58% 0.02 264);
+      --scrollbar-thumb: oklch(58% 0.02 var(--brand-hue));
     }
 
     /* Modern light-dark() tokens (automatically react to color-scheme toggle) */
@@ -105,26 +127,26 @@
       --bg-canvas: light-dark(var(--pb-slate-50), var(--pb-slate-950));
       --bg-surface: light-dark(oklch(100% 0 0), var(--pb-slate-900));
       --bg-surface-elevated: light-dark(oklch(100% 0 0), var(--pb-slate-800));
-      --bg-surface-muted: light-dark(var(--pb-slate-100), oklch(21% 0.02 264));
-      --bg-glass: light-dark(oklch(100% 0 0 / 0.82), oklch(18% 0.022 264 / 0.82));
+      --bg-surface-muted: light-dark(var(--pb-slate-100), oklch(21% 0.02 var(--brand-hue)));
+      --bg-glass: light-dark(oklch(100% 0 0 / 0.82), oklch(18% 0.022 var(--brand-hue) / 0.82));
 
       --text-primary: light-dark(var(--pb-slate-900), var(--pb-slate-50));
       --text-secondary: light-dark(var(--pb-slate-700), var(--pb-slate-300));
-      --text-muted: light-dark(var(--pb-slate-500), oklch(74% 0.014 264));
-      --text-on-brand: light-dark(oklch(99% 0.005 264), var(--pb-slate-950));
+      --text-muted: light-dark(var(--pb-slate-500), oklch(74% 0.014 var(--brand-hue)));
+      --text-on-brand: light-dark(oklch(99% 0.005 var(--brand-hue)), var(--pb-slate-950));
 
-      --brand-primary: light-dark(var(--pb-indigo-600), var(--pb-indigo-400));
-      --brand-primary-hover: light-dark(var(--pb-indigo-500), var(--pb-indigo-300));
+      --brand-primary: light-dark(var(--pb-brand-600), var(--pb-brand-400));
+      --brand-primary-hover: light-dark(var(--pb-brand-500), var(--pb-brand-300));
       --brand-accent: light-dark(var(--pb-gold-500), var(--pb-gold-400));
 
       --status-success: light-dark(var(--pb-emerald-600), var(--pb-emerald-400));
       --status-danger: light-dark(var(--pb-rose-600), var(--pb-rose-400));
 
-      --border-subtle: light-dark(var(--pb-slate-200), oklch(27% 0.02 264));
-      --border-strong: light-dark(var(--pb-slate-300), oklch(36% 0.024 264));
+      --border-subtle: light-dark(var(--pb-slate-200), oklch(27% 0.02 var(--brand-hue)));
+      --border-strong: light-dark(var(--pb-slate-300), oklch(36% 0.024 var(--brand-hue)));
 
       --scrollbar-track: light-dark(var(--pb-slate-100), var(--pb-slate-900));
-      --scrollbar-thumb: light-dark(var(--pb-slate-500), oklch(58% 0.02 264));
+      --scrollbar-thumb: light-dark(var(--pb-slate-500), oklch(58% 0.02 var(--brand-hue)));
     }
 
     /* Dynamic tints via color-mix(in oklab, ...) — never in oklch with neutrals */
@@ -157,9 +179,9 @@
     --radius-xl: 1.75rem;
     --radius-pill: 9999px;
 
-    --shadow-sm: 0 1px 2px oklch(15% 0.02 264 / 0.06);
-    --shadow-md: 0 8px 24px -6px oklch(15% 0.03 264 / 0.12), 0 2px 6px -2px oklch(15% 0.02 264 / 0.06);
-    --shadow-card: 0 16px 36px -10px oklch(30% 0.14 264 / 0.28);
+    --shadow-sm: 0 1px 2px oklch(15% 0.02 var(--brand-hue) / 0.06);
+    --shadow-md: 0 8px 24px -6px oklch(15% 0.03 var(--brand-hue) / 0.12), 0 2px 6px -2px oklch(15% 0.02 var(--brand-hue) / 0.06);
+    --shadow-card: 0 16px 36px -10px oklch(30% 0.14 var(--brand-hue) / 0.28);
 
     /* Touch target sizing (44px on touch, 24px+ on pointer) */
     --target-size: 36px;

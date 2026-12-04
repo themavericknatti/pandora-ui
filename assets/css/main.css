@@ -421,8 +421,8 @@
     border-radius: var(--radius-xl);
     corner-shape: squircle;
     padding: clamp(1.25rem, 3vw, 1.75rem);
-    background: linear-gradient(140deg, oklch(38% 0.19 264), oklch(50% 0.21 278) 60%, oklch(42% 0.17 250));
-    color: oklch(99% 0.005 264);
+    background: linear-gradient(140deg, var(--wallet-bg-start), var(--wallet-bg-mid) 60%, var(--wallet-bg-end));
+    color: oklch(99% 0.005 0);
     box-shadow: var(--shadow-card);
     display: grid;
     gap: 1.25rem;
@@ -436,7 +436,7 @@
       inline-size: 14rem;
       block-size: 14rem;
       border-radius: 50%;
-      background: radial-gradient(circle, oklch(85% 0.14 75 / 0.25), transparent 70%);
+      background: radial-gradient(circle, var(--wallet-glow), transparent 70%);
       pointer-events: none;
     }
   }
