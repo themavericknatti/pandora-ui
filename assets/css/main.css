@@ -1586,4 +1586,84 @@
       background-color: var(--brand-accent);
     }
   }
+
+  /* ----------------------------------------------------------------------
+     Accounting Statements (P&L, Manufacturing COGS, Balance Sheet, Cash Flow)
+     ---------------------------------------------------------------------- */
+  .statement-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+    corner-shape: squircle;
+    padding: 1.25rem;
+    box-shadow: var(--shadow-sm);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .statement-scope-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .statement-rows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .statement-group-title {
+    font-size: var(--text-xs);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--brand-primary);
+    padding-block: 0.75rem 0.35rem;
+  }
+
+  .statement-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.55rem;
+    font-size: var(--text-sm);
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .statement-row--indent {
+    padding-inline-start: 1rem;
+    color: var(--text-secondary);
+  }
+
+  .statement-row--subtotal {
+    font-weight: 700;
+    background-color: var(--bg-surface-muted);
+    padding-inline: 0.65rem;
+    border-radius: var(--radius-sm);
+    border-block-end: 0;
+    margin-block: 0.25rem;
+  }
+
+  .statement-row--total {
+    font-size: var(--text-base);
+    font-weight: 800;
+    color: var(--brand-primary);
+    padding-block: 0.75rem;
+    border-block: 2px solid var(--border-strong);
+    margin-block-start: 0.35rem;
+  }
+
+  .statement-amt {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
 }

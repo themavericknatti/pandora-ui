@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("pb-color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Financial Statements — Pandora Admin</title>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="desktop-sidebar" aria-label="Admin navigation">
+      <a href="admin.html" class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>
+          </svg>
+        </span>
+        <span>Pandora Admin</span>
+      </a>
+
+      <nav aria-label="Primary">
+        <ul class="sidebar-nav-list">
+          <li>
+            <a href="admin.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+              </svg>
+              <span>Overview</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-vendors.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 9l2-4h14l2 4"/><path d="M3 9v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9"/><path d="M9 21V13h6v8"/>
+              </svg>
+              <span>Vendors &amp; Stores</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-finance.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+              <span>Treasury &amp; Accounting</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-reports.html" class="sidebar-link" aria-current="page">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+              </svg>
+              <span>Financial Statements</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-plans.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+              </svg>
+              <span>Plans &amp; Billing</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-categories.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h10"/>
+              </svg>
+              <span>Categories &amp; Tax</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-support.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span>Support &amp; Broadcasts</span>
+            </a>
+          </li>
+          <li>
+            <a href="super-admin.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              <span>Super Admin</span>
+            </a>
+          </li>
+          <li>
+            <a href="index.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+              </svg>
+              <span>Vendor App View</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- MAIN COLUMN -->
+    <div class="app-main-column">
+      <header class="app-header">
+        <div class="header-inner">
+          <div class="user-greeting">
+            <div class="avatar-badge" aria-hidden="true">SA</div>
+            <div class="greeting-text">
+              <span class="greeting-sub">Admin &amp; Super Admin</span>
+              <span class="greeting-name">Financial Statements</span>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button type="button" class="icon-btn" popovertarget="theme-popover" aria-label="Appearance settings">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="theme-popover" class="app-popover" popover="auto">
+        <h2 class="popover-title">Display Theme</h2>
+        <div class="theme-segmented" role="group" aria-label="Color theme">
+          <button type="button" class="theme-option" data-theme-value="system" aria-pressed="true">System</button>
+          <button type="button" class="theme-option" data-theme-value="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-option" data-theme-value="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+
+      <main class="page-container">
+        <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);">Admin Financial Statements — Pandora Books</h1>
+
+        <!-- Scope & Period Controls -->
+        <section class="search-section" aria-label="Statement scope and period">
+          <div class="statement-scope-bar">
+            <div class="filter-bar" role="group" aria-label="Select reporting period">
+              <button type="button" class="filter-pill" data-admin-period="month" aria-pressed="true">This Month</button>
+              <button type="button" class="filter-pill" data-admin-period="q4" aria-pressed="false">Q4 2026</button>
+              <button type="button" class="filter-pill" data-admin-period="ytd" aria-pressed="false">Year to Date</button>
+            </div>
+
+            <div class="sale-btn-group">
+              <label for="statement-entity-select" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);">Select entity</label>
+              <select id="statement-entity-select" class="form-control" style="min-block-size:38px;padding:0.4rem 0.85rem;font-size:var(--text-sm);">
+                <option value="platform">Platform Consolidated (48 Stores)</option>
+                <option value="northstar">Northstar Studio LLC</option>
+                <option value="bluewave">Bluewave Roasters</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- CONSOLIDATED HERO BENTO -->
+        <section class="hero-bento" aria-label="Consolidated financial highlights">
+          <article class="wallet-card">
+            <div class="wallet-top">
+              <span class="wallet-tier" id="stmt-scope-badge">Platform Consolidated • This Month</span>
+              <button type="button" class="wallet-eye-btn" id="toggle-balance-btn" aria-pressed="false" aria-label="Hide statement figures">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+                <span id="toggle-balance-label">Hide</span>
+              </button>
+            </div>
+
+            <div>
+              <p class="wallet-balance-label">Net Operating Profit</p>
+              <p class="wallet-balance-amount" id="wallet-balance" data-raw="$11,340.00">$11,340.00</p>
+            </div>
+
+            <div class="wallet-footer">
+              <span class="wallet-points" id="wallet-submetrics" data-raw="Rev $19,066 • COGS $2,420 • OpEx $5,306">Rev $19,066 • COGS $2,420 • OpEx $5,306</span>
+              <div class="sale-btn-group">
+                <button type="button" class="wallet-cta" id="print-stmt-btn">Print</button>
+                <button type="button" class="wallet-cta" id="export-stmt-csv">Export CSV</button>
+              </div>
+            </div>
+          </article>
+
+          <div class="quick-panel">
+            <div class="stock-health-grid">
+              <div class="stock-stat-tile">
+                <span class="stock-stat-value" data-tone="success" id="stmt-gross-margin">87%</span>
+                <span class="stock-stat-label">Gross Margin</span>
+              </div>
+              <div class="stock-stat-tile">
+                <span class="stock-stat-value" id="stmt-cogm">$84,200</span>
+                <span class="stock-stat-label">Vendor COGM</span>
+              </div>
+              <div class="stock-stat-tile">
+                <span class="stock-stat-value" data-tone="warning" id="stmt-net-cash">+$14.1k</span>
+                <span class="stock-stat-label">Net Cash Flow</span>
+              </div>
+            </div>
+
+            <div class="reading-goal-box">
+              <div class="reading-goal-row">
+                <span>Operating Margin</span>
+                <span id="stmt-op-margin-text">59% net operating margin</span>
+              </div>
+              <progress class="reading-progress" id="stmt-op-margin-bar" value="59" max="100" aria-label="Operating margin">59%</progress>
+            </div>
+          </div>
+        </section>
+
+        <!-- Statement Type Filter Pills -->
+        <section aria-label="Statement type selector">
+          <div class="filter-bar" role="group" aria-label="Filter accounting statements">
+            <button type="button" class="filter-pill" data-stmt-tab="all" aria-pressed="true">All Statements</button>
+            <button type="button" class="filter-pill" data-stmt-tab="pnl" aria-pressed="false">Profit &amp; Loss (P&amp;L)</button>
+            <button type="button" class="filter-pill" data-stmt-tab="manufacturing" aria-pressed="false">Manufacturing &amp; COGS</button>
+            <button type="button" class="filter-pill" data-stmt-tab="balance" aria-pressed="false">Balance Sheet</button>
+            <button type="button" class="filter-pill" data-stmt-tab="cashflow" aria-pressed="false">Cash Flow</button>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             1. PROFIT & LOSS (INCOME) STATEMENT
+             ================================================================ -->
+        <section class="statement-card" data-stmt-section="pnl" aria-labelledby="pnl-heading">
+          <div class="section-header">
+            <h2 class="section-title" id="pnl-heading">1. Profit &amp; Loss Statement (P&amp;L)</h2>
+            <span class="item-sku">Accrual Basis</span>
+          </div>
+
+          <div class="statement-rows">
+            <span class="statement-group-title">Operating Revenue</span>
+            <div class="statement-row statement-row--indent">
+              <span>Platform Transaction Fees (2.5% of GMV)</span>
+              <span class="statement-amt" id="pnl-tx-fees">$7,123.00</span>
+            </div>
+            <div class="statement-row statement-row--indent">
+              <span>SaaS Subscription Revenue (Pro &amp; Scale)</span>
+              <span class="statement-amt" id="pnl-subs-rev">$4,820.00</span>
+            </div>
+            <div class="statement-row statement-row--indent">
+              <span>Direct Product &amp; Service Sales</span>
+              <span class="statement-amt" id="pnl-direct-sales">$7,123.00</span>
+            </div>
+            <div class="statement-row statement-row--subtotal">
+              <span>Total Revenue</span>
+              <span class="statement-amt" id="pnl-total-rev">$19,066.00</span>
+            </div>
+
+            <span class="statement-group-title">Cost of Revenue (Direct Costs)</span>
+            <div class="statement-row statement-row--indent">
+              <span>Payment Gateway &amp; Settlement Fees</span>
+              <span class="statement-amt" id="pnl-gw-fees">$1,680.00</span>
+            </div>
+            <div class="statement-row statement-row--indent">
+              <span>WhatsApp Business API &amp; Messaging</span>
+              <span class="statement-amt" id="pnl-wa-cost">$740.00</span>
+            </div>
+            <div class="statement-row statement-row--subtotal">
+              <span>Gross Profit</span>
+              <span class="statement-amt" id="pnl-gross-profit">$16,646.00</span>
+            </div>
+
+            <span class="statement-group-title">Operating Expenses (OpEx)</span>
+            <div class="statement-row statement-row--indent">
+              <span>Cloud Infrastructure &amp; Database Hosting</span>
+              <span class="statement-amt" id="pnl-cloud">$1,890.00</span>
+            </div>
+            <div class="statement-row statement-row--indent">
+              <span>Operations, Support &amp; KYC Compliance</span>
+              <span class="statement-amt" id="pnl-ops">$2,416.00</span>
+            </div>
+            <div class="statement-row statement-row--indent">
+              <span>Sales &amp; Vendor Acquisition</span>
+              <span class="statement-amt" id="pnl-mkt">$1,000.00</span>
+            </div>
+            <div class="statement-row statement-row--total">
+              <span>Net Operating Profit (EBITDA)</span>
+              <span class="statement-amt" id="pnl-net-profit">$11,340.00</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             2. MANUFACTURING & COST OF GOODS SOLD (COGM / COGS)
+             ================================================================ -->
+        <section class="statement-card" data-stmt-section="manufacturing" aria-labelledby="mfg-heading">
+          <div class="section-header">
+            <h2 class="section-title" id="mfg-heading">2. Manufacturing &amp; COGS Statement</h2>
+            <span class="item-sku">Production &amp; Inventory</span>
+          </div>
+
+          <div class="statement-rows">
+            <span class="statement-group-title">Direct Materials</span>
+            <div class="statement-row statement-row--indent">
+              <span>Opening Raw Materials Inventory</span>
+              <span class="statement-amt" id="mfg-open-mat">$24,500.00</span>
+            </div>
+            <div class="statement-row statement-row--indent">
+              <span>(+) Raw Materials Purchased</span>
+              <span class="statement-amt" id="mfg-purch-mat">$38,200.00</span>
+            </div>
+            <div class="statement-row statement-row--indent">
+              <span>(-) Closing Raw Materials Inventory</span>
+              <span class="statement-amt" id="mfg-close-mat">($19,800.00)</span>
+            </div>
+            <div class="statement-row statement-row--subtotal">
+              <span>Direct Materials Consumed</span>
+              <span class="statement-amt" id="mfg-mat-used">$42,900.00</span>
+            </div>
+
+            <span class="statement-group-title">Conversion Costs</span>
+            <div class="statement-row statement-row--indent">
+              <span>Direct Manufacturing Labor</span>
+              <span class="statement-amt" id="mfg-labor">$26,400.00</span>
+            </div>
+            <div class="statement-row statement-row--indent">
+              <span>Factory &amp; Packaging Overhead</span>
+              <span class="statement-amt" id="mfg-overhead">$12,800.00</span>
+            </div>
+            <div class="statement-row statement-row--subtotal">
+              <span>Total Manufacturing Cost</span>
+              <span class="statement-amt" id="mfg-total-cost">$82,100.00</span>
+            </div>
+
+            <span class="statement-group-title">Work-in-Progress (WIP) &amp; Finished Goods</span>
+            <div class="statement-row statement-row--indent">
+              <span>(+) Opening WIP − Closing WIP Adjustment</span>
+              <span class="statement-amt" id="mfg-wip-adj">$2,100.00</span>
+            </div>
+            <div class="statement-row statement-row--subtotal">
+              <span>Cost of Goods Manufactured (COGM)</span>
+              <span class="statement-amt" id="mfg-cogm">$84,200.00</span>
+            </div>
+            <div class="statement-row statement-row--indent">
+              <span>(+) Finished Goods Inventory Adjustment</span>
+              <span class="statement-amt" id="mfg-fg-adj">($4,600.00)</span>
+            </div>
+            <div class="statement-row statement-row--total">
+              <span>Cost of Goods Sold (COGS)</span>
+              <span class="statement-amt" id="mfg-cogs">$79,600.00</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             3. BALANCE SHEET & 4. CASH FLOW STATEMENT
+             ================================================================ -->
+        <div class="reports-grid-2">
+          <section class="statement-card" data-stmt-section="balance" aria-labelledby="bs-heading">
+            <div class="section-header">
+              <h2 class="section-title" id="bs-heading">3. Balance Sheet</h2>
+              <span class="item-sku">As of Dec 04, 2026</span>
+            </div>
+
+            <div class="statement-rows">
+              <span class="statement-group-title">Assets</span>
+              <div class="statement-row statement-row--indent">
+                <span>Cash &amp; Settlement Reserves</span>
+                <span class="statement-amt" id="bs-cash">$182,450.00</span>
+              </div>
+              <div class="statement-row statement-row--indent">
+                <span>Accounts Receivable (Vendor &amp; AR)</span>
+                <span class="statement-amt" id="bs-ar">$14,820.00</span>
+              </div>
+              <div class="statement-row statement-row--indent">
+                <span>Finished &amp; Raw Inventory Value</span>
+                <span class="statement-amt" id="bs-inv">$24,400.00</span>
+              </div>
+              <div class="statement-row statement-row--subtotal">
+                <span>Total Assets</span>
+                <span class="statement-amt" id="bs-total-assets">$221,670.00</span>
+              </div>
+
+              <span class="statement-group-title">Liabilities &amp; Equity</span>
+              <div class="statement-row statement-row--indent">
+                <span>Vendor Escrow &amp; Wallet Payables</span>
+                <span class="statement-amt" id="bs-escrow">$168,204.00</span>
+              </div>
+              <div class="statement-row statement-row--indent">
+                <span>Pending Payouts &amp; Tax Payable</span>
+                <span class="statement-amt" id="bs-ap">$5,220.00</span>
+              </div>
+              <div class="statement-row statement-row--total">
+                <span>Platform Retained Equity</span>
+                <span class="statement-amt" id="bs-equity">$48,246.00</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="statement-card" data-stmt-section="cashflow" aria-labelledby="cf-heading">
+            <div class="section-header">
+              <h2 class="section-title" id="cf-heading">4. Cash Flow Statement</h2>
+              <span class="item-sku">Direct Method</span>
+            </div>
+
+            <div class="statement-rows">
+              <span class="statement-group-title">Operating Activities</span>
+              <div class="statement-row statement-row--indent">
+                <span>Cash Collected from Fees &amp; Subs</span>
+                <span class="statement-amt" id="cf-inflow">$19,066.00</span>
+              </div>
+              <div class="statement-row statement-row--indent">
+                <span>Cash Paid to Gateways &amp; OpEx</span>
+                <span class="statement-amt" id="cf-outflow">($7,726.00)</span>
+              </div>
+              <div class="statement-row statement-row--subtotal">
+                <span>Net Operating Cash Flow</span>
+                <span class="statement-amt" id="cf-op">$11,340.00</span>
+              </div>
+
+              <span class="statement-group-title">Financing &amp; Escrow Movements</span>
+              <div class="statement-row statement-row--indent">
+                <span>Net Vendor Wallet Deposits − Payouts</span>
+                <span class="statement-amt" id="cf-escrow">+$2,760.00</span>
+              </div>
+              <div class="statement-row statement-row--total">
+                <span>Net Increase in Cash</span>
+                <span class="statement-amt" id="cf-net">+$14,100.00</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MOBILE & TABLET BOTTOM NAV -->
+  <nav class="bottom-nav" aria-label="Admin mobile navigation">
+    <ul class="bottom-nav-list">
+      <li>
+        <a href="admin.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span>Overview</span>
+        </a>
+      </li>
+      <li>
+        <a href="admin-finance.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+          <span>Treasury</span>
+        </a>
+      </li>
+      <li>
+        <a href="admin-reports.html" class="bottom-nav-link" aria-current="page">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span>Statements</span>
+        </a>
+      </li>
+      <li>
+        <a href="super-admin.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <span>Roles</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</body>
+</html>

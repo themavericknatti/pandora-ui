@@ -1732,6 +1732,172 @@ function initAdminSupportPage() {
   }
 }
 
+function initAdminReportsPage() {
+  const periodBtns = document.querySelectorAll("[data-admin-period]");
+  const entitySelect = document.getElementById("statement-entity-select");
+  const tabBtns = document.querySelectorAll("[data-stmt-tab]");
+  const sections = document.querySelectorAll("[data-stmt-section]");
+
+  if (!periodBtns.length || !entitySelect) return;
+
+  const MULTIPLIER = {
+    period: { month: 1, q4: 2.85, ytd: 10.6 },
+    entity: {
+      platform: { label: "Platform Consolidated", scale: 1 },
+      northstar: { label: "Northstar Studio LLC", scale: 0.28 },
+      bluewave: { label: "Bluewave Roasters", scale: 0.14 },
+    },
+  };
+
+  let activePeriod = "month";
+  let activeEntity = "platform";
+
+  function renderStatements() {
+    const pMult = MULTIPLIER.period[activePeriod] || 1;
+    const ent = MULTIPLIER.entity[activeEntity] || MULTIPLIER.entity.platform;
+    const m = pMult * ent.scale;
+
+    const txFees = Math.round(7123 * m);
+    const subsRev = Math.round(4820 * m);
+    const directSales = Math.round(7123 * m);
+    const totalRev = txFees + subsRev + directSales;
+
+    const gwFees = Math.round(1680 * m);
+    const waCost = Math.round(740 * m);
+    const cogsDirect = gwFees + waCost;
+    const grossProfit = totalRev - cogsDirect;
+
+    const cloud = Math.round(1890 * m);
+    const ops = Math.round(2416 * m);
+    const mkt = Math.round(1000 * m);
+    const opex = cloud + ops + mkt;
+    const netProfit = grossProfit - opex;
+
+    const openMat = Math.round(24500 * ent.scale);
+    const purchMat = Math.round(38200 * m);
+    const closeMat = Math.round(19800 * ent.scale);
+    const matUsed = openMat + purchMat - closeMat;
+    const labor = Math.round(26400 * m);
+    const overhead = Math.round(12800 * m);
+    const totalMfg = matUsed + labor + overhead;
+    const wipAdj = Math.round(2100 * m);
+    const cogm = totalMfg + wipAdj;
+    const fgAdj = Math.round(4600 * m);
+    const cogs = cogm - fgAdj;
+
+    const grossMargin = totalRev > 0 ? Math.round((grossProfit / totalRev) * 100) : 0;
+    const opMargin = totalRev > 0 ? Math.round((netProfit / totalRev) * 100) : 0;
+
+    const periodLabel = activePeriod === "month" ? "This Month" : activePeriod === "q4" ? "Q4 2026" : "Year to Date";
+    const scopeBadge = document.getElementById("stmt-scope-badge");
+    if (scopeBadge) scopeBadge.textContent = `${ent.label} • ${periodLabel}`;
+
+    const balEl = document.getElementById("wallet-balance");
+    const subEl = document.getElementById("wallet-submetrics");
+    const toggleBtn = document.getElementById("toggle-balance-btn");
+    if (balEl && subEl) {
+      const rawBal = formatMoney(netProfit);
+      const rawSub = `Rev ${formatMoney(totalRev).replace(/\.00$/, "")} • COGS ${formatMoney(cogsDirect).replace(/\.00$/, "")} • OpEx ${formatMoney(opex).replace(/\.00$/, "")}`;
+      balEl.dataset.raw = rawBal;
+      subEl.dataset.raw = rawSub;
+      if (toggleBtn?.getAttribute("aria-pressed") !== "true") {
+        balEl.textContent = rawBal;
+        subEl.textContent = rawSub;
+      }
+    }
+
+    const set = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+
+    set("stmt-gross-margin", `${grossMargin}%`);
+    set("stmt-cogm", formatMoney(cogm).replace(/\.00$/, ""));
+    set("stmt-net-cash", `+${formatMoney(netProfit + Math.round(2760 * m)).replace(/\.00$/, "")}`);
+    set("stmt-op-margin-text", `${opMargin}% net operating margin`);
+    const bar = document.getElementById("stmt-op-margin-bar");
+    if (bar) {
+      bar.value = Math.max(0, Math.min(100, opMargin));
+      bar.textContent = `${opMargin}%`;
+    }
+
+    set("pnl-tx-fees", formatMoney(txFees));
+    set("pnl-subs-rev", formatMoney(subsRev));
+    set("pnl-direct-sales", formatMoney(directSales));
+    set("pnl-total-rev", formatMoney(totalRev));
+    set("pnl-gw-fees", formatMoney(gwFees));
+    set("pnl-wa-cost", formatMoney(waCost));
+    set("pnl-gross-profit", formatMoney(grossProfit));
+    set("pnl-cloud", formatMoney(cloud));
+    set("pnl-ops", formatMoney(ops));
+    set("pnl-mkt", formatMoney(mkt));
+    set("pnl-net-profit", formatMoney(netProfit));
+
+    set("mfg-open-mat", formatMoney(openMat));
+    set("mfg-purch-mat", formatMoney(purchMat));
+    set("mfg-close-mat", `(${formatMoney(closeMat)})`);
+    set("mfg-mat-used", formatMoney(matUsed));
+    set("mfg-labor", formatMoney(labor));
+    set("mfg-overhead", formatMoney(overhead));
+    set("mfg-total-cost", formatMoney(totalMfg));
+    set("mfg-wip-adj", formatMoney(wipAdj));
+    set("mfg-cogm", formatMoney(cogm));
+    set("mfg-fg-adj", `(${formatMoney(fgAdj)})`);
+    set("mfg-cogs", formatMoney(cogs));
+
+    set("cf-inflow", formatMoney(totalRev));
+    set("cf-outflow", `(${formatMoney(cogsDirect + opex)})`);
+    set("cf-op", formatMoney(netProfit));
+    set("cf-escrow", `+${formatMoney(Math.round(2760 * m))}`);
+    set("cf-net", `+${formatMoney(netProfit + Math.round(2760 * m))}`);
+  }
+
+  periodBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activePeriod = btn.dataset.adminPeriod || "month";
+      periodBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      renderStatements();
+    });
+  });
+
+  entitySelect.addEventListener("change", () => {
+    activeEntity = entitySelect.value;
+    renderStatements();
+  });
+
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tab = btn.dataset.stmtTab || "all";
+      tabBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      sections.forEach((sec) => {
+        sec.hidden = !(tab === "all" || sec.dataset.stmtSection === tab);
+      });
+    });
+  });
+
+  document.getElementById("print-stmt-btn")?.addEventListener("click", () => window.print());
+
+  document.getElementById("export-stmt-csv")?.addEventListener("click", () => {
+    const rows = ["Statement,Line Item,Amount"];
+    sections.forEach((sec) => {
+      const heading = sec.querySelector("h2")?.textContent || "Statement";
+      sec.querySelectorAll(".statement-row").forEach((r) => {
+        const spans = r.querySelectorAll("span");
+        const label = spans[0]?.textContent?.trim() || "";
+        const amt = spans[1]?.textContent?.trim() || "";
+        rows.push(`"${heading}","${label}","${amt}"`);
+      });
+    });
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `pandora-financial-statements-${activeEntity}-${activePeriod}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+}
+
 initTheme();
 initBalancePrivacyToggle();
 initCatalogFilter();
@@ -1747,3 +1913,4 @@ initCustomersPage();
 initSuperAdminPage();
 initAdminPlansPage();
 initAdminSupportPage();
+initAdminReportsPage();
