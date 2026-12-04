@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("pb-color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Vendors &amp; Stores — Pandora Admin</title>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="desktop-sidebar" aria-label="Admin navigation">
+      <a href="admin.html" class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>
+          </svg>
+        </span>
+        <span>Pandora Admin</span>
+      </a>
+
+      <nav aria-label="Primary">
+        <ul class="sidebar-nav-list">
+          <li>
+            <a href="admin.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+              </svg>
+              <span>Overview</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-vendors.html" class="sidebar-link" aria-current="page">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 9l2-4h14l2 4"/><path d="M3 9v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9"/><path d="M9 21V13h6v8"/>
+              </svg>
+              <span>Vendors &amp; Stores</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-finance.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+              <span>Treasury &amp; Accounting</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-categories.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h10"/>
+              </svg>
+              <span>Categories &amp; Tax</span>
+            </a>
+          </li>
+          <li>
+            <a href="super-admin.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              <span>Super Admin</span>
+            </a>
+          </li>
+          <li>
+            <a href="index.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+              </svg>
+              <span>Vendor App View</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- MAIN COLUMN -->
+    <div class="app-main-column">
+      <header class="app-header">
+        <div class="header-inner">
+          <div class="user-greeting">
+            <div class="avatar-badge" aria-hidden="true">SA</div>
+            <div class="greeting-text">
+              <span class="greeting-sub">Admin Directory</span>
+              <span class="greeting-name">Vendors &amp; Stores</span>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button type="button" class="icon-btn" popovertarget="theme-popover" aria-label="Appearance settings">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="theme-popover" class="app-popover" popover="auto">
+        <h2 class="popover-title">Display Theme</h2>
+        <div class="theme-segmented" role="group" aria-label="Color theme">
+          <button type="button" class="theme-option" data-theme-value="system" aria-pressed="true">System</button>
+          <button type="button" class="theme-option" data-theme-value="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-option" data-theme-value="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+
+      <main class="page-container">
+        <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);">Vendors &amp; Stores — Pandora Admin</h1>
+
+        <!-- Search Section -->
+        <section class="search-section" aria-label="Search vendors">
+          <search>
+            <form class="search-form" action="#" method="get" id="home-search-form">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <label for="catalog-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);">Search vendor stores</label>
+              <input id="catalog-search" name="q" type="search" class="search-input" placeholder="Search store name, owner, ID, or WhatsApp...">
+              <button type="submit" class="search-submit">Search</button>
+            </form>
+          </search>
+        </section>
+
+        <div id="admin-status-toast" class="status-toast" role="status" aria-live="polite" hidden></div>
+
+        <!-- VENDOR HEALTH SUMMARY -->
+        <section class="quick-panel" aria-label="Vendor status summary">
+          <div class="stock-health-grid" role="group" aria-label="Filter vendors by status">
+            <button type="button" class="stock-stat-tile" data-quick-filter="active">
+              <span class="stock-stat-value" data-tone="success" id="admin-stat-active">2</span>
+              <span class="stock-stat-label">Active</span>
+            </button>
+            <button type="button" class="stock-stat-tile" data-quick-filter="pending">
+              <span class="stock-stat-value" data-tone="warning" id="admin-stat-pending">1</span>
+              <span class="stock-stat-label">Pending</span>
+            </button>
+            <button type="button" class="stock-stat-tile" data-quick-filter="suspended">
+              <span class="stock-stat-value" data-tone="danger" id="admin-stat-suspended">1</span>
+              <span class="stock-stat-label">Suspended</span>
+            </button>
+          </div>
+
+          <div class="reading-goal-box">
+            <div class="reading-goal-row">
+              <span>Vendor Verification Rate</span>
+              <span id="admin-kyc-text">2 of 4 stores active (50%)</span>
+            </div>
+            <progress class="reading-progress" id="admin-kyc-progress" value="50" max="100" aria-label="Vendor verification rate">50%</progress>
+          </div>
+        </section>
+
+        <!-- Filter Pills -->
+        <section aria-label="Vendor filters">
+          <div class="filter-bar" role="group" aria-label="Filter vendors">
+            <button type="button" class="filter-pill" data-category="all" aria-pressed="true">All Vendors</button>
+            <button type="button" class="filter-pill" data-category="active" aria-pressed="false">Active</button>
+            <button type="button" class="filter-pill" data-category="pending" aria-pressed="false">Pending Approval</button>
+            <button type="button" class="filter-pill" data-category="suspended" aria-pressed="false">Suspended</button>
+          </div>
+        </section>
+
+        <!-- VENDORS LIST -->
+        <section class="catalog-section" aria-labelledby="vendors-dir-heading">
+          <div class="section-header">
+            <h2 class="section-title" id="vendors-dir-heading">All Vendor Stores</h2>
+            <span class="item-sku">4 stores</span>
+          </div>
+
+          <div class="sales-list" id="vendors-list">
+            <article class="sale-record-card" data-category="active" data-vendor-card data-vendor-id="VND-101" data-vendor-name="Northstar Studio LLC" data-vendor-owner="Alex Morgan" data-vendor-phone="+1 555-0112" data-vendor-joined="Oct 12, 2026" data-vendor-gmv="$38,978.00" data-vendor-wallet="$12,450.00" data-vendor-payout="$1,200.00" data-vendor-items="6 items">
+              <div class="sale-record-top">
+                <span class="item-type-badge" data-tone="service" data-vendor-badge>Active</span>
+                <span class="item-sku">ID: VND-101 • Joined Oct 2026</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">Northstar Studio LLC</h3>
+                <p class="item-detail">Owner: Alex Morgan • +1 555-0112 • Wallet: $12,450.00</p>
+              </div>
+              <div class="sale-record-actions">
+                <span class="item-price">$38,978.00 <span class="item-price-unit">GMV</span></span>
+                <div class="sale-btn-group">
+                  <button type="button" class="item-action-btn" data-view-vendor>Details</button>
+                  <button type="button" class="item-action-btn" data-toggle-vendor="suspend">Suspend</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="sale-record-card" data-category="pending" data-vendor-card data-vendor-id="VND-104" data-vendor-name="Kora Boutique" data-vendor-owner="Amara Bello" data-vendor-phone="+1 555-0199" data-vendor-joined="Dec 02, 2026" data-vendor-gmv="$0.00" data-vendor-wallet="$0.00" data-vendor-payout="$0.00" data-vendor-items="0 items">
+              <div class="sale-record-top">
+                <span class="item-type-badge" data-tone="warning" data-vendor-badge>Pending Approval</span>
+                <span class="item-sku">ID: VND-104 • Applied Today</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">Kora Boutique</h3>
+                <p class="item-detail">Owner: Amara Bello • +1 555-0199 • Retail</p>
+              </div>
+              <div class="sale-record-actions">
+                <span class="item-price">$0.00 <span class="item-price-unit">GMV</span></span>
+                <div class="sale-btn-group">
+                  <button type="button" class="item-action-btn" data-view-vendor>Details</button>
+                  <button type="button" class="btn-primary" style="padding:0.35rem 0.9rem;min-block-size:32px;font-size:var(--text-xs);" data-toggle-vendor="approve">Approve</button>
+                  <button type="button" class="item-action-btn" data-toggle-vendor="suspend">Reject</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="sale-record-card" data-category="active" data-vendor-card data-vendor-id="VND-098" data-vendor-name="Bluewave Roasters" data-vendor-owner="Tariq Mensah" data-vendor-phone="+1 555-0148" data-vendor-joined="Sep 04, 2026" data-vendor-gmv="$14,250.00" data-vendor-wallet="$4,890.00" data-vendor-payout="$850.00" data-vendor-items="18 items">
+              <div class="sale-record-top">
+                <span class="item-type-badge" data-tone="service" data-vendor-badge>Active</span>
+                <span class="item-sku">ID: VND-098 • Joined Sep 2026</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">Bluewave Roasters</h3>
+                <p class="item-detail">Owner: Tariq Mensah • +1 555-0148 • Wallet: $4,890.00</p>
+              </div>
+              <div class="sale-record-actions">
+                <span class="item-price">$14,250.00 <span class="item-price-unit">GMV</span></span>
+                <div class="sale-btn-group">
+                  <button type="button" class="item-action-btn" data-view-vendor>Details</button>
+                  <button type="button" class="item-action-btn" data-toggle-vendor="suspend">Suspend</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="sale-record-card" data-category="suspended" data-vendor-card data-vendor-id="VND-087" data-vendor-name="Apex Tech Repairs" data-vendor-owner="Leo Vance" data-vendor-phone="+1 555-0164" data-vendor-joined="Aug 19, 2026" data-vendor-gmv="$6,120.00" data-vendor-wallet="$920.00" data-vendor-payout="$0.00" data-vendor-items="9 items">
+              <div class="sale-record-top">
+                <span class="item-type-badge" data-tone="danger" data-vendor-badge>Suspended</span>
+                <span class="item-sku">ID: VND-087 • Flagged Nov 2026</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">Apex Tech Repairs</h3>
+                <p class="item-detail">Owner: Leo Vance • +1 555-0164 • Wallet: $920.00</p>
+              </div>
+              <div class="sale-record-actions">
+                <span class="item-price">$6,120.00 <span class="item-price-unit">GMV</span></span>
+                <div class="sale-btn-group">
+                  <button type="button" class="item-action-btn" data-view-vendor>Details</button>
+                  <button type="button" class="item-action-btn" data-toggle-vendor="approve">Reactivate</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MOBILE & TABLET BOTTOM NAV -->
+  <nav class="bottom-nav" aria-label="Admin mobile navigation">
+    <ul class="bottom-nav-list">
+      <li>
+        <a href="admin.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span>Overview</span>
+        </a>
+      </li>
+      <li>
+        <a href="admin-vendors.html" class="bottom-nav-link" aria-current="page">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 9l2-4h14l2 4"/><path d="M3 9v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9"/><path d="M9 21V13h6v8"/>
+          </svg>
+          <span>Vendors</span>
+        </a>
+      </li>
+      <li>
+        <a href="admin-finance.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+          <span>Treasury</span>
+        </a>
+      </li>
+      <li>
+        <a href="admin-categories.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h10"/>
+          </svg>
+          <span>Categories</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- NATIVE <dialog>: Vendor Details Modal -->
+  <dialog id="vendor-detail-dialog" class="app-dialog" closedby="any" aria-labelledby="vendor-detail-title">
+    <div class="dialog-header">
+      <h2 class="dialog-title" id="vendor-detail-title">Vendor Store Details</h2>
+      <button type="button" class="icon-btn" id="close-vendor-detail" aria-label="Close vendor details">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="receipt-sheet">
+      <div class="receipt-brand-header">
+        <div>
+          <p class="item-title" id="vd-name">Northstar Studio LLC</p>
+          <p class="item-detail" id="vd-id">ID: VND-101</p>
+        </div>
+        <span class="item-type-badge" id="vd-status-badge">Active</span>
+      </div>
+
+      <div class="receipt-meta-grid">
+        <div>
+          <span class="receipt-meta-label">Owner</span>
+          <span class="receipt-meta-value" id="vd-owner">Alex Morgan</span>
+        </div>
+        <div>
+          <span class="receipt-meta-label">WhatsApp</span>
+          <span class="receipt-meta-value" id="vd-phone">+1 555-0112</span>
+        </div>
+        <div>
+          <span class="receipt-meta-label">Joined</span>
+          <span class="receipt-meta-value" id="vd-joined">Oct 12, 2026</span>
+        </div>
+        <div>
+          <span class="receipt-meta-label">Catalog Size</span>
+          <span class="receipt-meta-value" id="vd-items">6 items</span>
+        </div>
+      </div>
+
+      <div class="receipt-lines">
+        <div class="receipt-line">
+          <span>Lifetime GMV</span>
+          <span class="receipt-line-price" id="vd-gmv">$38,978.00</span>
+        </div>
+        <div class="receipt-line">
+          <span>Available Wallet Balance</span>
+          <span class="receipt-line-price" id="vd-wallet">$12,450.00</span>
+        </div>
+        <div class="receipt-line">
+          <span>Pending Withdrawal</span>
+          <span class="receipt-line-price" id="vd-payout">$1,200.00</span>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <a href="admin-finance.html" class="btn-secondary">Manage Funding / Payouts</a>
+        <a id="vd-whatsapp-link" href="https://wa.me/15550112" target="_blank" rel="noopener" class="whatsapp-btn">Message Owner</a>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("pb-color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Super Admin — Pandora Books</title>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="desktop-sidebar" aria-label="Super Admin navigation">
+      <a href="super-admin.html" class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </span>
+        <span>Super Admin</span>
+      </a>
+
+      <nav aria-label="Primary">
+        <ul class="sidebar-nav-list">
+          <li>
+            <a href="super-admin.html" class="sidebar-link" aria-current="page">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              <span>Roles &amp; Governance</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+              </svg>
+              <span>Admin Overview</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-vendors.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 9l2-4h14l2 4"/><path d="M3 9v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9"/><path d="M9 21V13h6v8"/>
+              </svg>
+              <span>Vendors &amp; Stores</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-finance.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+              <span>Treasury &amp; Accounting</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-categories.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h10"/>
+              </svg>
+              <span>Categories &amp; Tax</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-plans.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+              </svg>
+              <span>Plans &amp; Billing</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-support.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span>Support &amp; Broadcasts</span>
+            </a>
+          </li>
+          <li>
+            <a href="index.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+              </svg>
+              <span>Vendor App View</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-promo">
+        <p class="sidebar-promo-title">Root Access</p>
+        <p class="sidebar-promo-desc">Manage Admin permissions, audit logs, and system-wide controls.</p>
+      </div>
+    </aside>
+
+    <!-- MAIN COLUMN -->
+    <div class="app-main-column">
+      <header class="app-header">
+        <div class="header-inner">
+          <div class="user-greeting">
+            <div class="avatar-badge" aria-hidden="true">SA</div>
+            <div class="greeting-text">
+              <span class="greeting-sub">System Owner</span>
+              <span class="greeting-name">Super Admin Console</span>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button type="button" class="icon-btn" popovertarget="theme-popover" aria-label="Appearance settings">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="theme-popover" class="app-popover" popover="auto">
+        <h2 class="popover-title">Display Theme</h2>
+        <div class="theme-segmented" role="group" aria-label="Color theme">
+          <button type="button" class="theme-option" data-theme-value="system" aria-pressed="true">System</button>
+          <button type="button" class="theme-option" data-theme-value="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-option" data-theme-value="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+
+      <main class="page-container">
+        <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);">Super Admin Console — Pandora Books</h1>
+
+        <div id="super-admin-toast" class="status-toast" role="status" aria-live="polite" hidden></div>
+
+        <!-- PLATFORM GOVERNANCE BENTO -->
+        <section class="hero-bento" aria-label="System governance overview">
+          <article class="wallet-card">
+            <div class="wallet-top">
+              <span class="wallet-tier">System Health • Production</span>
+              <span class="wallet-tier">99.98% Uptime</span>
+            </div>
+
+            <div>
+              <p class="wallet-balance-label">Active Privileged Accounts</p>
+              <p class="wallet-balance-amount" id="sa-staff-count">3 Staff</p>
+            </div>
+
+            <div class="wallet-footer">
+              <span class="wallet-points">1 Super Admin • 2 Admins</span>
+              <button type="button" class="wallet-cta" id="open-add-staff-btn">+ Add Staff Admin</button>
+            </div>
+          </article>
+
+          <!-- Global Feature Toggles -->
+          <div class="quick-panel">
+            <div class="stock-health-grid">
+              <div class="stock-stat-tile">
+                <span class="stock-stat-value" data-tone="success">Live</span>
+                <span class="stock-stat-label">WhatsApp API</span>
+              </div>
+              <div class="stock-stat-tile">
+                <span class="stock-stat-value" data-tone="success">On</span>
+                <span class="stock-stat-label">Auto-KYC</span>
+              </div>
+              <div class="stock-stat-tile">
+                <span class="stock-stat-value">48</span>
+                <span class="stock-stat-label">Vendors</span>
+              </div>
+            </div>
+
+            <div class="reading-goal-box">
+              <div class="reading-goal-row">
+                <span>Security &amp; 2FA Enforcement</span>
+                <span>100% Staff Protected</span>
+              </div>
+              <progress class="reading-progress" value="100" max="100" aria-label="Security compliance">100%</progress>
+            </div>
+          </div>
+        </section>
+
+        <!-- ADMIN & ROLE MANAGEMENT -->
+        <section class="catalog-section" aria-labelledby="staff-heading">
+          <div class="section-header">
+            <h2 class="section-title" id="staff-heading">Admin &amp; Role Management</h2>
+            <span class="item-sku" id="staff-list-label">3 accounts</span>
+          </div>
+
+          <div class="sales-list" id="staff-list">
+            <article class="sale-record-card" data-staff-card>
+              <div class="sale-record-top">
+                <span class="item-type-badge" data-tone="service">Super Admin</span>
+                <span class="item-sku">2FA Enabled • Last seen: Now</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">Marvelous O.</h3>
+                <p class="item-detail">owner@pandorabooks.app • Full Root Access</p>
+              </div>
+              <div class="sale-record-actions">
+                <span class="item-sku">Cannot be revoked</span>
+                <div class="sale-btn-group">
+                  <span class="item-type-badge" data-tone="service">Active</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="sale-record-card" data-staff-card>
+              <div class="sale-record-top">
+                <span class="item-type-badge" data-staff-badge>Admin • Finance</span>
+                <span class="item-sku">2FA Enabled • Last seen: 1h ago</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">Claire Mensah</h3>
+                <p class="item-detail">claire@pandorabooks.app • Payouts &amp; Treasury</p>
+              </div>
+              <div class="sale-record-actions">
+                <span class="item-sku">Role: Admin</span>
+                <div class="sale-btn-group">
+                  <button type="button" class="item-action-btn" data-revoke-staff>Revoke</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="sale-record-card" data-staff-card>
+              <div class="sale-record-top">
+                <span class="item-type-badge" data-staff-badge>Admin • Operations</span>
+                <span class="item-sku">2FA Enabled • Last seen: Yesterday</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">Daniel Okafor</h3>
+                <p class="item-detail">daniel@pandorabooks.app • Vendor KYC &amp; Support</p>
+              </div>
+              <div class="sale-record-actions">
+                <span class="item-sku">Role: Admin</span>
+                <div class="sale-btn-group">
+                  <button type="button" class="item-action-btn" data-revoke-staff>Revoke</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- SYSTEM AUDIT LOG -->
+        <section class="activity-card" aria-labelledby="audit-heading">
+          <div class="section-header">
+            <h2 class="section-title" id="audit-heading">System Audit Log</h2>
+            <span class="item-sku">Immutable Trail</span>
+          </div>
+
+          <ul class="activity-list" id="audit-log-list">
+            <li class="activity-item">
+              <div class="activity-left">
+                <span class="activity-icon" aria-hidden="true">!</span>
+                <div class="activity-info">
+                  <p class="activity-title">Claire Mensah approved payout $1,200.00 → Northstar Studio</p>
+                  <p class="activity-date">Today, 10:15 AM • IP 102.89.xx.14</p>
+                </div>
+              </div>
+              <span class="item-sku">Treasury</span>
+            </li>
+            <li class="activity-item">
+              <div class="activity-left">
+                <span class="activity-icon" aria-hidden="true">!</span>
+                <div class="activity-info">
+                  <p class="activity-title">Daniel Okafor suspended store Apex Tech Repairs</p>
+                  <p class="activity-date">Nov 29, 2026 • IP 41.203.xx.82</p>
+                </div>
+              </div>
+              <span class="item-sku">Moderation</span>
+            </li>
+            <li class="activity-item">
+              <div class="activity-left">
+                <span class="activity-icon" aria-hidden="true">!</span>
+                <div class="activity-info">
+                  <p class="activity-title">Marvelous O. updated Platform Transaction Fee to 2.5%</p>
+                  <p class="activity-date">Nov 25, 2026 • IP 102.89.xx.02</p>
+                </div>
+              </div>
+              <span class="item-sku">System</span>
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MOBILE & TABLET BOTTOM NAV -->
+  <nav class="bottom-nav" aria-label="Super Admin mobile navigation">
+    <ul class="bottom-nav-list">
+      <li>
+        <a href="super-admin.html" class="bottom-nav-link" aria-current="page">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <span>Roles</span>
+        </a>
+      </li>
+      <li>
+        <a href="admin.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span>Admin</span>
+        </a>
+      </li>
+      <li>
+        <a href="admin-finance.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+          <span>Treasury</span>
+        </a>
+      </li>
+      <li>
+        <a href="index.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+          </svg>
+          <span>Vendor App</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- NATIVE <dialog>: Add Staff Admin -->
+  <dialog id="add-staff-dialog" class="app-dialog" closedby="any" aria-labelledby="add-staff-title">
+    <div class="dialog-header">
+      <h2 class="dialog-title" id="add-staff-title">Add Staff Admin</h2>
+      <button type="button" class="icon-btn" id="close-staff-dialog" aria-label="Close add staff dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <form id="add-staff-form" class="sale-form" action="#" method="POST" aria-labelledby="add-staff-title">
+      <div class="form-field">
+        <label class="form-label" for="staff-name">Full Name <span aria-hidden="true">*</span></label>
+        <input type="text" id="staff-name" name="name" class="form-control" placeholder="e.g. Sarah Cole" required>
+      </div>
+      <div class="form-row-2">
+        <div class="form-field">
+          <label class="form-label" for="staff-email">Work Email <span aria-hidden="true">*</span></label>
+          <input type="email" id="staff-email" name="email" class="form-control" placeholder="sarah@pandorabooks.app" required>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="staff-role">Role</label>
+          <select id="staff-role" name="role" class="form-control">
+            <option value="Admin • Operations">Admin • Operations</option>
+            <option value="Admin • Finance">Admin • Finance</option>
+            <option value="Super Admin">Super Admin</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" id="cancel-staff-dialog">Cancel</button>
+        <button type="submit" class="btn-primary">Grant Access</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

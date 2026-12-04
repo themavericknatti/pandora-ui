@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("pb-color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Support &amp; Broadcasts — Pandora Admin</title>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="desktop-sidebar" aria-label="Admin navigation">
+      <a href="admin.html" class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>
+          </svg>
+        </span>
+        <span>Pandora Admin</span>
+      </a>
+
+      <nav aria-label="Primary">
+        <ul class="sidebar-nav-list">
+          <li>
+            <a href="admin.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+              </svg>
+              <span>Overview</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-vendors.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 9l2-4h14l2 4"/><path d="M3 9v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9"/><path d="M9 21V13h6v8"/>
+              </svg>
+              <span>Vendors &amp; Stores</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-finance.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+              <span>Treasury &amp; Accounting</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-plans.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+              </svg>
+              <span>Plans &amp; Billing</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-categories.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h10"/>
+              </svg>
+              <span>Categories &amp; Tax</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin-support.html" class="sidebar-link" aria-current="page">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span>Support &amp; Broadcasts</span>
+            </a>
+          </li>
+          <li>
+            <a href="super-admin.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              <span>Super Admin</span>
+            </a>
+          </li>
+          <li>
+            <a href="index.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+              </svg>
+              <span>Vendor App View</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- MAIN COLUMN -->
+    <div class="app-main-column">
+      <header class="app-header">
+        <div class="header-inner">
+          <div class="user-greeting">
+            <div class="avatar-badge" aria-hidden="true">SA</div>
+            <div class="greeting-text">
+              <span class="greeting-sub">Super Admin</span>
+              <span class="greeting-name">Support &amp; Broadcasts</span>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button type="button" class="icon-btn" popovertarget="theme-popover" aria-label="Appearance settings">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="theme-popover" class="app-popover" popover="auto">
+        <h2 class="popover-title">Display Theme</h2>
+        <div class="theme-segmented" role="group" aria-label="Color theme">
+          <button type="button" class="theme-option" data-theme-value="system" aria-pressed="true">System</button>
+          <button type="button" class="theme-option" data-theme-value="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-option" data-theme-value="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+
+      <main class="page-container">
+        <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);">Support, Disputes &amp; Broadcasts — Pandora Admin</h1>
+
+        <!-- Search Section -->
+        <section class="search-section" aria-label="Search tickets">
+          <search>
+            <form class="search-form" action="#" method="get" id="home-search-form">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <label for="catalog-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);">Search tickets or disputes</label>
+              <input id="catalog-search" name="q" type="search" class="search-input" placeholder="Search ticket #, vendor, or issue...">
+              <button type="submit" class="search-submit">Search</button>
+            </form>
+          </search>
+        </section>
+
+        <div id="admin-support-toast" class="status-toast" role="status" aria-live="polite" hidden></div>
+
+        <!-- SUPPORT & BROADCAST HERO BENTO -->
+        <section class="hero-bento" aria-label="Support summary">
+          <article class="wallet-card">
+            <div class="wallet-top">
+              <span class="wallet-tier">Resolution Desk • Live</span>
+              <span class="wallet-tier">Avg Reply: 18m</span>
+            </div>
+
+            <div>
+              <p class="wallet-balance-label">Active Tickets &amp; Disputes</p>
+              <p class="wallet-balance-amount" id="support-open-count">2 Open</p>
+            </div>
+
+            <div class="wallet-footer">
+              <span class="wallet-points">Notify all 48 vendors at once</span>
+              <button type="button" class="wallet-cta" id="open-broadcast-btn">+ New Broadcast</button>
+            </div>
+          </article>
+
+          <div class="quick-panel">
+            <div class="stock-health-grid" role="group" aria-label="Filter tickets by status">
+              <button type="button" class="stock-stat-tile" data-quick-filter="open">
+                <span class="stock-stat-value" data-tone="warning" id="sup-stat-open">1</span>
+                <span class="stock-stat-label">Open</span>
+              </button>
+              <button type="button" class="stock-stat-tile" data-quick-filter="escalated">
+                <span class="stock-stat-value" data-tone="danger" id="sup-stat-esc">1</span>
+                <span class="stock-stat-label">Disputes</span>
+              </button>
+              <button type="button" class="stock-stat-tile" data-quick-filter="resolved">
+                <span class="stock-stat-value" data-tone="success" id="sup-stat-res">1</span>
+                <span class="stock-stat-label">Resolved</span>
+              </button>
+            </div>
+
+            <div class="reading-goal-box">
+              <div class="reading-goal-row">
+                <span>SLA Compliance</span>
+                <span>96% resolved within 24h</span>
+              </div>
+              <progress class="reading-progress" value="96" max="100" aria-label="SLA compliance">96%</progress>
+            </div>
+          </div>
+        </section>
+
+        <!-- Filter Pills -->
+        <section aria-label="Ticket filters">
+          <div class="filter-bar" role="group" aria-label="Filter support tickets">
+            <button type="button" class="filter-pill" data-category="all" aria-pressed="true">All Tickets</button>
+            <button type="button" class="filter-pill" data-category="open" aria-pressed="false">Open</button>
+            <button type="button" class="filter-pill" data-category="escalated" aria-pressed="false">Disputes</button>
+            <button type="button" class="filter-pill" data-category="resolved" aria-pressed="false">Resolved</button>
+          </div>
+        </section>
+
+        <!-- TICKETS & DISPUTES LIST -->
+        <section class="catalog-section" aria-labelledby="tickets-heading">
+          <div class="section-header">
+            <h2 class="section-title" id="tickets-heading">Tickets &amp; Disputes</h2>
+            <span class="item-sku">3 tickets</span>
+          </div>
+
+          <div class="sales-list" id="tickets-list">
+            <article class="sale-record-card" data-category="escalated" data-ticket-card>
+              <div class="sale-record-top">
+                <span class="item-type-badge" data-tone="danger" data-ticket-badge>Dispute • Escalated</span>
+                <span class="item-sku">#TKT-308 • Today, 10:05 AM</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">Buyer Claim on #INV-2041 • Apex Tech Repairs</h3>
+                <p class="item-detail">Customer reported hardware defect • $320.00 in escrow hold</p>
+              </div>
+              <div class="sale-record-actions">
+                <span class="item-sku">Vendor: Leo Vance</span>
+                <div class="sale-btn-group">
+                  <button type="button" class="item-action-btn" data-resolve-ticket>Resolve</button>
+                  <a class="whatsapp-btn" href="https://wa.me/15550164" target="_blank" rel="noopener">WhatsApp</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="sale-record-card" data-category="open" data-ticket-card>
+              <div class="sale-record-top">
+                <span class="item-type-badge" data-tone="warning" data-ticket-badge>Open</span>
+                <span class="item-sku">#TKT-307 • Yesterday</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">Bank Payout Account Update • Bluewave Roasters</h3>
+                <p class="item-detail">Requested verification for new settlement IBAN</p>
+              </div>
+              <div class="sale-record-actions">
+                <span class="item-sku">Vendor: Tariq Mensah</span>
+                <div class="sale-btn-group">
+                  <button type="button" class="item-action-btn" data-resolve-ticket>Resolve</button>
+                  <a class="whatsapp-btn" href="https://wa.me/15550148" target="_blank" rel="noopener">WhatsApp</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="sale-record-card" data-category="resolved" data-ticket-card>
+              <div class="sale-record-top">
+                <span class="item-type-badge" data-tone="service" data-ticket-badge>Resolved</span>
+                <span class="item-sku">#TKT-304 • Nov 29, 2026</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">WhatsApp Receipt Formatting • Northstar Studio</h3>
+                <p class="item-detail">Confirmed custom business name header</p>
+              </div>
+              <div class="sale-record-actions">
+                <span class="item-sku">Closed by Claire M.</span>
+                <div class="sale-btn-group">
+                  <span class="item-sku">Completed</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- RECENT PLATFORM BROADCASTS -->
+        <section class="activity-card" aria-labelledby="broadcasts-heading">
+          <div class="section-header">
+            <h2 class="section-title" id="broadcasts-heading">Platform Broadcasts</h2>
+          </div>
+
+          <ul class="activity-list" id="broadcasts-list">
+            <li class="activity-item">
+              <div class="activity-left">
+                <span class="activity-icon" aria-hidden="true">i</span>
+                <div class="activity-info">
+                  <p class="activity-title">Q4 Tax Filing Reminder Sent to All Vendors</p>
+                  <p class="activity-date">Audience: All 48 Stores • Dec 01, 2026</p>
+                </div>
+              </div>
+              <span class="item-sku">Delivered</span>
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MOBILE & TABLET BOTTOM NAV -->
+  <nav class="bottom-nav" aria-label="Admin mobile navigation">
+    <ul class="bottom-nav-list">
+      <li>
+        <a href="admin.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span>Overview</span>
+        </a>
+      </li>
+      <li>
+        <a href="admin-plans.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+          </svg>
+          <span>Plans</span>
+        </a>
+      </li>
+      <li>
+        <a href="admin-support.html" class="bottom-nav-link" aria-current="page">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>Support</span>
+        </a>
+      </li>
+      <li>
+        <a href="super-admin.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <span>Roles</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- NATIVE <dialog>: Send Platform Broadcast -->
+  <dialog id="broadcast-dialog" class="app-dialog" closedby="any" aria-labelledby="broadcast-title">
+    <div class="dialog-header">
+      <h2 class="dialog-title" id="broadcast-title">Send Platform Broadcast</h2>
+      <button type="button" class="icon-btn" id="close-broadcast-dialog" aria-label="Close broadcast dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <form id="broadcast-form" class="sale-form" action="#" method="POST" aria-labelledby="broadcast-title">
+      <div class="form-field">
+        <label class="form-label" for="bc-audience">Target Audience</label>
+        <select id="bc-audience" class="form-control">
+          <option value="All 48 Stores">All Vendors (48 Stores)</option>
+          <option value="Paid Pro & Scale">Paid Plans Only (38 Stores)</option>
+          <option value="Pending KYC">Pending Approval Stores</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="bc-subject">Announcement Title <span aria-hidden="true">*</span></label>
+        <input type="text" id="bc-subject" class="form-control" placeholder="e.g. Scheduled Payout Maintenance" required>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" id="cancel-broadcast-dialog">Cancel</button>
+        <button type="submit" class="btn-primary">Send Broadcast</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -79,7 +79,7 @@ function initCatalogFilter() {
   const filterBtns = document.querySelectorAll(".filter-pill[data-category]");
   const searchInput = document.getElementById("catalog-search");
   const searchForm = document.getElementById("home-search-form");
-  const cards = document.querySelectorAll("#catalog-grid .item-card, #sales-list .sale-record-card, #vendors-list [data-vendor-card], #admin-ledger-list [data-ledger-row]");
+  const cards = document.querySelectorAll("#catalog-grid .item-card, #sales-list .sale-record-card, #vendors-list [data-vendor-card], #admin-ledger-list [data-ledger-row], #expenses-list [data-expense-card], #customers-list [data-customer-card], #tickets-list [data-ticket-card]");
 
   let activeCategory = "all";
   let searchQuery = "";
@@ -977,12 +977,17 @@ function initAdminPage() {
       badge.dataset.tone = "service";
       badge.textContent = "Active";
       btnGroup.replaceChildren();
+      const detailsBtn = document.createElement("button");
+      detailsBtn.type = "button";
+      detailsBtn.className = "item-action-btn";
+      detailsBtn.dataset.viewVendor = "";
+      detailsBtn.textContent = "Details";
       const suspendBtn = document.createElement("button");
       suspendBtn.type = "button";
       suspendBtn.className = "item-action-btn";
       suspendBtn.dataset.toggleVendor = "suspend";
       suspendBtn.textContent = "Suspend";
-      btnGroup.append(suspendBtn);
+      btnGroup.append(detailsBtn, suspendBtn);
       if (toast) {
         toast.textContent = `${storeName} is now Active.`;
         toast.hidden = false;
@@ -992,12 +997,17 @@ function initAdminPage() {
       badge.dataset.tone = "danger";
       badge.textContent = "Suspended";
       btnGroup.replaceChildren();
+      const detailsBtn = document.createElement("button");
+      detailsBtn.type = "button";
+      detailsBtn.className = "item-action-btn";
+      detailsBtn.dataset.viewVendor = "";
+      detailsBtn.textContent = "Details";
       const reactivateBtn = document.createElement("button");
       reactivateBtn.type = "button";
       reactivateBtn.className = "item-action-btn";
       reactivateBtn.dataset.toggleVendor = "approve";
       reactivateBtn.textContent = "Reactivate";
-      btnGroup.append(reactivateBtn);
+      btnGroup.append(detailsBtn, reactivateBtn);
       if (toast) {
         toast.textContent = `${storeName} has been suspended.`;
         toast.hidden = false;
@@ -1006,6 +1016,17 @@ function initAdminPage() {
 
     refreshVendorStats();
   });
+}
+
+function initAdminCategoriesModal() {
+  const catDialog = document.getElementById("add-category-dialog");
+  const catForm = document.getElementById("add-category-form");
+  const openCatBtn = document.getElementById("open-add-category-btn");
+  const closeCatBtn = document.getElementById("close-add-cat");
+  const cancelCatBtn = document.getElementById("cancel-add-cat");
+  const catList = document.getElementById("admin-categories-list");
+  const catCount = document.getElementById("categories-count");
+  const toast = document.getElementById("admin-cat-toast") || document.getElementById("admin-status-toast");
 
   if (catDialog && catForm && openCatBtn) {
     openCatBtn.addEventListener("click", () => {
@@ -1217,6 +1238,500 @@ function initAdminFinancePage() {
   });
 }
 
+function initExpensesPage() {
+  const list = document.getElementById("expenses-list");
+  if (!list) return;
+
+  const statPaid = document.getElementById("exp-stat-paid");
+  const statUnpaid = document.getElementById("exp-stat-unpaid");
+  const statTotal = document.getElementById("exp-stat-total");
+  const countLabel = document.getElementById("expenses-count-label");
+  const toast = document.getElementById("expense-status-toast");
+
+  const dialog = document.getElementById("log-expense-dialog");
+  const form = document.getElementById("log-expense-form");
+  const openBtn = document.getElementById("open-log-expense-btn");
+  const closeBtn = document.getElementById("close-expense-dialog");
+  const cancelBtn = document.getElementById("cancel-expense-dialog");
+
+  function refreshStats() {
+    const cards = Array.from(list.querySelectorAll("[data-expense-card]"));
+    let paid = 0;
+    let unpaid = 0;
+    cards.forEach((c) => {
+      const cats = (c.dataset.category || "").split(/\s+/);
+      if (cats.includes("paid")) paid += 1;
+      else if (cats.includes("unpaid")) unpaid += 1;
+    });
+    if (statPaid) statPaid.textContent = String(paid);
+    if (statUnpaid) statUnpaid.textContent = String(unpaid);
+    if (statTotal) statTotal.textContent = String(cards.length);
+    if (countLabel) countLabel.textContent = `${cards.length} records`;
+  }
+
+  list.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-mark-bill-paid]");
+    if (!btn) return;
+    const card = btn.closest("[data-expense-card]");
+    const badge = card?.querySelector("[data-exp-badge]");
+    if (!card || !badge) return;
+
+    card.dataset.category = card.dataset.category.replace("unpaid", "paid");
+    badge.dataset.tone = "service";
+    badge.textContent = "Paid • Settled";
+    btn.replaceWith(Object.assign(document.createElement("span"), { className: "item-sku", textContent: "Settled" }));
+    refreshStats();
+  });
+
+  if (dialog && form && openBtn) {
+    openBtn.addEventListener("click", () => {
+      dialog.showModal();
+      document.getElementById("exp-payee")?.focus();
+    });
+    [closeBtn, cancelBtn].forEach((b) => b?.addEventListener("click", () => dialog.close()));
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+
+      const payee = document.getElementById("exp-payee")?.value.trim() || "Supplier";
+      const cat = document.getElementById("exp-category")?.value || "operations";
+      const amount = Number(document.getElementById("exp-amount")?.value || 0);
+      const status = form.querySelector('input[name="exp_status"]:checked')?.value || "paid";
+      const isPaid = status === "paid";
+
+      const card = document.createElement("article");
+      card.className = "sale-record-card";
+      card.dataset.category = `${status} ${cat}`;
+      card.dataset.expenseCard = "";
+
+      const top = document.createElement("div");
+      top.className = "sale-record-top";
+      const badge = document.createElement("span");
+      badge.className = "item-type-badge";
+      badge.dataset.tone = isPaid ? "service" : "warning";
+      badge.dataset.expBadge = "";
+      badge.textContent = isPaid ? "Paid • Now" : "Unpaid Bill (AP)";
+      const sku = document.createElement("span");
+      sku.className = "item-sku";
+      sku.textContent = `#BILL-${Math.floor(420 + Math.random() * 500)} • Just now`;
+      top.append(badge, sku);
+
+      const meta = document.createElement("div");
+      meta.className = "item-meta";
+      const title = document.createElement("h3");
+      title.className = "item-title";
+      title.textContent = payee;
+      const detail = document.createElement("p");
+      detail.className = "item-detail";
+      detail.textContent = `${cat === "inventory" ? "Inventory Restock" : "Operations"} • Logged manually`;
+      meta.append(title, detail);
+
+      const actions = document.createElement("div");
+      actions.className = "sale-record-actions";
+      const price = document.createElement("span");
+      price.className = "item-price";
+      price.textContent = formatMoney(amount);
+      const grp = document.createElement("div");
+      grp.className = "sale-btn-group";
+      if (!isPaid) {
+        const markBtn = document.createElement("button");
+        markBtn.type = "button";
+        markBtn.className = "item-action-btn";
+        markBtn.dataset.markBillPaid = "";
+        markBtn.textContent = "Mark Paid";
+        grp.append(markBtn);
+      } else {
+        const s = document.createElement("span");
+        s.className = "item-sku";
+        s.textContent = "Settled";
+        grp.append(s);
+      }
+      actions.append(price, grp);
+      card.append(top, meta, actions);
+      list.prepend(card);
+
+      refreshStats();
+      if (toast) {
+        toast.textContent = `Logged expense: ${payee} (${formatMoney(amount)}).`;
+        toast.hidden = false;
+      }
+      form.reset();
+      dialog.close();
+    });
+  }
+}
+
+function initCustomersPage() {
+  const list = document.getElementById("customers-list");
+  if (!list) return;
+
+  const dialog = document.getElementById("add-customer-dialog");
+  const form = document.getElementById("add-customer-form");
+  const openBtn = document.getElementById("open-add-customer-btn");
+  const closeBtn = document.getElementById("close-customer-dialog");
+  const cancelBtn = document.getElementById("cancel-customer-dialog");
+  const statTotal = document.getElementById("cust-stat-total");
+  const countLabel = document.getElementById("customers-count-label");
+  const toast = document.getElementById("customer-status-toast");
+
+  if (!dialog || !form || !openBtn) return;
+
+  openBtn.addEventListener("click", () => {
+    dialog.showModal();
+    document.getElementById("cust-name")?.focus();
+  });
+  [closeBtn, cancelBtn].forEach((b) => b?.addEventListener("click", () => dialog.close()));
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+
+    const name = document.getElementById("cust-name")?.value.trim() || "Client";
+    const phone = document.getElementById("cust-phone")?.value.trim() || "";
+    const digits = phone.replace(/\D/g, "");
+
+    const card = document.createElement("article");
+    card.className = "sale-record-card";
+    card.dataset.category = "settled";
+    card.dataset.customerCard = "";
+
+    const top = document.createElement("div");
+    top.className = "sale-record-top";
+    const badge = document.createElement("span");
+    badge.className = "item-type-badge";
+    badge.dataset.tone = "service";
+    badge.textContent = "Settled";
+    const phoneSpan = document.createElement("span");
+    phoneSpan.className = "item-sku";
+    phoneSpan.textContent = phone;
+    top.append(badge, phoneSpan);
+
+    const meta = document.createElement("div");
+    meta.className = "item-meta";
+    const title = document.createElement("h3");
+    title.className = "item-title";
+    title.textContent = name;
+    const detail = document.createElement("p");
+    detail.className = "item-detail";
+    detail.textContent = "Lifetime Spend: $0.00 • 0 orders";
+    meta.append(title, detail);
+
+    const actions = document.createElement("div");
+    actions.className = "sale-record-actions";
+    const due = document.createElement("span");
+    due.className = "item-price";
+    due.textContent = "$0.00 due";
+    const grp = document.createElement("div");
+    grp.className = "sale-btn-group";
+    const wa = document.createElement("a");
+    wa.className = "whatsapp-btn";
+    wa.href = digits ? `https://wa.me/${digits}` : "https://wa.me/";
+    wa.target = "_blank";
+    wa.rel = "noopener";
+    wa.textContent = "Message on WhatsApp";
+    grp.append(wa);
+    actions.append(due, grp);
+    card.append(top, meta, actions);
+    list.prepend(card);
+
+    const total = list.querySelectorAll("[data-customer-card]").length;
+    if (statTotal) statTotal.textContent = String(total);
+    if (countLabel) countLabel.textContent = `${total} clients`;
+    if (toast) {
+      toast.textContent = `Added customer: ${name} (${phone}).`;
+      toast.hidden = false;
+    }
+    form.reset();
+    dialog.close();
+  });
+}
+
+function initSuperAdminPage() {
+  const list = document.getElementById("staff-list");
+  if (!list) return;
+
+  const staffCount = document.getElementById("sa-staff-count");
+  const listLabel = document.getElementById("staff-list-label");
+  const toast = document.getElementById("super-admin-toast");
+
+  const dialog = document.getElementById("add-staff-dialog");
+  const form = document.getElementById("add-staff-form");
+  const openBtn = document.getElementById("open-add-staff-btn");
+  const closeBtn = document.getElementById("close-staff-dialog");
+  const cancelBtn = document.getElementById("cancel-staff-dialog");
+
+  function refreshStaffCount() {
+    const count = list.querySelectorAll("[data-staff-card]").length;
+    if (staffCount) staffCount.textContent = `${count} Staff`;
+    if (listLabel) listLabel.textContent = `${count} accounts`;
+  }
+
+  list.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-revoke-staff]");
+    if (!btn) return;
+    const card = btn.closest("[data-staff-card]");
+    const name = card?.querySelector(".item-title")?.textContent || "Staff";
+    card?.remove();
+    refreshStaffCount();
+    if (toast) {
+      toast.textContent = `Revoked admin access for ${name}.`;
+      toast.hidden = false;
+    }
+  });
+
+  if (dialog && form && openBtn) {
+    openBtn.addEventListener("click", () => {
+      dialog.showModal();
+      document.getElementById("staff-name")?.focus();
+    });
+    [closeBtn, cancelBtn].forEach((b) => b?.addEventListener("click", () => dialog.close()));
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+
+      const name = document.getElementById("staff-name")?.value.trim() || "Admin";
+      const email = document.getElementById("staff-email")?.value.trim() || "";
+      const role = document.getElementById("staff-role")?.value || "Admin • Operations";
+
+      const card = document.createElement("article");
+      card.className = "sale-record-card";
+      card.dataset.staffCard = "";
+
+      const top = document.createElement("div");
+      top.className = "sale-record-top";
+      const badge = document.createElement("span");
+      badge.className = "item-type-badge";
+      if (role === "Super Admin") badge.dataset.tone = "service";
+      badge.textContent = role;
+      const seen = document.createElement("span");
+      seen.className = "item-sku";
+      seen.textContent = "Invited • Just now";
+      top.append(badge, seen);
+
+      const meta = document.createElement("div");
+      meta.className = "item-meta";
+      const title = document.createElement("h3");
+      title.className = "item-title";
+      title.textContent = name;
+      const detail = document.createElement("p");
+      detail.className = "item-detail";
+      detail.textContent = `${email} • 2FA Pending`;
+      meta.append(title, detail);
+
+      const actions = document.createElement("div");
+      actions.className = "sale-record-actions";
+      const roleTag = document.createElement("span");
+      roleTag.className = "item-sku";
+      roleTag.textContent = `Role: ${role.split(" • ")[0]}`;
+      const grp = document.createElement("div");
+      grp.className = "sale-btn-group";
+      const revokeBtn = document.createElement("button");
+      revokeBtn.type = "button";
+      revokeBtn.className = "item-action-btn";
+      revokeBtn.dataset.revokeStaff = "";
+      revokeBtn.textContent = "Revoke";
+      grp.append(revokeBtn);
+      actions.append(roleTag, grp);
+      card.append(top, meta, actions);
+      list.prepend(card);
+
+      refreshStaffCount();
+      if (toast) {
+        toast.textContent = `Granted ${role} access to ${name}.`;
+        toast.hidden = false;
+      }
+      form.reset();
+      dialog.close();
+    });
+  }
+}
+
+function initAdminPlansPage() {
+  const grid = document.getElementById("plans-grid");
+  const dialog = document.getElementById("add-plan-dialog");
+  const form = document.getElementById("add-plan-form");
+  const openBtn = document.getElementById("open-add-plan-btn");
+  const closeBtn = document.getElementById("close-plan-dialog");
+  const cancelBtn = document.getElementById("cancel-plan-dialog");
+  const countStat = document.getElementById("plans-count-stat");
+  const countLabel = document.getElementById("plans-count-label");
+  const toast = document.getElementById("admin-plans-toast");
+
+  if (!grid || !dialog || !form || !openBtn) return;
+
+  openBtn.addEventListener("click", () => {
+    dialog.showModal();
+    document.getElementById("plan-name")?.focus();
+  });
+  [closeBtn, cancelBtn].forEach((b) => b?.addEventListener("click", () => dialog.close()));
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+
+    const name = document.getElementById("plan-name")?.value.trim() || "New Plan";
+    const price = Number(document.getElementById("plan-price")?.value || 0);
+    const desc = document.getElementById("plan-desc")?.value.trim() || "Standard features";
+
+    const card = document.createElement("article");
+    card.className = "item-card";
+
+    const top = document.createElement("div");
+    top.className = "item-card-top";
+    const badge = document.createElement("span");
+    badge.className = "item-type-badge";
+    badge.dataset.tone = "service";
+    badge.textContent = "New Tier";
+    const stores = document.createElement("span");
+    stores.className = "item-sku";
+    stores.textContent = "0 stores";
+    top.append(badge, stores);
+
+    const meta = document.createElement("div");
+    meta.className = "item-meta";
+    const title = document.createElement("h3");
+    title.className = "item-title";
+    title.textContent = name;
+    const detail = document.createElement("p");
+    detail.className = "item-detail";
+    detail.textContent = desc;
+    meta.append(title, detail);
+
+    const footer = document.createElement("div");
+    footer.className = "item-footer";
+    const priceEl = document.createElement("span");
+    priceEl.className = "item-price";
+    priceEl.textContent = formatMoney(price);
+    const unit = document.createElement("span");
+    unit.className = "item-price-unit";
+    unit.textContent = " /mo";
+    priceEl.append(unit);
+    const active = document.createElement("span");
+    active.className = "item-sku";
+    active.textContent = "Active";
+    footer.append(priceEl, active);
+
+    card.append(top, meta, footer);
+    grid.append(card);
+
+    const total = grid.children.length;
+    if (countStat) countStat.textContent = String(total);
+    if (countLabel) countLabel.textContent = `${total} plans`;
+    if (toast) {
+      toast.textContent = `Published plan: ${name} (${formatMoney(price)}/mo).`;
+      toast.hidden = false;
+    }
+
+    form.reset();
+    dialog.close();
+  });
+}
+
+function initAdminSupportPage() {
+  const list = document.getElementById("tickets-list");
+  if (!list) return;
+
+  const statOpen = document.getElementById("sup-stat-open");
+  const statEsc = document.getElementById("sup-stat-esc");
+  const statRes = document.getElementById("sup-stat-res");
+  const openCountHeading = document.getElementById("support-open-count");
+  const toast = document.getElementById("admin-support-toast");
+
+  const dialog = document.getElementById("broadcast-dialog");
+  const form = document.getElementById("broadcast-form");
+  const openBtn = document.getElementById("open-broadcast-btn");
+  const closeBtn = document.getElementById("close-broadcast-dialog");
+  const cancelBtn = document.getElementById("cancel-broadcast-dialog");
+  const broadcastsList = document.getElementById("broadcasts-list");
+
+  function refreshStats() {
+    const cards = Array.from(list.querySelectorAll("[data-ticket-card]"));
+    let open = 0;
+    let esc = 0;
+    let res = 0;
+    cards.forEach((c) => {
+      const cat = c.dataset.category || "";
+      if (cat === "open") open += 1;
+      else if (cat === "escalated") esc += 1;
+      else if (cat === "resolved") res += 1;
+    });
+    if (statOpen) statOpen.textContent = String(open);
+    if (statEsc) statEsc.textContent = String(esc);
+    if (statRes) statRes.textContent = String(res);
+    if (openCountHeading) openCountHeading.textContent = `${open + esc} Open`;
+  }
+
+  list.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-resolve-ticket]");
+    if (!btn) return;
+    const card = btn.closest("[data-ticket-card]");
+    const badge = card?.querySelector("[data-ticket-badge]");
+    const title = card?.querySelector(".item-title")?.textContent || "Ticket";
+    if (!card || !badge) return;
+
+    card.dataset.category = "resolved";
+    badge.dataset.tone = "service";
+    badge.textContent = "Resolved";
+    btn.remove();
+    refreshStats();
+    if (toast) {
+      toast.textContent = `Marked resolved: ${title}.`;
+      toast.hidden = false;
+    }
+  });
+
+  if (dialog && form && openBtn) {
+    openBtn.addEventListener("click", () => {
+      dialog.showModal();
+      document.getElementById("bc-subject")?.focus();
+    });
+    [closeBtn, cancelBtn].forEach((b) => b?.addEventListener("click", () => dialog.close()));
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+
+      const audience = document.getElementById("bc-audience")?.value || "All 48 Stores";
+      const subject = document.getElementById("bc-subject")?.value.trim() || "Announcement";
+
+      if (broadcastsList) {
+        const li = document.createElement("li");
+        li.className = "activity-item";
+        const left = document.createElement("div");
+        left.className = "activity-left";
+        const icon = document.createElement("span");
+        icon.className = "activity-icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = "i";
+        const info = document.createElement("div");
+        info.className = "activity-info";
+        const t = document.createElement("p");
+        t.className = "activity-title";
+        t.textContent = subject;
+        const d = document.createElement("p");
+        d.className = "activity-date";
+        d.textContent = `Audience: ${audience} • Just now`;
+        info.append(t, d);
+        left.append(icon, info);
+        const status = document.createElement("span");
+        status.className = "item-sku";
+        status.textContent = "Delivered";
+        li.append(left, status);
+        broadcastsList.prepend(li);
+      }
+
+      if (toast) {
+        toast.textContent = `Broadcast sent to ${audience}: "${subject}".`;
+        toast.hidden = false;
+      }
+      form.reset();
+      dialog.close();
+    });
+  }
+}
+
 initTheme();
 initBalancePrivacyToggle();
 initCatalogFilter();
@@ -1225,4 +1740,10 @@ initInventoryPage();
 initSalesPage();
 initReportsPage();
 initAdminPage();
+initAdminCategoriesModal();
 initAdminFinancePage();
+initExpensesPage();
+initCustomersPage();
+initSuperAdminPage();
+initAdminPlansPage();
+initAdminSupportPage();
