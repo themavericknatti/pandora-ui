@@ -1898,7 +1898,67 @@ function initAdminReportsPage() {
   });
 }
 
+function initMobileNavDrawer() {
+  const sidebar = document.querySelector(".desktop-sidebar");
+  const headerInner = document.querySelector(".app-header .header-inner");
+  if (!sidebar || !headerInner) return;
+
+  const menuBtn = document.createElement("button");
+  menuBtn.type = "button";
+  menuBtn.className = "icon-btn mobile-menu-btn";
+  menuBtn.setAttribute("aria-label", "Open navigation menu");
+  menuBtn.setAttribute("aria-controls", "mobile-nav-dialog");
+  menuBtn.setAttribute("aria-expanded", "false");
+  menuBtn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`;
+  headerInner.prepend(menuBtn);
+
+  const dialog = document.createElement("dialog");
+  dialog.id = "mobile-nav-dialog";
+  dialog.className = "mobile-nav-dialog";
+  dialog.setAttribute("closedby", "any");
+  dialog.setAttribute("aria-label", "Full navigation");
+
+  const header = document.createElement("div");
+  header.className = "mobile-nav-header";
+  const brandClone = sidebar.querySelector(".brand-lockup")?.cloneNode(true);
+  if (brandClone) header.append(brandClone);
+
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "icon-btn";
+  closeBtn.setAttribute("aria-label", "Close navigation menu");
+  closeBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
+  header.append(closeBtn);
+  dialog.append(header);
+
+  const navClone = sidebar.querySelector("nav")?.cloneNode(true);
+  if (navClone) dialog.append(navClone);
+
+  const promoClone = sidebar.querySelector(".sidebar-promo")?.cloneNode(true);
+  if (promoClone) dialog.append(promoClone);
+
+  document.body.append(dialog);
+
+  menuBtn.addEventListener("click", () => {
+    dialog.showModal();
+    menuBtn.setAttribute("aria-expanded", "true");
+  });
+
+  closeBtn.addEventListener("click", () => dialog.close());
+
+  dialog.addEventListener("close", () => {
+    menuBtn.setAttribute("aria-expanded", "false");
+  });
+
+  dialog.addEventListener("click", (event) => {
+    if (event.target.closest("a")) {
+      dialog.close();
+    }
+  });
+}
+
 initTheme();
+initMobileNavDrawer();
 initBalancePrivacyToggle();
 initCatalogFilter();
 initRecordSale();
