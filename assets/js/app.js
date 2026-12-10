@@ -1957,8 +1957,122 @@ function initMobileNavDrawer() {
   });
 }
 
+function initAuthPages() {
+  document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.dataset.togglePassword;
+      const input = targetId ? document.getElementById(targetId) : null;
+      if (!input) return;
+      const isVisible = input.type === "text";
+      input.type = isVisible ? "password" : "text";
+      btn.textContent = isVisible ? "Show" : "Hide";
+      btn.setAttribute("aria-pressed", String(!isVisible));
+    });
+  });
+
+  const resetPwd = document.getElementById("reset-password");
+  const resetConfirm = document.getElementById("reset-confirm");
+  if (resetPwd && resetConfirm) {
+    const checkMatch = () => {
+      if (resetConfirm.value && resetConfirm.value !== resetPwd.value) {
+        resetConfirm.setCustomValidity("Passwords do not match.");
+      } else {
+        resetConfirm.setCustomValidity("");
+      }
+    };
+    resetPwd.addEventListener("input", checkMatch);
+    resetConfirm.addEventListener("input", checkMatch);
+  }
+
+  const resendBtn = document.getElementById("resend-otp-btn");
+  const toast = document.getElementById("auth-status-toast");
+  resendBtn?.addEventListener("click", () => {
+    if (toast) {
+      toast.textContent = "A fresh 6-digit verification code has been sent.";
+      toast.hidden = false;
+    }
+  });
+
+  const authForm = document.querySelector("[data-auth-form]");
+  if (authForm) {
+    authForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!authForm.reportValidity()) return;
+
+      const kind = authForm.dataset.authForm;
+      if (kind === "login" || kind === "verify") {
+        window.location.href = "index.html";
+        return;
+      }
+      if (kind === "register") {
+        window.location.href = "verify-email.html";
+        return;
+      }
+      if (kind === "forgot" && toast) {
+        toast.textContent = "Reset link sent! Check your inbox or open Reset Password below.";
+        toast.hidden = false;
+      }
+      if (kind === "reset" && toast) {
+        toast.textContent = "Password updated! Redirecting to Sign In...";
+        toast.hidden = false;
+        setTimeout(() => {
+          window.location.href = "login.html";
+        }, 1000);
+      }
+    });
+  }
+}
+
+function initLandingTabs() {
+  const tabs = document.querySelectorAll("[data-cap-tab]");
+  const panels = document.querySelectorAll("[data-cap-panel]");
+  if (!tabs.length || !panels.length) return;
+
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const target = tab.dataset.capTab;
+      tabs.forEach((t) => {
+        const active = t === tab;
+        t.setAttribute("aria-selected", String(active));
+        t.setAttribute("aria-pressed", String(active));
+      });
+      panels.forEach((p) => {
+        p.hidden = p.dataset.capPanel !== target;
+      });
+    });
+  });
+}
+
+function initLandingVideoModal() {
+  const dialog = document.getElementById("demo-video-dialog");
+  const openBtn = document.getElementById("open-demo-video");
+  const closeBtn = document.getElementById("close-demo-video");
+  const video = document.getElementById("demo-video-player");
+
+  if (!dialog || !openBtn || !video) return;
+
+  openBtn.addEventListener("click", () => {
+    if (!video.getAttribute("src") && video.dataset.src) {
+      video.setAttribute("src", video.dataset.src);
+    }
+    dialog.showModal();
+    video.play().catch(() => {});
+  });
+
+  const stopVideo = () => {
+    video.pause();
+    video.currentTime = 0;
+  };
+
+  closeBtn?.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", stopVideo);
+}
+
 initTheme();
 initMobileNavDrawer();
+initAuthPages();
+initLandingTabs();
+initLandingVideoModal();
 initBalancePrivacyToggle();
 initCatalogFilter();
 initRecordSale();

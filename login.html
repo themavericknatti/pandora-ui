@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("pb-color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Sign In — Pandora Books</title>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <div class="auth-shell">
+    <header class="auth-topbar">
+      <a href="landing.html" class="brand-lockup" style="padding:0;">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>
+          </svg>
+        </span>
+        <span>Pandora Books</span>
+      </a>
+
+      <button type="button" class="icon-btn" popovertarget="theme-popover" aria-label="Appearance settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      </button>
+    </header>
+
+    <div id="theme-popover" class="app-popover" popover="auto">
+      <h2 class="popover-title">Display Theme</h2>
+      <div class="theme-segmented" role="group" aria-label="Color theme">
+        <button type="button" class="theme-option" data-theme-value="system" aria-pressed="true">System</button>
+        <button type="button" class="theme-option" data-theme-value="light" aria-pressed="false">Light</button>
+        <button type="button" class="theme-option" data-theme-value="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+
+    <main class="auth-main">
+      <section class="auth-card" aria-labelledby="login-title">
+        <div class="auth-header">
+          <h1 class="auth-title" id="login-title">Welcome back</h1>
+          <p class="auth-subtitle">Sign in to manage your store, inventory, and WhatsApp sales.</p>
+        </div>
+
+        <div id="auth-status-toast" class="status-toast" role="status" aria-live="polite" hidden></div>
+
+        <form class="sale-form" style="padding:0;" action="index.html" method="POST" data-auth-form="login" aria-labelledby="login-title">
+          <div class="form-field">
+            <label class="form-label" for="login-email">Work Email <span aria-hidden="true">*</span></label>
+            <input type="email" id="login-email" name="email" class="form-control" autocomplete="username" inputmode="email" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="alex@northstar.app" required>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="login-password">Password <span aria-hidden="true">*</span></label>
+            <div class="password-wrap">
+              <input type="password" id="login-password" name="password" class="form-control" autocomplete="current-password" minlength="8" placeholder="••••••••" required>
+              <button type="button" class="password-toggle" data-toggle-password="login-password" aria-pressed="false">Show</button>
+            </div>
+          </div>
+
+          <div class="auth-meta-row">
+            <label class="auth-checkbox">
+              <input type="checkbox" name="remember" value="1">
+              <span>Remember me</span>
+            </label>
+            <a href="forgot-password.html" class="section-link">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width:100%;">Sign In</button>
+        </form>
+
+        <p class="auth-footer-links">
+          New to Pandora Books? <a href="register.html">Create a store</a>
+        </p>
+      </section>
+    </main>
+
+    <footer class="auth-footer-links">
+      <a href="landing.html">← Back to home</a>
+    </footer>
+  </div>
+</body>
+</html>

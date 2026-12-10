@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("pb-color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Pandora Books — Smart Accounting, Inventory &amp; WhatsApp Sales</title>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <!-- Sticky Responsive Navbar -->
+  <header class="landing-nav">
+    <div class="landing-nav-inner">
+      <a href="landing.html" class="brand-lockup" style="padding:0;">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>
+          </svg>
+        </span>
+        <span>Pandora Books</span>
+      </a>
+
+      <nav class="landing-links" aria-label="Primary">
+        <a href="#capabilities">Products</a>
+        <a href="#roles">Solutions</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a href="index.html">Vendor Demo</a>
+        <a href="admin.html">Admin Demo</a>
+      </nav>
+
+      <div class="landing-actions">
+        <button type="button" class="icon-btn" popovertarget="theme-popover" aria-label="Appearance settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+        <a href="login.html" class="btn-secondary" style="padding:0.45rem 0.95rem;display:inline-flex;align-items:center;">Sign In</a>
+        <a href="register.html" class="btn-primary" style="padding:0.45rem 1rem;display:inline-flex;align-items:center;">Start Free</a>
+        <button type="button" class="icon-btn landing-menu-btn" popovertarget="landing-mobile-menu" aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Nav Popover -->
+  <div id="landing-mobile-menu" class="app-popover" popover="auto">
+    <h2 class="popover-title">Menu</h2>
+    <nav aria-label="Mobile menu">
+      <ul class="sidebar-nav-list">
+        <li><a href="#capabilities" class="sidebar-link">Products</a></li>
+        <li><a href="#roles" class="sidebar-link">Solutions</a></li>
+        <li><a href="#pricing" class="sidebar-link">Pricing</a></li>
+        <li><a href="#faq" class="sidebar-link">FAQ</a></li>
+        <li><a href="index.html" class="sidebar-link">Vendor Demo</a></li>
+        <li><a href="admin.html" class="sidebar-link">Admin Demo</a></li>
+        <li><a href="login.html" class="sidebar-link">Sign In</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Theme Popover -->
+  <div id="theme-popover" class="app-popover" popover="auto">
+    <h2 class="popover-title">Display Theme</h2>
+    <div class="theme-segmented" role="group" aria-label="Color theme">
+      <button type="button" class="theme-option" data-theme-value="system" aria-pressed="true">System</button>
+      <button type="button" class="theme-option" data-theme-value="light" aria-pressed="false">Light</button>
+      <button type="button" class="theme-option" data-theme-value="dark" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+
+  <main class="landing-main">
+    <!-- 1. MODERN CENTERED HERO + PRODUCT SHOWCASE -->
+    <section class="landing-hero" aria-labelledby="hero-heading">
+      <div class="landing-hero-copy">
+        <span class="landing-eyebrow">Built for WhatsApp-First Vendors &amp; Multi-Store Platforms</span>
+        <h1 class="landing-h1" id="hero-heading">Run Your Business Books &amp; WhatsApp Sales Effortlessly.</h1>
+        <p class="landing-lead">Record multi-item sales, send formatted WhatsApp invoices in one tap, track inventory &amp; margins, and generate P&amp;L and Manufacturing statements — all from one modern app.</p>
+        <div class="landing-cta-row">
+          <a href="register.html" class="btn-primary" style="display:inline-flex;align-items:center;">Start Free 14-Day Trial</a>
+          <button type="button" class="video-trigger-btn" id="open-demo-video">
+            <span class="video-play-dot" aria-hidden="true">▶</span>
+            <span>Watch 60s Demo</span>
+          </button>
+          <a href="index.html" class="btn-secondary" style="display:inline-flex;align-items:center;">Explore Vendor App</a>
+        </div>
+        <p style="margin-block-start:1rem;font-size:var(--text-xs);color:var(--text-muted);">
+          No credit card required • Instant WhatsApp receipts • Mobile, tablet &amp; desktop ready
+        </p>
+      </div>
+
+      <!-- Compact Product Showcase Bento -->
+      <div class="landing-hero-bento" aria-label="Live Pandora Books preview">
+        <article class="wallet-card">
+          <div class="wallet-top">
+            <span class="wallet-tier">Operating Account • Live</span>
+            <span class="wallet-tier">WhatsApp Synced</span>
+          </div>
+          <div>
+            <p class="wallet-balance-label">Net Cash Balance</p>
+            <p class="wallet-balance-amount">$42,850.00</p>
+          </div>
+          <div class="wallet-footer">
+            <span class="wallet-points">AR $8,420 • AP $3,150</span>
+            <a href="sales.html" class="wallet-cta">Try Checkout →</a>
+          </div>
+        </article>
+
+        <article class="quick-panel">
+          <div class="sale-record-top">
+            <span class="item-type-badge" data-tone="service">Paid • Card</span>
+            <span class="item-sku">#INV-2050</span>
+          </div>
+          <div class="item-meta">
+            <h2 class="item-title">Bluewave Cafe</h2>
+            <p class="item-detail">• Wireless POS Terminal ×2 — $578.00<br>• Cloud Consulting ×1 — $145.00</p>
+          </div>
+          <div class="sale-record-actions">
+            <span class="item-price">$723.00</span>
+            <span class="whatsapp-btn">WhatsApp Ready</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. TRUST METRICS STRIP -->
+    <section class="landing-trust-strip" aria-label="Platform highlights">
+      <div class="trust-stat">
+        <span class="trust-stat-num">48+</span>
+        <span class="trust-stat-label">Active Vendor Stores</span>
+      </div>
+      <div class="trust-stat">
+        <span class="trust-stat-num">$284k+</span>
+        <span class="trust-stat-label">Monthly GMV Tracked</span>
+      </div>
+      <div class="trust-stat">
+        <span class="trust-stat-num">18 sec</span>
+        <span class="trust-stat-label">Avg. WhatsApp Invoice</span>
+      </div>
+      <div class="trust-stat">
+        <span class="trust-stat-num">99.98%</span>
+        <span class="trust-stat-label">Platform Uptime</span>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE CAPABILITY TABS (QuickBooks Signature Section) -->
+    <section id="capabilities" aria-labelledby="cap-heading" style="display:grid;gap:1.25rem;">
+      <div class="section-header" style="flex-wrap:wrap;">
+        <h2 class="section-title" id="cap-heading">See What Pandora Books Can Do</h2>
+        <div class="filter-bar" role="tablist" aria-label="Product capabilities">
+          <button type="button" class="filter-pill" role="tab" data-cap-tab="whatsapp" aria-selected="true" aria-pressed="true">WhatsApp Sales</button>
+          <button type="button" class="filter-pill" role="tab" data-cap-tab="inventory" aria-selected="false" aria-pressed="false">Inventory &amp; Stock</button>
+          <button type="button" class="filter-pill" role="tab" data-cap-tab="accounting" aria-selected="false" aria-pressed="false">P&amp;L &amp; Manufacturing</button>
+          <button type="button" class="filter-pill" role="tab" data-cap-tab="admin" aria-selected="false" aria-pressed="false">Admin &amp; Multi-Vendor</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: WhatsApp Sales -->
+      <article class="landing-showcase" data-cap-panel="whatsapp">
+        <div style="display:grid;gap:1rem;">
+          <span class="item-type-badge" data-tone="service" style="justify-self:start;">WhatsApp-First Checkout</span>
+          <h3 class="section-title">Turn Every WhatsApp Chat Into a Tracked Sale</h3>
+          <ul class="landing-checklist">
+            <li><span class="landing-check-mark" aria-hidden="true">✓</span><span>Combine 2 or more products &amp; services in a single multi-item checkout.</span></li>
+            <li><span class="landing-check-mark" aria-hidden="true">✓</span><span>Send clean, bold-formatted receipts and unpaid AR reminders via WhatsApp.</span></li>
+            <li><span class="landing-check-mark" aria-hidden="true">✓</span><span>Print or copy digital receipts and mark invoices paid in one tap.</span></li>
+          </ul>
+          <div><a href="sales.html" class="btn-primary" style="display:inline-flex;align-items:center;">Open Sales &amp; Invoices</a></div>
+        </div>
+        <div class="activity-card" style="box-shadow:none;">
+          <div class="sale-record-top">
+            <span class="item-type-badge" data-tone="service">Paid • Card</span>
+            <span class="item-sku">#INV-2050</span>
+          </div>
+          <p class="item-title">Bluewave Cafe</p>
+          <p class="item-detail">• Wireless POS Terminal ×2 — $578.00<br>• Cloud Consulting ×1 — $145.00</p>
+          <div class="sale-record-actions">
+            <span class="item-price">$723.00</span>
+            <span class="whatsapp-btn">Send on WhatsApp</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tab 2: Inventory -->
+      <article class="landing-showcase" data-cap-panel="inventory" hidden>
+        <div style="display:grid;gap:1rem;">
+          <span class="item-type-badge" style="justify-self:start;">Real-Time Stock &amp; Margins</span>
+          <h3 class="section-title">Know Your Margins and Never Miss a Restock</h3>
+          <ul class="landing-checklist">
+            <li><span class="landing-check-mark" aria-hidden="true">✓</span><span>Manage physical products, hourly services, and monthly retainers together.</span></li>
+            <li><span class="landing-check-mark" aria-hidden="true">✓</span><span>Automatic profit margin % calculation from cost vs. selling price.</span></li>
+            <li><span class="landing-check-mark" aria-hidden="true">✓</span><span>Inline - / + stock steppers with automatic Low Stock &amp; Out of Stock alerts.</span></li>
+          </ul>
+          <div><a href="inventory.html" class="btn-primary" style="display:inline-flex;align-items:center;">Explore Inventory</a></div>
+        </div>
+        <div class="activity-card" style="box-shadow:none;">
+          <div class="item-card-top">
+            <span class="item-type-badge" data-tone="warning">Low Stock</span>
+            <span class="item-sku">SKU-1042</span>
+          </div>
+          <p class="item-title">Wireless POS Terminal</p>
+          <p class="item-detail">Cost: $180 • <strong style="color:var(--status-success);">38% margin</strong></p>
+          <div class="item-footer">
+            <span class="item-price">$289.00</span>
+            <span class="item-sku">4 units left</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tab 3: Accounting & Manufacturing -->
+      <article class="landing-showcase" data-cap-panel="accounting" hidden>
+        <div style="display:grid;gap:1rem;">
+          <span class="item-type-badge" data-tone="warning" style="justify-self:start;">Full Financial Statements</span>
+          <h3 class="section-title">P&amp;L, Manufacturing COGS, Balance Sheet &amp; Cash Flow</h3>
+          <ul class="landing-checklist">
+            <li><span class="landing-check-mark" aria-hidden="true">✓</span><span>Track operating expenses, supplier bills (AP), and customer balances (AR).</span></li>
+            <li><span class="landing-check-mark" aria-hidden="true">✓</span><span>Full Manufacturing statement: Direct Materials, Labor, Overhead, WIP &amp; COGM.</span></li>
+            <li><span class="landing-check-mark" aria-hidden="true">✓</span><span>Filter by period or vendor and export accountant-ready CSVs.</span></li>
+          </ul>
+          <div><a href="admin-reports.html" class="btn-primary" style="display:inline-flex;align-items:center;">View Financial Statements</a></div>
+        </div>
+        <div class="activity-card" style="box-shadow:none;">
+          <div class="statement-rows">
+            <div class="statement-row"><span>Total Revenue</span><span class="statement-amt">$19,066.00</span></div>
+            <div class="statement-row"><span>Gross Profit</span><span class="statement-amt">$16,646.00</span></div>
+            <div class="statement-row"><span>Cost of Goods Manufactured</span><span class="statement-amt">$84,200.00</span></div>
+            <div class="statement-row statement-row--total"><span>Net Operating Profit</span><span class="statement-amt">$11,340.00</span></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tab 4: Admin & Multi-Vendor -->
+      <article class="landing-showcase" data-cap-panel="admin" hidden>
+        <div style="display:grid;gap:1rem;">
+          <span class="item-type-badge" style="justify-self:start;">Platform Governance</span>
+          <h3 class="section-title">Built for Vendors, Admins &amp; Super Admins</h3>
+          <ul class="landing-checklist">
+            <li><span class="landing-check-mark" aria-hidden="true">✓</span><span>Approve or suspend vendor stores and inspect wallet balances &amp; GMV.</span></li>
+            <li><span class="landing-check-mark" aria-hidden="true">✓</span><span>Approve vendor withdrawal payouts, fund/debit wallets, and track fees.</span></li>
+            <li><span class="landing-check-mark" aria-hidden="true">✓</span><span>Super Admin console for staff roles, audit logs, plans &amp; broadcasts.</span></li>
+          </ul>
+          <div><a href="admin.html" class="btn-primary" style="display:inline-flex;align-items:center;">Open Admin Console</a></div>
+        </div>
+        <div class="activity-card" style="box-shadow:none;">
+          <div class="sale-record-top">
+            <span class="item-type-badge" data-tone="service">Active • 48 Stores</span>
+            <span class="item-sku">Platform GMV</span>
+          </div>
+          <p class="item-title">$284,920.00 Processed</p>
+          <p class="item-detail">Escrow balanced • 2 pending payouts • 2FA enforced</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- 4. BUILT FOR EVERY ROLE -->
+    <section id="roles" aria-labelledby="roles-heading" style="display:grid;gap:1.25rem;">
+      <div class="section-header">
+        <h2 class="section-title" id="roles-heading">Tailored for Every Role on Your Platform</h2>
+      </div>
+
+      <div class="landing-grid-3">
+        <article class="item-card">
+          <span class="item-type-badge" data-tone="service">Vendors</span>
+          <div class="item-meta">
+            <h3 class="item-title">Daily Sales &amp; Bookkeeping</h3>
+            <p class="item-detail">Bank-style mobile app for recording sales, managing inventory, logging bills, and messaging clients on WhatsApp.</p>
+          </div>
+          <div class="item-footer">
+            <a href="index.html" class="section-link">Open Vendor App →</a>
+          </div>
+        </article>
+
+        <article class="item-card">
+          <span class="item-type-badge">Platform Admins</span>
+          <div class="item-meta">
+            <h3 class="item-title">Treasury &amp; Store Operations</h3>
+            <p class="item-detail">Approve stores, manage payout queues, fund or debit wallets, and configure global tax categories.</p>
+          </div>
+          <div class="item-footer">
+            <a href="admin.html" class="section-link">Open Admin Panel →</a>
+          </div>
+        </article>
+
+        <article class="item-card">
+          <span class="item-type-badge" data-tone="warning">Super Admin</span>
+          <div class="item-meta">
+            <h3 class="item-title">Governance &amp; Subscriptions</h3>
+            <p class="item-detail">Control staff roles, inspect immutable audit logs, publish SaaS plans, and broadcast announcements.</p>
+          </div>
+          <div class="item-footer">
+            <a href="super-admin.html" class="section-link">Open Super Admin →</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. PRICING -->
+    <section id="pricing" aria-labelledby="pricing-heading" style="display:grid;gap:1.25rem;">
+      <div class="section-header">
+        <h2 class="section-title" id="pricing-heading">Plans That Grow With Your Business</h2>
+      </div>
+
+      <div class="landing-grid-3">
+        <article class="item-card">
+          <div class="item-card-top">
+            <span class="item-type-badge">Starter</span>
+            <span class="item-sku">Forever Free</span>
+          </div>
+          <div class="item-meta">
+            <h3 class="item-title">$0 <span class="item-price-unit">/month</span></h3>
+            <p class="item-detail">Up to 25 products/services, multi-item WhatsApp receipts, and basic sales ledger.</p>
+          </div>
+          <div class="item-footer">
+            <a href="register.html" class="btn-secondary" style="width:100%;text-align:center;">Get Started</a>
+          </div>
+        </article>
+
+        <article class="item-card" style="border-color:var(--brand-primary);">
+          <div class="item-card-top">
+            <span class="item-type-badge" data-tone="service">Growth Pro</span>
+            <span class="item-sku">Most Popular</span>
+          </div>
+          <div class="item-meta">
+            <h3 class="item-title">$29 <span class="item-price-unit">/month</span></h3>
+            <p class="item-detail">Unlimited inventory, expense &amp; bill tracking, customer CRM, and P&amp;L CSV exports.</p>
+          </div>
+          <div class="item-footer">
+            <a href="register.html" class="btn-primary" style="width:100%;text-align:center;">Start 14-Day Trial</a>
+          </div>
+        </article>
+
+        <article class="item-card">
+          <div class="item-card-top">
+            <span class="item-type-badge" data-tone="warning">Business Scale</span>
+            <span class="item-sku">Multi-Staff</span>
+          </div>
+          <div class="item-meta">
+            <h3 class="item-title">$99 <span class="item-price-unit">/month</span></h3>
+            <p class="item-detail">Manufacturing &amp; COGS statements, multi-branch roles, and priority support.</p>
+          </div>
+          <div class="item-footer">
+            <a href="register.html" class="btn-secondary" style="width:100%;text-align:center;">Choose Scale</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 6. EXCLUSIVE FAQ ACCORDION -->
+    <section id="faq" aria-labelledby="faq-heading" style="display:grid;gap:1.25rem;">
+      <h2 class="section-title" id="faq-heading">Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" name="pb-faq" open>
+          <summary>How does WhatsApp invoicing work for vendors?</summary>
+          <p>When you record a multi-item sale in Pandora Books, it automatically formats a clean receipt or unpaid invoice with bold headings, itemized quantities, and totals, ready to send to your customer's WhatsApp in one tap.</p>
+        </details>
+        <details class="faq-item" name="pb-faq">
+          <summary>Can I track both physical products and services?</summary>
+          <p>Yes. Physical products track SKU, cost price, profit margin %, and stock levels with low-stock alerts, while services and subscriptions track hourly or recurring rates without stock counts.</p>
+        </details>
+        <details class="faq-item" name="pb-faq">
+          <summary>What accounting statements are included?</summary>
+          <p>Pandora Books includes Profit &amp; Loss (P&amp;L), Manufacturing &amp; COGS (COGM), Balance Sheet, and Cash Flow statements, all filterable by period and exportable to CSV.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- 7. FINAL CTA BANNER -->
+    <section class="wallet-card" aria-label="Get started">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.25rem;">
+        <div style="display:grid;gap:0.35rem;">
+          <h2 class="section-title" style="color:inherit;">Ready to run smarter books?</h2>
+          <p style="font-size:var(--text-sm);opacity:0.9;">Launch your store in minutes — works on every phone, tablet, and desktop.</p>
+        </div>
+        <div class="sale-btn-group">
+          <a href="register.html" class="wallet-cta">Create Free Store</a>
+          <a href="login.html" class="wallet-eye-btn" style="padding:0.45rem 0.95rem;">Sign In</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 8. STRUCTURED MULTI-COLUMN FOOTER -->
+  <footer class="landing-footer">
+    <div class="landing-footer-grid">
+      <div>
+        <p class="footer-col-title">Pandora Books</p>
+        <p>Modern accounting, inventory, and WhatsApp sales for growing vendors and multi-store platforms.</p>
+      </div>
+      <div>
+        <p class="footer-col-title">Vendor App</p>
+        <ul class="footer-col-links">
+          <li><a href="index.html">Dashboard</a></li>
+          <li><a href="inventory.html">Inventory</a></li>
+          <li><a href="sales.html">Sales &amp; Invoices</a></li>
+          <li><a href="expenses.html">Expenses &amp; Bills</a></li>
+          <li><a href="reports.html">Reports</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-title">Admin &amp; Governance</p>
+        <ul class="footer-col-links">
+          <li><a href="admin.html">Admin Overview</a></li>
+          <li><a href="admin-vendors.html">Vendors &amp; Stores</a></li>
+          <li><a href="admin-finance.html">Treasury &amp; Accounting</a></li>
+          <li><a href="admin-reports.html">Financial Statements</a></li>
+          <li><a href="super-admin.html">Super Admin</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-title">Account</p>
+        <ul class="footer-col-links">
+          <li><a href="login.html">Sign In</a></li>
+          <li><a href="register.html">Create Store</a></li>
+          <li><a href="forgot-password.html">Forgot Password</a></li>
+          <li><a href="verify-email.html">Verify Account</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="landing-footer-inner" style="border-block-start:1px solid var(--border-subtle);padding-block-start:1.25rem;">
+      <span>© 2026 Pandora Books. All rights reserved.</span>
+      <span>Themeable OKLCH • Light &amp; Dark Ready</span>
+    </div>
+  </footer>
+
+  <!-- LAZY-LOADED VIDEO MODAL (0 KB loaded until clicked) -->
+  <dialog id="demo-video-dialog" class="app-dialog" style="inline-size:min(46rem, calc(100dvw - 2rem));max-inline-size:calc(100dvw - 2rem);" closedby="any" aria-labelledby="demo-video-title">
+    <div class="dialog-header">
+      <h2 class="dialog-title" id="demo-video-title">Pandora Books — 60-Second Walkthrough</h2>
+      <button type="button" class="icon-btn" id="close-demo-video" aria-label="Close demo video">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="video-modal-body">
+      <div class="video-frame">
+        <video
+          id="demo-video-player"
+          controls
+          playsinline
+          preload="none"
+          width="1280"
+          height="720"
+          data-src="assets/media/pandora-demo.mp4"
+        >
+          Your browser does not support HTML5 video.
+        </video>
+      </div>
+      <p class="item-detail">Tip: Replace <code>data-src="assets/media/pandora-demo.mp4"</code> with your own walkthrough video file — it loads only when clicked so page load stays instant.</p>
+    </div>
+  </dialog>
+</body>
+</html>
