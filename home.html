@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("pb-color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Dashboard — Pandora Books</title>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ====================================================================
+         PHP PARTIAL: partials/sidebar.php (Visible on Desktop >= 1024px)
+         ==================================================================== -->
+    <aside class="desktop-sidebar" aria-label="Desktop navigation">
+      <a href="index.html" class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>
+          </svg>
+        </span>
+        <span>Pandora Books</span>
+      </a>
+
+      <nav aria-label="Primary">
+        <ul class="sidebar-nav-list">
+          <li>
+            <a href="index.html" class="sidebar-link" aria-current="page">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+              </svg>
+              <span>Home</span>
+            </a>
+          </li>
+          <li>
+            <a href="inventory.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>
+              </svg>
+              <span>Inventory</span>
+            </a>
+          </li>
+          <li>
+            <a href="sales.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+              <span>Invoices &amp; Sales</span>
+            </a>
+          </li>
+          <li>
+            <a href="customers.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+              <span>Customers</span>
+            </a>
+          </li>
+          <li>
+            <a href="expenses.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+              <span>Expenses &amp; Bills</span>
+            </a>
+          </li>
+          <li>
+            <a href="reports.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+              </svg>
+              <span>Reports</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              <span>Admin Panel</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-promo">
+        <p class="sidebar-promo-title">Q4 Tax Summary Ready</p>
+        <p class="sidebar-promo-desc">38 invoices &amp; 14 expenses reconciled for your next filing.</p>
+      </div>
+    </aside>
+
+    <!-- ====================================================================
+         MAIN COLUMN (Header + Content + Mobile Bottom Nav)
+         ==================================================================== -->
+    <div class="app-main-column">
+
+      <!-- PHP PARTIAL: partials/header.php -->
+      <header class="app-header">
+        <div class="header-inner">
+          <div class="user-greeting">
+            <div class="avatar-badge" aria-hidden="true">AM</div>
+            <div class="greeting-text">
+              <span class="greeting-sub">Northstar Studio LLC</span>
+              <span class="greeting-name">Alex Morgan</span>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button
+              type="button"
+              class="icon-btn"
+              popovertarget="notifications-popover"
+              aria-label="Notifications"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+              </svg>
+              <span class="notif-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="icon-btn"
+              popovertarget="theme-popover"
+              aria-label="Appearance settings"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Native Popover: Notifications -->
+      <div id="notifications-popover" class="app-popover" popover="auto">
+        <h2 class="popover-title">Alerts &amp; Stock</h2>
+        <p class="activity-date"><strong>Wireless POS Terminal</strong> is down to 4 units. Reorder suggested.</p>
+      </div>
+
+      <!-- Native Popover: Theme Settings (System / Light / Dark) -->
+      <div id="theme-popover" class="app-popover" popover="auto">
+        <h2 class="popover-title">Display Theme</h2>
+        <div class="theme-segmented" role="group" aria-label="Color theme">
+          <button type="button" class="theme-option" data-theme-value="system" aria-pressed="true">System</button>
+          <button type="button" class="theme-option" data-theme-value="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-option" data-theme-value="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+
+      <main class="page-container">
+        <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);">Pandora Books Business Dashboard</h1>
+
+        <!-- Search Section -->
+        <section class="search-section" aria-label="Search catalog and invoices">
+          <search>
+            <form class="search-form" action="search.php" method="get" id="home-search-form">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <label for="catalog-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);">Search products, services, SKUs, or invoices</label>
+              <input
+                id="catalog-search"
+                name="q"
+                type="search"
+                class="search-input"
+                placeholder="Search products, services, SKUs..."
+              >
+              <button type="submit" class="search-submit">Search</button>
+            </form>
+          </search>
+        </section>
+
+        <!-- Live Status Toast (Accessible aria-live announcement) -->
+        <div id="sale-status-toast" class="status-toast" role="status" aria-live="polite" hidden></div>
+
+        <!-- ================================================================
+             HERO BENTO: Bank-Style Operating Balance + Quick Actions
+             ================================================================ -->
+        <section class="hero-bento" aria-label="Business overview">
+          <!-- Operating Balance Card -->
+          <article class="wallet-card">
+            <div class="wallet-top">
+              <span class="wallet-tier">Operating Account • •••• 4821</span>
+              <button
+                type="button"
+                class="wallet-eye-btn"
+                id="toggle-balance-btn"
+                aria-pressed="false"
+                aria-label="Hide business balance"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+                <span id="toggle-balance-label">Hide</span>
+              </button>
+            </div>
+
+            <div>
+              <p class="wallet-balance-label">Net Cash Balance</p>
+              <p class="wallet-balance-amount" id="wallet-balance" data-raw="$42,850.00">$42,850.00</p>
+            </div>
+
+            <div class="wallet-footer">
+              <span class="wallet-points" id="wallet-submetrics" data-raw="AR $8,420 • AP $3,150">AR $8,420 • AP $3,150</span>
+              <button type="button" class="wallet-cta" id="open-record-sale-hero" data-open-sale>+ Record Sale</button>
+            </div>
+          </article>
+
+          <!-- Quick Actions & Monthly Revenue Target -->
+          <div class="quick-panel">
+            <div class="quick-actions-grid" role="group" aria-label="Quick actions">
+              <button type="button" class="quick-action-tile" data-open-sale>
+                <span class="quick-action-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                  </svg>
+                </span>
+                <span class="quick-action-label">Record Sale</span>
+              </button>
+
+              <button type="button" class="quick-action-tile">
+                <span class="quick-action-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M12 18v-6M9 15h6"/>
+                  </svg>
+                </span>
+                <span class="quick-action-label">Invoice</span>
+              </button>
+
+              <button type="button" class="quick-action-tile">
+                <span class="quick-action-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="M12 22V12"/>
+                  </svg>
+                </span>
+                <span class="quick-action-label">Add Item</span>
+              </button>
+
+              <button type="button" class="quick-action-tile">
+                <span class="quick-action-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+                  </svg>
+                </span>
+                <span class="quick-action-label">Expense</span>
+              </button>
+            </div>
+
+            <div class="reading-goal-box">
+              <div class="reading-goal-row">
+                <span>Monthly Revenue Target</span>
+                <span id="revenue-target-text">$38,400 of $50,000 (77%)</span>
+              </div>
+              <progress class="reading-progress" id="revenue-target-progress" value="77" max="100" aria-label="Monthly revenue target progress">77%</progress>
+            </div>
+          </div>
+        </section>
+
+        <!-- Category Filter Pills -->
+        <section aria-label="Catalog categories">
+          <div class="filter-bar" role="group" aria-label="Filter products and services">
+            <button type="button" class="filter-pill" data-category="all" aria-pressed="true">All Items</button>
+            <button type="button" class="filter-pill" data-category="product" aria-pressed="false">Products</button>
+            <button type="button" class="filter-pill" data-category="service" aria-pressed="false">Services</button>
+            <button type="button" class="filter-pill" data-category="subscription" aria-pressed="false">Subscriptions</button>
+            <button type="button" class="filter-pill" data-category="low-stock" aria-pressed="false">Low Stock</button>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PRODUCTS & SERVICES GRID (PHP Loop Ready)
+             ================================================================ -->
+        <section class="catalog-section" id="catalog" aria-labelledby="catalog-heading">
+          <div class="section-header">
+            <h2 class="section-title" id="catalog-heading">Products &amp; Services</h2>
+            <a href="inventory.html" class="section-link">Manage inventory</a>
+          </div>
+
+          <div class="catalog-grid" id="catalog-grid">
+            <!-- Item 1: Service -->
+            <article class="item-card" data-category="service">
+              <div class="item-card-top">
+                <span class="item-type-badge" data-tone="service">Service</span>
+                <span class="item-sku">SVC-204</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">Cloud Architecture Consulting</h3>
+                <p class="item-detail">Billable hourly • 18 hrs logged</p>
+              </div>
+              <div class="item-footer">
+                <span class="item-price">$145.00 <span class="item-price-unit">/hr</span></span>
+                <button type="button" class="item-action-btn" data-open-sale data-sku="SVC-204">Sell</button>
+              </div>
+            </article>
+
+            <!-- Item 2: Product (Low Stock) -->
+            <article class="item-card" data-category="product low-stock">
+              <div class="item-card-top">
+                <span class="item-type-badge" data-tone="warning">Low Stock</span>
+                <span class="item-sku">SKU-1042</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">Wireless POS Terminal</h3>
+                <p class="item-detail">4 units left • Reorder at 10</p>
+              </div>
+              <div class="item-footer">
+                <span class="item-price">$289.00 <span class="item-price-unit">/unit</span></span>
+                <button type="button" class="item-action-btn" data-open-sale data-sku="SKU-1042">Sell</button>
+              </div>
+            </article>
+
+            <!-- Item 3: Subscription -->
+            <article class="item-card" data-category="subscription">
+              <div class="item-card-top">
+                <span class="item-type-badge">Subscription</span>
+                <span class="item-sku">SUB-089</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">Managed Hosting Retainer</h3>
+                <p class="item-detail">Recurring monthly • 14 active</p>
+              </div>
+              <div class="item-footer">
+                <span class="item-price">$450.00 <span class="item-price-unit">/mo</span></span>
+                <button type="button" class="item-action-btn" data-open-sale data-sku="SUB-089">Sell</button>
+              </div>
+            </article>
+
+            <!-- Item 4: Product -->
+            <article class="item-card" data-category="product">
+              <div class="item-card-top">
+                <span class="item-type-badge">Product</span>
+                <span class="item-sku">SKU-3190</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">Ergonomic Aluminum Stand</h3>
+                <p class="item-detail">In stock: 46 units • Taxable</p>
+              </div>
+              <div class="item-footer">
+                <span class="item-price">$79.00 <span class="item-price-unit">/unit</span></span>
+                <button type="button" class="item-action-btn" data-open-sale data-sku="SKU-3190">Sell</button>
+              </div>
+            </article>
+
+            <!-- Item 5: Service -->
+            <article class="item-card" data-category="service">
+              <div class="item-card-top">
+                <span class="item-type-badge" data-tone="service">Service</span>
+                <span class="item-sku">SVC-512</span>
+              </div>
+              <div class="item-meta">
+                <h3 class="item-title">UX &amp; Accessibility Audit</h3>
+                <p class="item-detail">Fixed package • 5-day delivery</p>
+              </div>
+              <div class="item-footer">
+                <span class="item-price">$1,850.00 <span class="item-price-unit">/pkg</span></span>
+                <button type="button" class="item-action-btn" data-open-sale data-sku="SVC-512">Sell</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             RECENT LEDGER ACTIVITY (Bank-App Transaction Feed)
+             ================================================================ -->
+        <section class="activity-card" id="activity" aria-labelledby="activity-heading">
+          <div class="section-header">
+            <h2 class="section-title" id="activity-heading">Recent Transactions</h2>
+            <a href="sales.html" class="section-link">View all sales</a>
+          </div>
+
+          <ul class="activity-list" id="activity-list">
+            <li class="activity-item">
+              <div class="activity-left">
+                <span class="activity-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                  </svg>
+                </span>
+                <div class="activity-info">
+                  <p class="activity-title">Invoice #INV-2048 • Acme Studio</p>
+                  <p class="activity-date">Paid • Today, 10:24 AM</p>
+                </div>
+              </div>
+              <span class="activity-amount" data-type="credit">+$2,400.00</span>
+            </li>
+
+            <li class="activity-item">
+              <div class="activity-left">
+                <span class="activity-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+                  </svg>
+                </span>
+                <div class="activity-info">
+                  <p class="activity-title">Supplier Restock • TechSupply Co.</p>
+                  <p class="activity-date">Expense • Yesterday, 4:15 PM</p>
+                </div>
+              </div>
+              <span class="activity-amount">-$680.00</span>
+            </li>
+
+            <li class="activity-item">
+              <div class="activity-left">
+                <span class="activity-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                  </svg>
+                </span>
+                <div class="activity-info">
+                  <p class="activity-title">Monthly Retainer • Nova Retail</p>
+                  <p class="activity-date">Paid • Nov 28, 2026</p>
+                </div>
+              </div>
+              <span class="activity-amount" data-type="credit">+$1,200.00</span>
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       PHP PARTIAL: partials/bottom-nav.php (Mobile & Tablet Navigation)
+       Simple, thumb-friendly 4-tab bar with safe-area padding
+       ==================================================================== -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <ul class="bottom-nav-list">
+      <li>
+        <a href="index.html" class="bottom-nav-link" aria-current="page">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          <span>Home</span>
+        </a>
+      </li>
+      <li>
+        <a href="inventory.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>
+          </svg>
+          <span>Inventory</span>
+        </a>
+      </li>
+      <li>
+        <a href="sales.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <span>Sales</span>
+        </a>
+      </li>
+      <li>
+        <a href="reports.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span>Reports</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- ====================================================================
+       NATIVE <dialog>: Record Sale Modal (PHP POST Form Ready)
+       ==================================================================== -->
+  <dialog id="record-sale-dialog" class="app-dialog" closedby="any" aria-labelledby="record-sale-title">
+    <div class="dialog-header">
+      <h2 class="dialog-title" id="record-sale-title">Record New Sale</h2>
+      <button type="button" class="icon-btn" id="close-sale-dialog" aria-label="Close record sale dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <form id="record-sale-form" class="sale-form" action="record-sale.php" method="POST" aria-labelledby="record-sale-title">
+      <!-- PHP: <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>"> -->
+
+      <div class="form-row-2">
+        <div class="form-field">
+          <label class="form-label" for="sale-customer">Customer Name <span aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="sale-customer"
+            name="customer"
+            class="form-control"
+            autocomplete="name"
+            enterkeyhint="next"
+            placeholder="e.g. Acme Studio"
+            required
+          >
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="sale-whatsapp">WhatsApp #</label>
+          <input
+            type="tel"
+            id="sale-whatsapp"
+            name="whatsapp"
+            class="form-control"
+            inputmode="tel"
+            autocomplete="tel"
+            placeholder="+1 555 0148"
+          >
+        </div>
+      </div>
+
+      <div class="line-items-group">
+        <div class="line-items-header">
+          <span class="form-label">Products &amp; Services</span>
+          <button type="button" class="add-line-btn" id="add-sale-line-btn">+ Add item</button>
+        </div>
+
+        <div id="sale-line-items" class="line-items-group">
+          <div class="line-item-row" data-line-row>
+            <select name="item_sku[]" class="form-control" data-line-select aria-label="Product or service" required>
+              <option value="SVC-204" data-price="145" data-name="Cloud Architecture Consulting">Cloud Architecture Consulting ($145/hr)</option>
+              <option value="SKU-1042" data-price="289" data-name="Wireless POS Terminal">Wireless POS Terminal ($289)</option>
+              <option value="SUB-089" data-price="450" data-name="Managed Hosting Retainer">Managed Hosting Retainer ($450/mo)</option>
+              <option value="SKU-3190" data-price="79" data-name="Ergonomic Aluminum Stand">Ergonomic Aluminum Stand ($79)</option>
+              <option value="SVC-512" data-price="1850" data-name="UX & Accessibility Audit">UX &amp; Accessibility Audit ($1,850)</option>
+            </select>
+            <div class="line-item-controls">
+              <input type="text" name="quantity[]" class="form-control" data-line-qty inputmode="numeric" pattern="[1-9][0-9]*" value="1" aria-label="Quantity" required>
+              <span class="line-subtotal" data-line-subtotal>$145.00</span>
+              <button type="button" class="icon-btn" data-remove-line aria-label="Remove item" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <fieldset class="payment-fieldset">
+        <legend class="payment-legend">Payment Method</legend>
+        <div class="payment-options">
+          <label class="payment-option">
+            <input type="radio" name="payment_method" value="Card" checked>
+            <span>Card</span>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="payment_method" value="Cash">
+            <span>Cash</span>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="payment_method" value="Transfer">
+            <span>Bank Transfer</span>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="payment_method" value="Invoice">
+            <span>Invoice (AR)</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="sale-summary-bar">
+        <span>Total Amount</span>
+        <span class="sale-total-amount" id="sale-total-preview">$145.00</span>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" id="cancel-sale-dialog">Cancel</button>
+        <button type="submit" class="btn-primary" id="submit-sale-btn">Record Sale • $145.00</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
