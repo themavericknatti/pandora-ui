@@ -1958,6 +1958,188 @@ function initMobileNavDrawer() {
 }
 
 function initAuthPages() {
+  const shell = document.querySelector(".auth-shell");
+  if (!shell) return;
+
+  const mascot = shell.querySelector("[data-auth-mascot]");
+  const mascotMessage = shell.querySelector("[data-mascot-message]");
+  const toast = document.getElementById("auth-status-toast");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const moodMessages = {
+    idle: mascotMessage?.textContent.trim() || "I'll keep an eye on the details.",
+    watching: "I'm following along.",
+    password: "Eyes closed. Your password is yours.",
+    error: "That doesn't look quite right yet.",
+    success: "Looking good. Let's get you started!",
+  };
+  let activeMood = "";
+  let typingTimer = 0;
+
+  if (mascot) {
+    mascot.innerHTML = `
+      <svg class="auth-chest-illustration" viewBox="0 0 240 220" focusable="false">
+        <defs>
+          <linearGradient id="chest-purple" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#9b67ff"/>
+            <stop offset="1" stop-color="#5622bd"/>
+          </linearGradient>
+          <linearGradient id="chest-gold" x1="0" y1="0" x2="0.9" y2="1">
+            <stop offset="0" stop-color="#ffe486"/>
+            <stop offset="1" stop-color="#e6a921"/>
+          </linearGradient>
+          <linearGradient id="chest-inner" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#451b9b"/>
+            <stop offset="1" stop-color="#29105e"/>
+          </linearGradient>
+        </defs>
+        <ellipse class="mascot-shadow" cx="120" cy="196" rx="74" ry="11"/>
+        <g class="mascot-sparkles" aria-hidden="true">
+          <path class="mascot-sparkle" d="m27 92 5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/>
+          <path class="mascot-sparkle" d="m213 72 4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/>
+          <path class="mascot-sparkle" d="m192 29 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+        </g>
+        <rect class="mascot-chest-body" x="35" y="82" width="170" height="96" rx="20" fill="url(#chest-purple)"/>
+        <rect x="48" y="94" width="144" height="70" rx="12" fill="url(#chest-inner)"/>
+        <path class="mascot-gold-band" d="M38 101h164M39 158h162" fill="none" stroke="url(#chest-gold)" stroke-width="10"/>
+        <rect x="55" y="87" width="14" height="84" rx="6" fill="url(#chest-gold)"/>
+        <rect x="171" y="87" width="14" height="84" rx="6" fill="url(#chest-gold)"/>
+        <g class="mascot-lid">
+          <path d="M35 88V67c0-34 34-52 85-52s85 18 85 52v21z" fill="url(#chest-purple)" stroke="#b998ff" stroke-width="3"/>
+          <path d="M57 56c6-15 17-24 34-29" fill="none" stroke="#d8c5ff" stroke-linecap="round" stroke-width="5" opacity=".8"/>
+        </g>
+        <g class="mascot-face">
+          <g class="mascot-open-eyes">
+            <circle cx="91" cy="132" r="13" fill="#fff"/>
+            <circle cx="149" cy="132" r="13" fill="#fff"/>
+            <circle class="mascot-pupil" cx="94" cy="134" r="5.5" fill="#21134b"/>
+            <circle class="mascot-pupil" cx="152" cy="134" r="5.5" fill="#21134b"/>
+          </g>
+          <g class="mascot-closed-eyes" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="4">
+            <path d="M78 134q13 11 26 0"/>
+            <path d="M136 134q13 11 26 0"/>
+          </g>
+          <path class="mascot-mouth-smile" d="M105 157q15 13 30 0" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="4"/>
+          <path class="mascot-mouth-sad" d="M105 165q15-13 30 0" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="4"/>
+        </g>
+        <g class="mascot-lock">
+          <path d="M109 87v-8a11 11 0 0 1 22 0v8" fill="none" stroke="url(#chest-gold)" stroke-width="6"/>
+          <rect x="103" y="84" width="34" height="31" rx="7" fill="url(#chest-gold)" stroke="#fff0b5" stroke-width="2"/>
+          <circle cx="120" cy="97" r="3" fill="#70410b"/>
+          <path d="M120 100v6" stroke="#70410b" stroke-linecap="round" stroke-width="2.5"/>
+        </g>
+      </svg>`;
+  }
+
+  function typeMascotMessage(text) {
+    if (!mascotMessage) return;
+    window.clearTimeout(typingTimer);
+
+    if (reduceMotion) {
+      mascotMessage.textContent = text;
+      return;
+    }
+
+    mascotMessage.textContent = "";
+    let index = 0;
+    const typeNextCharacter = () => {
+      index += 1;
+      mascotMessage.textContent = text.slice(0, index);
+      if (index < text.length) {
+        typingTimer = window.setTimeout(typeNextCharacter, 18);
+      }
+    };
+    typeNextCharacter();
+  }
+
+  function lookAtInput(input) {
+    if (!mascot || !input) return;
+
+    const mascotRect = mascot.getBoundingClientRect();
+    const inputRect = input.getBoundingClientRect();
+    let gazeX = Math.max(-1, Math.min(1, ((inputRect.left + inputRect.width / 2) - (mascotRect.left + mascotRect.width / 2)) / 120)) * 3.5;
+    const gazeY = Math.max(-1, Math.min(1, ((inputRect.top + inputRect.height / 2) - (mascotRect.top + mascotRect.height / 2)) / 120)) * 3;
+
+    if (["text", "search", "tel", "url", "password"].includes(input.type) && typeof input.selectionStart === "number" && input.value.length) {
+      gazeX += ((input.selectionStart / input.value.length) - 0.5) * 1.5;
+    }
+
+    mascot.style.setProperty("--gaze-x", `${gazeX.toFixed(2)}px`);
+    mascot.style.setProperty("--gaze-y", `${gazeY.toFixed(2)}px`);
+  }
+
+  function setMascotMood(mood, input) {
+    if (!mascot) return;
+    mascot.dataset.mood = mood;
+    if (activeMood !== mood) {
+      typeMascotMessage(moodMessages[mood] || moodMessages.idle);
+      activeMood = mood;
+    }
+
+    if (input && ["watching", "password", "error"].includes(mood)) {
+      lookAtInput(input);
+    } else {
+      mascot.style.setProperty("--gaze-x", "0px");
+      mascot.style.setProperty("--gaze-y", "0px");
+    }
+  }
+
+  setMascotMood("idle");
+
+  function updateMoodForInput(input) {
+    const form = input.closest(".auth-form");
+    const resetPassword = document.getElementById("reset-password");
+    const isMismatchedConfirmation = input.id === "reset-confirm" && input.value && resetPassword && input.value !== resetPassword.value;
+
+    if (isMismatchedConfirmation || (form?.dataset.submitted === "true" && !input.checkValidity())) {
+      setMascotMood("error", input);
+    } else if (input.type === "password") {
+      setMascotMood("password", input);
+    } else {
+      setMascotMood("watching", input);
+    }
+  }
+
+  shell.addEventListener("focusin", (event) => {
+    const input = event.target.closest("input, textarea, select");
+    if (input && shell.contains(input)) updateMoodForInput(input);
+  });
+
+  shell.addEventListener("input", (event) => {
+    const input = event.target.closest("input, textarea, select");
+    if (input && shell.contains(input)) updateMoodForInput(input);
+  });
+
+  shell.addEventListener("focusout", (event) => {
+    const input = event.target.closest("input, textarea, select");
+    if (!input || !shell.contains(input)) return;
+
+    window.setTimeout(() => {
+      const activeForm = document.activeElement.closest?.(".auth-form");
+      if (activeForm !== input.closest(".auth-form") && mascot?.dataset.mood !== "error" && mascot?.dataset.mood !== "success") {
+        setMascotMood("idle");
+      }
+    }, 40);
+  });
+
+  shell.querySelectorAll(".auth-form .form-field").forEach((field) => {
+    field.classList.add("auth-reveal-field");
+  });
+  const revealFields = shell.querySelectorAll(".auth-reveal-field");
+  if ("IntersectionObserver" in window && revealFields.length) {
+    shell.classList.add("auth-motion-ready");
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
+    revealFields.forEach((field) => revealObserver.observe(field));
+  } else {
+    revealFields.forEach((field) => field.classList.add("is-visible"));
+  }
+
   document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const targetId = btn.dataset.togglePassword;
@@ -1967,6 +2149,8 @@ function initAuthPages() {
       input.type = isVisible ? "password" : "text";
       btn.textContent = isVisible ? "Show" : "Hide";
       btn.setAttribute("aria-pressed", String(!isVisible));
+      btn.setAttribute("aria-label", isVisible ? "Show password" : "Hide password");
+      updateMoodForInput(input);
     });
   });
 
@@ -1979,33 +2163,57 @@ function initAuthPages() {
       } else {
         resetConfirm.setCustomValidity("");
       }
+      if (document.activeElement === resetConfirm) updateMoodForInput(resetConfirm);
     };
     resetPwd.addEventListener("input", checkMatch);
     resetConfirm.addEventListener("input", checkMatch);
   }
 
   const resendBtn = document.getElementById("resend-otp-btn");
-  const toast = document.getElementById("auth-status-toast");
   resendBtn?.addEventListener("click", () => {
     if (toast) {
       toast.textContent = "A fresh 6-digit verification code has been sent.";
       toast.hidden = false;
     }
+    setMascotMood("success");
   });
 
   const authForm = document.querySelector("[data-auth-form]");
   if (authForm) {
+    authForm.addEventListener("invalid", (event) => {
+      authForm.dataset.submitted = "true";
+      setMascotMood("error", event.target);
+    }, true);
+
     authForm.addEventListener("submit", (event) => {
       event.preventDefault();
-      if (!authForm.reportValidity()) return;
+      authForm.dataset.submitted = "true";
+      if (!authForm.reportValidity()) {
+        setMascotMood("error", authForm.querySelector(":invalid"));
+        return;
+      }
 
       const kind = authForm.dataset.authForm;
+      setMascotMood("success");
+
       if (kind === "login" || kind === "verify") {
-        window.location.href = "index.html";
+        if (toast) {
+          toast.textContent = kind === "verify" ? "Email verified. Opening your dashboard…" : "Signed in. Opening your dashboard…";
+          toast.hidden = false;
+        }
+        window.setTimeout(() => {
+          window.location.href = "../index.html";
+        }, 600);
         return;
       }
       if (kind === "register") {
-        window.location.href = "verify-email.html";
+        if (toast) {
+          toast.textContent = "Store details saved. Let's verify your account…";
+          toast.hidden = false;
+        }
+        window.setTimeout(() => {
+          window.location.href = "verify-email.html";
+        }, 600);
         return;
       }
       if (kind === "forgot" && toast) {
@@ -2015,7 +2223,7 @@ function initAuthPages() {
       if (kind === "reset" && toast) {
         toast.textContent = "Password updated! Redirecting to Sign In...";
         toast.hidden = false;
-        setTimeout(() => {
+        window.setTimeout(() => {
           window.location.href = "login.html";
         }, 1000);
       }

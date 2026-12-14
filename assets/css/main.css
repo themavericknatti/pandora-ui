@@ -2436,8 +2436,11 @@
     min-block-size: 100dvh;
     display: grid;
     grid-template-rows: auto 1fr auto;
-    padding: clamp(1rem, 3vw, 2rem);
-    gap: 1.5rem;
+    gap: clamp(1rem, 3vw, 1.75rem);
+    padding: max(1rem, env(safe-area-inset-top, 0px)) clamp(1rem, 4vw, 2.5rem) max(1rem, env(safe-area-inset-bottom, 0px));
+    background:
+      radial-gradient(ellipse at 86% 22%, var(--brand-soft) 0, transparent 34rem),
+      var(--bg-canvas);
   }
 
   .auth-topbar {
@@ -2450,18 +2453,166 @@
     gap: 1rem;
   }
 
+  .auth-brand {
+    padding: 0;
+  }
+
   .auth-main {
+    inline-size: 100%;
+    min-inline-size: 0;
     display: grid;
     place-items: center;
+    padding-block: clamp(0.5rem, 3vw, 2rem);
+  }
+
+  .auth-layout {
+    inline-size: min(36rem, 100%);
+    min-inline-size: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .auth-welcome {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 5.75rem minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+    min-inline-size: 0;
+    padding: 1rem;
+    border: 1px solid oklch(100% 0 0 / 0.12);
+    border-radius: var(--radius-xl);
+    background: linear-gradient(135deg, var(--wallet-bg-start), var(--wallet-bg-mid) 60%, var(--wallet-bg-end));
+    color: oklch(99% 0.005 0);
+    box-shadow: var(--shadow-card);
+
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset-block-start: -8rem;
+      inset-inline-end: -7rem;
+      inline-size: 18rem;
+      block-size: 18rem;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--wallet-glow), transparent 70%);
+      pointer-events: none;
+    }
+  }
+
+  .auth-mascot {
+    inline-size: 100%;
+    max-inline-size: 6rem;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    margin-inline: auto;
+  }
+
+  .auth-chest-illustration {
+    inline-size: 100%;
+    overflow: visible;
+  }
+
+  .mascot-shadow {
+    fill: oklch(12% 0.06 280 / 0.5);
+  }
+
+  .mascot-lid {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transition: transform 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .mascot-pupil {
+    transform: translate(var(--gaze-x, 0px), var(--gaze-y, 0px));
+    transition: transform 110ms ease-out;
+  }
+
+  .mascot-closed-eyes,
+  .mascot-mouth-sad {
+    display: none;
+  }
+
+  .auth-mascot[data-mood="password"] .mascot-open-eyes,
+  .auth-mascot[data-mood="error"] .mascot-mouth-smile {
+    display: none;
+  }
+
+  .auth-mascot[data-mood="password"] .mascot-closed-eyes,
+  .auth-mascot[data-mood="error"] .mascot-mouth-sad {
+    display: block;
+  }
+
+  .auth-mascot[data-mood="error"] .mascot-face {
+    transform: translateY(2px);
+  }
+
+  .mascot-face {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 180ms ease;
+  }
+
+  .mascot-sparkle {
+    fill: url(#chest-gold);
+    opacity: 0;
+    transform: scale(0.3);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: opacity 180ms ease, transform 240ms ease;
+  }
+
+  .auth-mascot[data-mood="success"] .mascot-lid {
+    transform: translateY(-13px) rotate(-4deg);
+  }
+
+  .auth-mascot[data-mood="success"] .mascot-sparkle {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .auth-welcome-copy {
+    display: grid;
+    gap: 0.45rem;
+    min-inline-size: 0;
+  }
+
+  .auth-welcome-eyebrow {
+    color: var(--pb-gold-400);
+    font-size: 0.625rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+  }
+
+  .auth-mascot-message {
+    min-block-size: 2.5em;
+    font-size: var(--text-lg);
+    font-weight: 750;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .auth-welcome-note {
+    color: oklch(97% 0.01 270 / 0.82);
+    font-size: var(--text-xs);
+    line-height: 1.55;
   }
 
   .auth-card {
-    inline-size: min(29rem, 100%);
+    inline-size: 100%;
+    max-inline-size: 34rem;
+    min-inline-size: 0;
+    justify-self: center;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-xl);
     corner-shape: squircle;
-    padding: clamp(1.35rem, 4vw, 2rem);
+    padding: clamp(1.25rem, 4vw, 2.25rem);
     box-shadow: var(--shadow-md);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -2481,6 +2632,48 @@
   .auth-subtitle {
     font-size: var(--text-sm);
     color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .auth-form {
+    padding: 0;
+    gap: 1rem;
+  }
+
+  .auth-form .form-control {
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  }
+
+  .auth-form .form-control:focus-visible {
+    border-color: var(--brand-primary);
+    outline: none;
+    box-shadow: 0 0 0 4px var(--brand-soft);
+  }
+
+  .auth-form .form-field:focus-within .form-label {
+    color: var(--brand-primary);
+  }
+
+  .auth-code-input {
+    text-align: center;
+    font-weight: 750;
+    letter-spacing: 0.3em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .auth-submit {
+    inline-size: 100%;
+    min-block-size: 3rem;
+    transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+
+    &:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    &:active:not(:disabled) {
+      transform: translateY(0) scale(0.99);
+    }
   }
 
   .password-wrap {
@@ -2504,6 +2697,7 @@
     font-size: var(--text-xs);
     font-weight: 700;
     cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
 
     &:hover {
       color: var(--brand-primary);
@@ -2537,5 +2731,134 @@
   .auth-footer-links a {
     color: var(--brand-primary);
     font-weight: 700;
+    transition: color 150ms ease;
+  }
+
+  .auth-footer-links a:hover {
+    color: var(--brand-primary-hover);
+  }
+
+  .auth-resend-btn {
+    min-block-size: var(--target-size);
+    padding: 0.25rem 0.4rem;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .auth-shell > .auth-footer-links {
+    padding-block-start: 0.5rem;
+  }
+
+  .auth-motion-ready .auth-reveal-field {
+    opacity: 0;
+    transform: translateY(0.7rem);
+    transition: opacity 320ms ease, transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .auth-motion-ready .auth-reveal-field.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @keyframes auth-panel-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes auth-mascot-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(-0.4rem);
+    }
+  }
+
+  @media (min-width: 56rem) {
+    .auth-layout {
+      inline-size: min(68rem, 100%);
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: center;
+      gap: clamp(1.5rem, 4vw, 3.25rem);
+    }
+
+    .auth-welcome {
+      min-block-size: 33rem;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: center;
+      justify-items: center;
+      gap: 1rem;
+      padding: clamp(1.5rem, 4vw, 3rem);
+      border-radius: var(--radius-xl);
+      text-align: center;
+    }
+
+    .auth-mascot {
+      inline-size: min(100%, 15rem);
+      max-inline-size: 15rem;
+    }
+
+    .auth-welcome-copy {
+      justify-items: center;
+    }
+
+    .auth-mascot-message {
+      max-inline-size: 16ch;
+      min-block-size: 2.5em;
+      font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.8rem);
+    }
+
+    .auth-welcome-note {
+      max-inline-size: 30ch;
+    }
+  }
+
+  @media (max-width: 23rem) {
+    .auth-welcome {
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+      gap: 0.75rem;
+      padding: 0.85rem;
+    }
+
+    .auth-mascot-message {
+      font-size: var(--text-base);
+    }
+
+    .auth-card {
+      padding: 1.1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .auth-welcome,
+    .auth-card {
+      animation: auth-panel-arrive 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .auth-card {
+      animation-delay: 70ms;
+    }
+
+    .auth-mascot {
+      animation: auth-mascot-float 4.5s ease-in-out 600ms infinite;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .auth-motion-ready .auth-reveal-field,
+    .auth-motion-ready .auth-reveal-field.is-visible {
+      opacity: 1;
+      transform: none;
+    }
   }
 }

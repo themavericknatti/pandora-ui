@@ -13,14 +13,14 @@
     } catch {}
   </script>
   <title>Create Store — Pandora Books</title>
-  <link rel="stylesheet" href="assets/css/tokens.css">
-  <link rel="stylesheet" href="assets/css/main.css">
-  <script src="assets/js/app.js" defer></script>
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <script src="../assets/js/app.js" defer></script>
 </head>
 <body>
   <div class="auth-shell">
     <header class="auth-topbar">
-      <a href="landing.html" class="brand-lockup" style="padding:0;">
+      <a href="../index.html" class="brand-lockup auth-brand">
         <span class="brand-mark" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>
@@ -46,7 +46,17 @@
     </div>
 
     <main class="auth-main">
-      <section class="auth-card" aria-labelledby="register-title">
+      <div class="auth-layout">
+        <aside class="auth-welcome" aria-label="Pandora companion">
+          <div class="auth-mascot" data-auth-mascot data-mood="idle" aria-hidden="true"></div>
+          <div class="auth-welcome-copy">
+            <p class="auth-welcome-eyebrow">A BETTER WAY TO RUN YOUR BOOKS</p>
+            <p class="auth-mascot-message" data-mascot-message>Ready when you are.</p>
+            <p class="auth-welcome-note">Bring sales, stock, and customer records into one calm workspace.</p>
+          </div>
+        </aside>
+
+        <section class="auth-card" aria-labelledby="register-title">
         <div class="auth-header">
           <h1 class="auth-title" id="register-title">Create your store</h1>
           <p class="auth-subtitle">Start tracking inventory and sending WhatsApp invoices in minutes.</p>
@@ -54,7 +64,7 @@
 
         <div id="auth-status-toast" class="status-toast" role="status" aria-live="polite" hidden></div>
 
-        <form class="sale-form" style="padding:0;" action="verify-email.html" method="POST" data-auth-form="register" aria-labelledby="register-title">
+        <form class="sale-form auth-form" action="verify-email.html" method="POST" data-auth-form="register" aria-labelledby="register-title">
           <div class="form-field">
             <label class="form-label" for="reg-name">Full Name <span aria-hidden="true">*</span></label>
             <input type="text" id="reg-name" name="full_name" class="form-control" autocomplete="name" placeholder="Alex Morgan" required>
@@ -83,17 +93,18 @@
             </div>
           </div>
 
-          <button type="submit" class="btn-primary" style="width:100%;">Create Store Account</button>
+          <button type="submit" class="btn-primary auth-submit">Create Store Account</button>
         </form>
 
         <p class="auth-footer-links">
           Already have an account? <a href="login.html">Sign in</a>
         </p>
       </section>
+      </div>
     </main>
 
     <footer class="auth-footer-links">
-      <a href="landing.html">← Back to home</a>
+      <a href="../index.html">← Back to home</a>
     </footer>
   </div>
 </body>
