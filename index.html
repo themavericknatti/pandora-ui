@@ -17,11 +17,11 @@
   <link rel="stylesheet" href="assets/css/main.css">
   <script src="assets/js/app.js" defer></script>
 </head>
-<body>
+<body id="top" class="landing-page">
   <!-- Sticky Responsive Navbar -->
   <header class="landing-nav">
     <div class="landing-nav-inner">
-      <a href="landing.html" class="brand-lockup" style="padding:0;">
+      <a href="index.html" class="brand-lockup landing-brand">
         <span class="brand-mark" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>
@@ -31,12 +31,10 @@
       </a>
 
       <nav class="landing-links" aria-label="Primary">
-        <a href="#capabilities">Products</a>
+        <a href="#capabilities">Platform</a>
         <a href="#roles">Solutions</a>
         <a href="#pricing">Pricing</a>
         <a href="#faq">FAQ</a>
-        <a href="home.html">Vendor Demo</a>
-        <a href="admin.html">Admin Demo</a>
       </nav>
 
       <div class="landing-actions">
@@ -45,8 +43,8 @@
             <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
           </svg>
         </button>
-        <a href="login.html" class="btn-secondary" style="padding:0.45rem 0.95rem;display:inline-flex;align-items:center;">Sign In</a>
-        <a href="register.html" class="btn-primary" style="padding:0.45rem 1rem;display:inline-flex;align-items:center;">Start Free</a>
+        <a href="login.html" class="btn-secondary">Sign In</a>
+        <a href="register.html" class="btn-primary landing-nav-cta">Start Free</a>
         <button type="button" class="icon-btn landing-menu-btn" popovertarget="landing-mobile-menu" aria-label="Open menu">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
@@ -86,24 +84,24 @@
     <!-- 1. MODERN CENTERED HERO + PRODUCT SHOWCASE -->
     <section class="landing-hero" aria-labelledby="hero-heading">
       <div class="landing-hero-copy">
-        <span class="landing-eyebrow">Built for WhatsApp-First Vendors &amp; Multi-Store Platforms</span>
-        <h1 class="landing-h1" id="hero-heading">Run Your Business Books &amp; WhatsApp Sales Effortlessly.</h1>
-        <p class="landing-lead">Record multi-item sales, send formatted WhatsApp invoices in one tap, track inventory &amp; margins, and generate P&amp;L and Manufacturing statements — all from one modern app.</p>
+        <span class="landing-eyebrow">Accounting built around how you sell</span>
+        <h1 class="landing-h1" id="hero-heading">Sales, stock and books. <span>Finally, in sync.</span></h1>
+        <p class="landing-lead">Bring WhatsApp invoices, inventory, expenses, and accountant-ready reports into one clear workspace. Know what came in, what went out, and what needs your attention.</p>
         <div class="landing-cta-row">
           <a href="register.html" class="btn-primary" style="display:inline-flex;align-items:center;">Start Free 14-Day Trial</a>
           <button type="button" class="video-trigger-btn" id="open-demo-video">
             <span class="video-play-dot" aria-hidden="true">▶</span>
             <span>Watch 60s Demo</span>
           </button>
-          <a href="home.html" class="btn-secondary" style="display:inline-flex;align-items:center;">Explore Vendor App</a>
+          <a href="home.html" class="landing-demo-link">Explore Vendor App <span aria-hidden="true">→</span></a>
         </div>
-        <p style="margin-block-start:1rem;font-size:var(--text-xs);color:var(--text-muted);">
-          No credit card required • Instant WhatsApp receipts • Mobile, tablet &amp; desktop ready
+        <p class="landing-hero-note">
+          No credit card required <span aria-hidden="true">·</span> Keep your current workflow <span aria-hidden="true">·</span> Works on every screen
         </p>
       </div>
 
-      <!-- Compact Product Showcase Bento -->
-      <div class="landing-hero-bento" aria-label="Live Pandora Books preview">
+      <div class="landing-hero-bento" aria-label="Pandora Books dashboard preview">
+        <p class="landing-preview-caption"><span aria-hidden="true"></span> Sample workspace · Every number in view</p>
         <article class="wallet-card">
           <div class="wallet-top">
             <span class="wallet-tier">Operating Account • Live</span>
@@ -157,10 +155,10 @@
     </section>
 
     <!-- 3. INTERACTIVE CAPABILITY TABS (QuickBooks Signature Section) -->
-    <section id="capabilities" aria-labelledby="cap-heading" style="display:grid;gap:1.25rem;">
-      <div class="section-header" style="flex-wrap:wrap;">
-        <h2 class="section-title" id="cap-heading">See What Pandora Books Can Do</h2>
-        <div class="filter-bar" role="tablist" aria-label="Product capabilities">
+    <section id="capabilities" class="landing-section" aria-labelledby="cap-heading">
+    <div class="section-header landing-capabilities-header">
+        <h2 class="section-title" id="cap-heading">One connected workspace</h2>
+      <div class="filter-bar landing-capability-tabs" role="tablist" aria-label="Product capabilities">
           <button type="button" class="filter-pill" role="tab" data-cap-tab="whatsapp" aria-selected="true" aria-pressed="true">WhatsApp Sales</button>
           <button type="button" class="filter-pill" role="tab" data-cap-tab="inventory" aria-selected="false" aria-pressed="false">Inventory &amp; Stock</button>
           <button type="button" class="filter-pill" role="tab" data-cap-tab="accounting" aria-selected="false" aria-pressed="false">P&amp;L &amp; Manufacturing</button>
@@ -328,7 +326,7 @@
           </div>
         </article>
 
-        <article class="item-card" style="border-color:var(--brand-primary);">
+        <article class="item-card landing-plan-featured">
           <div class="item-card-top">
             <span class="item-type-badge" data-tone="service">Growth Pro</span>
             <span class="item-sku">Most Popular</span>
@@ -395,12 +393,20 @@
   <!-- 8. STRUCTURED MULTI-COLUMN FOOTER -->
   <footer class="landing-footer">
     <div class="landing-footer-grid">
-      <div>
-        <p class="footer-col-title">Pandora Books</p>
-        <p>Modern accounting, inventory, and WhatsApp sales for growing vendors and multi-store platforms.</p>
+      <div class="landing-footer-about">
+        <a href="index.html" class="brand-lockup landing-footer-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>
+            </svg>
+          </span>
+          <span>Pandora Books</span>
+        </a>
+        <p class="landing-footer-description">Modern accounting, inventory, and WhatsApp sales for growing vendors and multi-store platforms.</p>
+        <p class="landing-footer-note">One clearer view of the work behind every sale.</p>
       </div>
-      <div>
-        <p class="footer-col-title">Vendor App</p>
+      <nav class="landing-footer-column" aria-label="Vendor app">
+        <h2 class="footer-col-title">Vendor app</h2>
         <ul class="footer-col-links">
           <li><a href="home.html">Dashboard</a></li>
           <li><a href="inventory.html">Inventory</a></li>
@@ -408,9 +414,9 @@
           <li><a href="expenses.html">Expenses &amp; Bills</a></li>
           <li><a href="reports.html">Reports</a></li>
         </ul>
-      </div>
-      <div>
-        <p class="footer-col-title">Admin &amp; Governance</p>
+      </nav>
+      <nav class="landing-footer-column" aria-label="Admin and governance">
+        <h2 class="footer-col-title">Admin &amp; Governance</h2>
         <ul class="footer-col-links">
           <li><a href="admin.html">Admin Overview</a></li>
           <li><a href="admin-vendors.html">Vendors &amp; Stores</a></li>
@@ -418,20 +424,22 @@
           <li><a href="admin-reports.html">Financial Statements</a></li>
           <li><a href="super-admin.html">Super Admin</a></li>
         </ul>
-      </div>
-      <div>
-        <p class="footer-col-title">Account</p>
+      </nav>
+      <nav class="landing-footer-column" aria-label="Account">
+        <h2 class="footer-col-title">Account</h2>
         <ul class="footer-col-links">
           <li><a href="login.html">Sign In</a></li>
           <li><a href="register.html">Create Store</a></li>
           <li><a href="forgot-password.html">Forgot Password</a></li>
           <li><a href="verify-email.html">Verify Account</a></li>
         </ul>
-      </div>
+      </nav>
     </div>
-    <div class="landing-footer-inner" style="border-block-start:1px solid var(--border-subtle);padding-block-start:1.25rem;">
-      <span>© 2026 Pandora Books. All rights reserved.</span>
-      <span>Themeable OKLCH • Light &amp; Dark Ready</span>
+    <div class="landing-footer-bottom">
+      <div class="landing-footer-inner">
+        <span>© 2026 Pandora Books. All rights reserved.</span>
+        <a href="#top" class="landing-footer-back">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
     </div>
   </footer>
 
