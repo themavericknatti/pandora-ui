@@ -2378,10 +2378,39 @@
   @media (max-width: 23rem) {
     .landing-footer-grid {
       grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      text-align: center;
     }
 
     .landing-footer-about {
       grid-column: auto;
+      justify-items: center;
+      margin-inline: auto;
+      text-align: center;
+    }
+
+    .landing-footer-column {
+      display: grid;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .footer-col-links {
+      justify-items: center;
+    }
+
+    .footer-col-links a {
+      justify-content: center;
+    }
+
+    .landing-footer-inner {
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .landing-footer-back {
+      justify-content: center;
     }
   }
 
