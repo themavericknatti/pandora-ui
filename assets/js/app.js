@@ -79,21 +79,26 @@ function initCatalogFilter() {
   const filterBtns = document.querySelectorAll(".filter-pill[data-category]");
   const searchInput = document.getElementById("catalog-search");
   const searchForm = document.getElementById("home-search-form");
-  const cards = document.querySelectorAll("#catalog-grid .item-card, #sales-list .sale-record-card, #vendors-list [data-vendor-card], #admin-ledger-list [data-ledger-row], #expenses-list [data-expense-card], #customers-list [data-customer-card], #tickets-list [data-ticket-card]");
+  const getCards = () => document.querySelectorAll("#catalog-grid .item-card, #sales-list .sale-record-card, #vendors-list [data-vendor-card], #admin-ledger-list [data-ledger-row], #expenses-list [data-expense-card], #customers-list [data-customer-card], #tickets-list [data-ticket-card]");
 
   let activeCategory = "all";
   let searchQuery = "";
 
   function updateCards() {
     const q = searchQuery.trim().toLowerCase();
-    cards.forEach((card) => {
+    getCards().forEach((card) => {
       const categories = (card.dataset.category || "").split(/\s+/);
       const matchesCat = activeCategory === "all" || categories.includes(activeCategory);
       const text = card.textContent?.toLowerCase() || "";
       const matchesQuery = !q || text.includes(q);
-      card.hidden = !(matchesCat && matchesQuery);
+      const matches = matchesCat && matchesQuery;
+      card.dataset.filterMatch = String(matches);
+      card.hidden = !matches;
     });
+    document.dispatchEvent(new CustomEvent("catalog:filterchange"));
   }
+
+  document.addEventListener("catalog:itemupdate", updateCards);
 
   filterBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -461,6 +466,8 @@ function initInventoryPage() {
   const quickFilters = document.querySelectorAll("[data-quick-filter]");
   const filterBtns = document.querySelectorAll(".filter-pill[data-category]");
   const toast = document.getElementById("inventory-status-toast");
+  const pagination = document.getElementById("inventory-pagination");
+  const searchInput = document.getElementById("catalog-search");
 
   const addDialog = document.getElementById("add-item-dialog");
   const addForm = document.getElementById("add-item-form");
@@ -469,6 +476,9 @@ function initInventoryPage() {
   const cancelAddBtn = document.getElementById("cancel-add-item");
   const stockQtyField = document.getElementById("stock-qty-field");
   const costPriceField = document.getElementById("cost-price-field");
+  const categoryField = document.getElementById("item-category");
+  const pageSize = 4;
+  let currentPage = 1;
 
   if (!grid || !statLow) return;
 
@@ -487,7 +497,7 @@ function initInventoryPage() {
 
     const total = cards.length;
     const available = total - out;
-    const pct = total ? Math.round((available / total) * 100) : 100;
+    const pct = total ? Math.round((available / total) * 100) : 0;
 
     statLow.textContent = String(low);
     if (statOut) statOut.textContent = String(out);
@@ -498,6 +508,67 @@ function initInventoryPage() {
       availProgress.textContent = `${pct}%`;
     }
     if (visibleLabel) visibleLabel.textContent = `${total} items`;
+  }
+
+  function renderPagination() {
+    const cards = Array.from(grid.querySelectorAll(".item-card"));
+    const matchingCards = cards.filter((card) => card.dataset.filterMatch !== "false");
+    const pageCount = Math.max(1, Math.ceil(matchingCards.length / pageSize));
+    currentPage = Math.min(currentPage, pageCount);
+
+    const firstItem = (currentPage - 1) * pageSize;
+    const visibleCards = new Set(matchingCards.slice(firstItem, firstItem + pageSize));
+    cards.forEach((card) => {
+      card.hidden = !visibleCards.has(card);
+    });
+
+    if (visibleLabel) {
+      visibleLabel.textContent = matchingCards.length === cards.length
+        ? `${cards.length} items`
+        : `${matchingCards.length} of ${cards.length} items`;
+    }
+    if (!pagination) return;
+
+    pagination.replaceChildren();
+    pagination.hidden = pageCount <= 1;
+    if (pagination.hidden) return;
+
+    const addPageButton = (label, page, accessibleLabel, disabled, current) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "pagination-btn";
+      button.textContent = label;
+      button.setAttribute("aria-label", accessibleLabel);
+      button.disabled = disabled;
+      if (current) button.setAttribute("aria-current", "page");
+      button.addEventListener("click", () => {
+        currentPage = page;
+        renderPagination();
+        pagination.querySelector(`[aria-label="Page ${page}"]`)?.focus();
+      });
+      pagination.append(button);
+    };
+
+    addPageButton("Previous", currentPage - 1, "Previous page", currentPage === 1, false);
+    for (let page = 1; page <= pageCount; page += 1) {
+      addPageButton(String(page), page, `Page ${page}`, false, page === currentPage);
+    }
+    addPageButton("Next", currentPage + 1, "Next page", currentPage === pageCount, false);
+  }
+
+  function ensureDeleteButton(card) {
+    if (card.querySelector("[data-delete-item]")) return;
+    const top = card.querySelector(".item-card-top");
+    if (!top) return;
+
+    const name = card.querySelector(".item-title")?.textContent.trim() || "item";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "item-delete-btn";
+    button.dataset.deleteItem = "";
+    button.textContent = "Delete";
+    button.setAttribute("aria-label", `Delete ${name}`);
+    top.append(button);
   }
 
   function bindStepper(card) {
@@ -528,11 +599,33 @@ function initInventoryPage() {
           badgeEl.textContent = "In Stock";
         }
         refreshInventoryStats();
+        document.dispatchEvent(new CustomEvent("catalog:itemupdate"));
       });
     });
   }
 
+  grid.querySelectorAll(".item-card").forEach(ensureDeleteButton);
   grid.querySelectorAll(".item-card[data-stock-item]").forEach(bindStepper);
+  document.addEventListener("catalog:filterchange", () => {
+    currentPage = 1;
+    renderPagination();
+  });
+  grid.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-delete-item]");
+    const card = button?.closest(".item-card");
+    if (!button || !card || !grid.contains(card)) return;
+
+    const name = card.querySelector(".item-title")?.textContent.trim() || "this item";
+    if (!window.confirm(`Delete "${name}" from inventory?`)) return;
+
+    card.remove();
+    refreshInventoryStats();
+    renderPagination();
+    if (toast) {
+      toast.textContent = `Deleted ${name} from inventory.`;
+      toast.hidden = false;
+    }
+  });
 
   quickFilters.forEach((tile) => {
     tile.addEventListener("click", () => {
@@ -567,12 +660,15 @@ function initInventoryPage() {
       const type = addForm.querySelector('input[name="item_type"]:checked')?.value || "product";
       const name = document.getElementById("item-name")?.value.trim() || "New Item";
       const sku = document.getElementById("item-sku")?.value.trim() || "SKU-NEW";
+      const category = categoryField?.value || "general";
+      const categoryLabel = categoryField?.selectedOptions[0]?.textContent.trim() || "General";
       const sellPrice = Number(document.getElementById("item-sell-price")?.value || 0);
       const costPrice = Number(document.getElementById("item-cost-price")?.value || 0);
       const stockQty = Math.max(0, parseInt(document.getElementById("item-stock-qty")?.value || "0", 10));
 
       const card = document.createElement("article");
       card.className = "item-card";
+      card.dataset.itemCategory = category;
 
       const top = document.createElement("div");
       top.className = "item-card-top";
@@ -587,6 +683,9 @@ function initInventoryPage() {
       const title = document.createElement("h3");
       title.className = "item-title";
       title.textContent = name;
+      const categoryEl = document.createElement("span");
+      categoryEl.className = "item-category-label";
+      categoryEl.textContent = categoryLabel;
 
       const footer = document.createElement("div");
       footer.className = "item-footer";
@@ -601,7 +700,7 @@ function initInventoryPage() {
         const detail = document.createElement("p");
         detail.className = "item-detail";
         detail.textContent = "Service rate • No stock tracking";
-        meta.append(title, detail);
+        meta.append(title, categoryEl, detail);
 
         const activeTag = document.createElement("span");
         activeTag.className = "item-sku";
@@ -633,7 +732,7 @@ function initInventoryPage() {
         marginSpan.className = "inventory-margin";
         marginSpan.textContent = `${marginPct}% margin`;
         pricing.append(costSpan, marginSpan);
-        meta.append(title, pricing);
+        meta.append(title, categoryEl, pricing);
 
         const stepper = document.createElement("div");
         stepper.className = "stock-stepper";
@@ -658,10 +757,19 @@ function initInventoryPage() {
 
       top.append(badge, skuEl);
       card.append(top, meta, footer);
+      ensureDeleteButton(card);
       grid.prepend(card);
       if (type === "product") bindStepper(card);
 
+      const allItemsBtn = Array.from(filterBtns).find((btn) => btn.dataset.category === "all");
+      if (searchInput && searchInput.value) {
+        searchInput.value = "";
+        searchInput.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      allItemsBtn?.click();
+      currentPage = 1;
       refreshInventoryStats();
+      renderPagination();
       if (toast) {
         toast.textContent = `Added ${type}: ${name} (${sku}) at ${formatMoney(sellPrice)}.`;
         toast.hidden = false;
@@ -673,6 +781,8 @@ function initInventoryPage() {
       addDialog.close();
     });
   }
+
+  renderPagination();
 }
 
 function initSalesPage() {
@@ -811,7 +921,15 @@ function initReportsPage() {
   const taxEstEl = document.getElementById("report-tax-est");
   const unpaidArEl = document.getElementById("report-unpaid-ar");
   const marginTextEl = document.getElementById("report-margin-text");
-  const marginProgress = document.getElementById("report-margin-progress");
+  const compositionBar = document.getElementById("report-composition-bar");
+  const expenseSegment = document.getElementById("report-expense-segment");
+  const profitSegment = document.getElementById("report-profit-segment");
+  const revenueSegment = document.getElementById("report-revenue-segment");
+  const expenseOperator = document.getElementById("report-expense-operator");
+  const profitOperator = document.getElementById("report-profit-operator");
+  const expenseAmount = document.getElementById("report-expense-amount");
+  const profitAmount = document.getElementById("report-profit-amount");
+  const revenueAmount = document.getElementById("report-revenue-amount");
   const expTotalLabel = document.getElementById("expense-total-label");
   const exportBtn = document.getElementById("export-report-btn");
 
@@ -851,10 +969,26 @@ function initReportsPage() {
     if (taxEstEl) taxEstEl.textContent = formatMoney(tax).replace(/\.00$/, "");
     if (unpaidArEl) unpaidArEl.textContent = formatMoney(d.ar).replace(/\.00$/, "");
     if (marginTextEl) marginTextEl.textContent = `${margin}% net profit retained`;
-    if (marginProgress) {
-      marginProgress.value = margin;
-      marginProgress.textContent = `${margin}%`;
-    }
+    const compositionTotal = d.exp + profit + d.rev || 1;
+    const expenseShare = (d.exp / compositionTotal) * 100;
+    const profitShare = (profit / compositionTotal) * 100;
+    const revenueShare = (d.rev / compositionTotal) * 100;
+    expenseSegment?.style.setProperty("--segment-pct", `${expenseShare}%`);
+    profitSegment?.style.setProperty("--segment-pct", `${profitShare}%`);
+    revenueSegment?.style.setProperty("--segment-pct", `${revenueShare}%`);
+    expenseOperator?.style.setProperty("--operator-position", `${expenseShare}%`);
+    profitOperator?.style.setProperty("--operator-position", `${expenseShare + profitShare}%`);
+
+    const expenseText = formatMoney(d.exp).replace(/\.00$/, "");
+    const profitText = formatMoney(profit).replace(/\.00$/, "");
+    const revenueText = formatMoney(d.rev).replace(/\.00$/, "");
+    if (expenseAmount) expenseAmount.textContent = expenseText;
+    if (profitAmount) profitAmount.textContent = profitText;
+    if (revenueAmount) revenueAmount.textContent = revenueText;
+    compositionBar?.setAttribute(
+      "aria-label",
+      `Expenses ${expenseText} plus net profit ${profitText} equals revenue ${revenueText}`,
+    );
     if (expTotalLabel) expTotalLabel.textContent = `${formatMoney(d.exp).replace(/\.00$/, "")} total`;
   }
 
@@ -878,6 +1012,8 @@ function initReportsPage() {
     a.click();
     URL.revokeObjectURL(url);
   });
+
+  renderPeriod(activeKey);
 }
 
 function initAdminPage() {

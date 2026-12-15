@@ -18,7 +18,7 @@
   <script src="assets/js/app.js" defer></script>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app-shell" data-page="inventory">
 
     <!-- ====================================================================
          PHP PARTIAL: partials/sidebar.php (Desktop >= 1120px)
@@ -249,13 +249,14 @@
 
           <div class="catalog-grid" id="catalog-grid">
             <!-- Product 1: Low Stock -->
-            <article class="item-card" data-category="product low-stock" data-stock-item data-reorder="10">
+            <article class="item-card" data-category="product low-stock" data-item-category="electronics" data-stock-item data-reorder="10">
               <div class="item-card-top">
                 <span class="item-type-badge" data-tone="warning" data-stock-badge>Low Stock</span>
                 <span class="item-sku">SKU-1042</span>
               </div>
               <div class="item-meta">
                 <h3 class="item-title">Wireless POS Terminal</h3>
+                <span class="item-category-label">Electronics</span>
                 <div class="inventory-pricing">
                   <span>Cost: $180</span>
                   <span class="inventory-margin">38% margin</span>
@@ -272,13 +273,14 @@
             </article>
 
             <!-- Product 2: In Stock -->
-            <article class="item-card" data-category="product" data-stock-item data-reorder="10">
+            <article class="item-card" data-category="product" data-item-category="accessories" data-stock-item data-reorder="10">
               <div class="item-card-top">
                 <span class="item-type-badge" data-stock-badge>In Stock</span>
                 <span class="item-sku">SKU-3190</span>
               </div>
               <div class="item-meta">
                 <h3 class="item-title">Ergonomic Aluminum Stand</h3>
+                <span class="item-category-label">Accessories</span>
                 <div class="inventory-pricing">
                   <span>Cost: $42</span>
                   <span class="inventory-margin">47% margin</span>
@@ -295,13 +297,14 @@
             </article>
 
             <!-- Product 3: Out of Stock -->
-            <article class="item-card" data-category="product out-of-stock" data-stock-item data-reorder="15">
+            <article class="item-card" data-category="product out-of-stock" data-item-category="office-supplies" data-stock-item data-reorder="15">
               <div class="item-card-top">
                 <span class="item-type-badge" data-tone="danger" data-stock-badge>Out of Stock</span>
                 <span class="item-sku">SKU-8821</span>
               </div>
               <div class="item-meta">
                 <h3 class="item-title">Thermal Receipt Paper (10-Pack)</h3>
+                <span class="item-category-label">Office Supplies</span>
                 <div class="inventory-pricing">
                   <span>Cost: $14</span>
                   <span class="inventory-margin">42% margin</span>
@@ -318,13 +321,14 @@
             </article>
 
             <!-- Service 1 -->
-            <article class="item-card" data-category="service">
+            <article class="item-card" data-category="service" data-item-category="professional-services">
               <div class="item-card-top">
                 <span class="item-type-badge" data-tone="service">Service</span>
                 <span class="item-sku">SVC-204</span>
               </div>
               <div class="item-meta">
                 <h3 class="item-title">Cloud Architecture Consulting</h3>
+                <span class="item-category-label">Professional Services</span>
                 <p class="item-detail">Billable hourly • No stock tracking</p>
               </div>
               <div class="item-footer">
@@ -334,13 +338,14 @@
             </article>
 
             <!-- Service 2 -->
-            <article class="item-card" data-category="service">
+            <article class="item-card" data-category="service" data-item-category="professional-services">
               <div class="item-card-top">
                 <span class="item-type-badge" data-tone="service">Service</span>
                 <span class="item-sku">SVC-512</span>
               </div>
               <div class="item-meta">
                 <h3 class="item-title">UX &amp; Accessibility Audit</h3>
+                <span class="item-category-label">Professional Services</span>
                 <p class="item-detail">Fixed package • 5-day delivery</p>
               </div>
               <div class="item-footer">
@@ -350,13 +355,14 @@
             </article>
 
             <!-- Subscription 1 -->
-            <article class="item-card" data-category="subscription">
+            <article class="item-card" data-category="subscription" data-item-category="subscriptions">
               <div class="item-card-top">
                 <span class="item-type-badge">Subscription</span>
                 <span class="item-sku">SUB-089</span>
               </div>
               <div class="item-meta">
                 <h3 class="item-title">Managed Hosting Retainer</h3>
+                <span class="item-category-label">Subscriptions</span>
                 <p class="item-detail">Recurring monthly • 14 active</p>
               </div>
               <div class="item-footer">
@@ -365,6 +371,7 @@
               </div>
             </article>
           </div>
+          <nav class="inventory-pagination" id="inventory-pagination" aria-label="Inventory pages" hidden></nav>
         </section>
       </main>
     </div>
@@ -437,6 +444,18 @@
           </label>
         </div>
       </fieldset>
+
+      <div class="form-field">
+        <label class="form-label" for="item-category">Category <span aria-hidden="true">*</span></label>
+        <select id="item-category" name="category" class="form-control" required>
+          <option value="general">General</option>
+          <option value="electronics">Electronics</option>
+          <option value="accessories">Accessories</option>
+          <option value="office-supplies">Office Supplies</option>
+          <option value="professional-services">Professional Services</option>
+          <option value="subscriptions">Subscriptions</option>
+        </select>
+      </div>
 
       <div class="form-row-2">
         <div class="form-field">

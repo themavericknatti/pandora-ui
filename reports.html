@@ -18,7 +18,7 @@
   <script src="assets/js/app.js" defer></script>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app-shell" data-page="reports">
 
     <!-- ====================================================================
          PHP PARTIAL: partials/sidebar.php (Desktop >= 1120px)
@@ -204,10 +204,37 @@
 
             <div class="reading-goal-box">
               <div class="reading-goal-row">
-                <span>Profitability Ratio</span>
+                <span>Revenue composition</span>
                 <span id="report-margin-text">68% net profit retained</span>
               </div>
-              <progress class="reading-progress" id="report-margin-progress" value="68" max="100" aria-label="Profitability ratio">68%</progress>
+              <div
+                class="profit-equation"
+                id="report-composition-bar"
+                role="img"
+                aria-label="Expenses $12,450 plus net profit $26,528 equals revenue $38,978"
+              >
+                <div class="profit-equation-track">
+                  <span class="profit-equation-segment is-expenses" id="report-expense-segment" style="--segment-pct: 16%;"></span>
+                  <span class="profit-equation-segment is-profit" id="report-profit-segment" style="--segment-pct: 34%;"></span>
+                  <span class="profit-equation-segment is-revenue" id="report-revenue-segment" style="--segment-pct: 50%;"></span>
+                  <span class="profit-equation-operator" id="report-expense-operator" style="--operator-position: 16%;" aria-hidden="true">+</span>
+                  <span class="profit-equation-operator" id="report-profit-operator" style="--operator-position: 50%;" aria-hidden="true">=</span>
+                </div>
+                <div class="profit-equation-labels">
+                  <div>
+                    <span>Expenses</span>
+                    <strong id="report-expense-amount">$12,450</strong>
+                  </div>
+                  <div>
+                    <span>Net profit</span>
+                    <strong id="report-profit-amount">$26,528</strong>
+                  </div>
+                  <div>
+                    <span>Revenue</span>
+                    <strong id="report-revenue-amount">$38,978</strong>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
