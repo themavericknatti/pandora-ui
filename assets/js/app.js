@@ -1979,53 +1979,110 @@ function initAuthPages() {
     mascot.innerHTML = `
       <svg class="auth-chest-illustration" viewBox="0 0 240 220" focusable="false">
         <defs>
-          <linearGradient id="chest-purple" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#9b67ff"/>
-            <stop offset="1" stop-color="#5622bd"/>
+          <linearGradient id="chest-lid" x1="0" y1="0" x2=".88" y2="1">
+            <stop offset="0" stop-color="#d0a8ff"/>
+            <stop offset=".28" stop-color="#a36bff"/>
+            <stop offset=".72" stop-color="#7839e2"/>
+            <stop offset="1" stop-color="#4b1da9"/>
           </linearGradient>
-          <linearGradient id="chest-gold" x1="0" y1="0" x2="0.9" y2="1">
-            <stop offset="0" stop-color="#ffe486"/>
-            <stop offset="1" stop-color="#e6a921"/>
+          <linearGradient id="chest-body" x1="0" y1="0" x2="1" y2=".7">
+            <stop offset="0" stop-color="#a76bff"/>
+            <stop offset=".22" stop-color="#813fe9"/>
+            <stop offset=".72" stop-color="#672dc9"/>
+            <stop offset="1" stop-color="#42178c"/>
           </linearGradient>
-          <linearGradient id="chest-inner" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#451b9b"/>
-            <stop offset="1" stop-color="#29105e"/>
+          <linearGradient id="chest-side" x1="0" y1="0" x2="1" y2=".2">
+            <stop offset="0" stop-color="#5420aa"/>
+            <stop offset="1" stop-color="#301064"/>
           </linearGradient>
+          <linearGradient id="chest-face" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#5520a8"/>
+            <stop offset=".55" stop-color="#3d167f"/>
+            <stop offset="1" stop-color="#2d105e"/>
+          </linearGradient>
+          <linearGradient id="chest-gold" x1="0" y1="0" x2=".85" y2="1">
+            <stop offset="0" stop-color="#fff5b2"/>
+            <stop offset=".3" stop-color="#ffd85b"/>
+            <stop offset=".7" stop-color="#f2a91e"/>
+            <stop offset="1" stop-color="#b96a0d"/>
+          </linearGradient>
+          <linearGradient id="chest-gold-edge" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff0a0"/>
+            <stop offset=".48" stop-color="#ffca36"/>
+            <stop offset="1" stop-color="#bd7412"/>
+          </linearGradient>
+          <radialGradient id="chest-gloss" cx=".28" cy=".12" r=".92">
+            <stop offset="0" stop-color="#fff" stop-opacity=".28"/>
+            <stop offset=".48" stop-color="#fff" stop-opacity=".06"/>
+            <stop offset="1" stop-color="#1b0842" stop-opacity=".22"/>
+          </radialGradient>
+          <radialGradient id="chest-success-glow">
+            <stop offset="0" stop-color="#fff4b8" stop-opacity=".95"/>
+            <stop offset="1" stop-color="#ffc84b" stop-opacity="0"/>
+          </radialGradient>
         </defs>
-        <ellipse class="mascot-shadow" cx="120" cy="196" rx="74" ry="11"/>
+        <ellipse class="mascot-shadow" cx="120" cy="195" rx="70" ry="10"/>
+        <ellipse class="mascot-success-glow" cx="120" cy="77" rx="55" ry="43" fill="url(#chest-success-glow)"/>
         <g class="mascot-sparkles" aria-hidden="true">
-          <path class="mascot-sparkle" d="m27 92 5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/>
-          <path class="mascot-sparkle" d="m213 72 4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/>
-          <path class="mascot-sparkle" d="m192 29 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+          <path class="mascot-sparkle" d="m23 91 5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/>
+          <path class="mascot-sparkle" d="m218 73 4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/>
+          <path class="mascot-sparkle" d="m192 24 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+          <circle class="mascot-sparkle" cx="44" cy="54" r="3"/>
+          <circle class="mascot-sparkle" cx="202" cy="119" r="3"/>
         </g>
-        <rect class="mascot-chest-body" x="35" y="82" width="170" height="96" rx="20" fill="url(#chest-purple)"/>
-        <rect x="48" y="94" width="144" height="70" rx="12" fill="url(#chest-inner)"/>
-        <path class="mascot-gold-band" d="M38 101h164M39 158h162" fill="none" stroke="url(#chest-gold)" stroke-width="10"/>
-        <rect x="55" y="87" width="14" height="84" rx="6" fill="url(#chest-gold)"/>
-        <rect x="171" y="87" width="14" height="84" rx="6" fill="url(#chest-gold)"/>
+        <g class="mascot-body">
+          <path d="m192 94 18 11v65l-17 11z" fill="url(#chest-side)" stroke="#33106f" stroke-width="2"/>
+          <rect x="31" y="82" width="170" height="98" rx="21" fill="url(#chest-body)" stroke="#c29aff" stroke-opacity=".72" stroke-width="3"/>
+          <rect x="31" y="82" width="170" height="98" rx="21" fill="url(#chest-gloss)"/>
+          <path d="M47 98v64" stroke="#d8baff" stroke-linecap="round" stroke-opacity=".42" stroke-width="3"/>
+          <path d="M187 99v63" stroke="#2d0b63" stroke-linecap="round" stroke-opacity=".52" stroke-width="5"/>
+          <rect x="53" y="104" width="126" height="61" rx="13" fill="url(#chest-face)" stroke="#b88aff" stroke-opacity=".6" stroke-width="2"/>
+          <path d="M62 111h107" stroke="#e1caff" stroke-linecap="round" stroke-opacity=".18" stroke-width="2"/>
+          <rect x="38" y="91" width="13" height="78" rx="6" fill="url(#chest-gold)" stroke="#b97413" stroke-width="1.5"/>
+          <path d="M42 96v66" stroke="#fff1a7" stroke-linecap="round" stroke-opacity=".78" stroke-width="2"/>
+          <rect x="181" y="91" width="13" height="78" rx="6" fill="url(#chest-gold)" stroke="#a75b0a" stroke-width="1.5"/>
+          <path d="M184 97v64" stroke="#fff0a1" stroke-linecap="round" stroke-opacity=".45" stroke-width="1.5"/>
+          <path d="M34 95h164" fill="none" stroke="url(#chest-gold-edge)" stroke-width="10"/>
+          <path d="M37 99h158" fill="none" stroke="#fff2a1" stroke-opacity=".65" stroke-width="1.5"/>
+          <path d="M45 174h145" fill="none" stroke="#391276" stroke-linecap="round" stroke-opacity=".46" stroke-width="3"/>
+          <g class="mascot-cheeks" fill="#ff91c9" opacity=".8">
+            <ellipse cx="76" cy="146" rx="7" ry="4"/>
+            <ellipse cx="164" cy="146" rx="7" ry="4"/>
+          </g>
+          <g class="mascot-face">
+            <g class="mascot-open-eyes">
+              <ellipse cx="91" cy="131" rx="12" ry="14" fill="#fff"/>
+              <ellipse cx="149" cy="131" rx="12" ry="14" fill="#fff"/>
+              <ellipse class="mascot-pupil" cx="94" cy="133" rx="5.6" ry="7" fill="#21134b"/>
+              <ellipse class="mascot-pupil" cx="152" cy="133" rx="5.6" ry="7" fill="#21134b"/>
+              <circle cx="96" cy="130" r="1.8" fill="#fff"/>
+              <circle cx="154" cy="130" r="1.8" fill="#fff"/>
+            </g>
+            <g class="mascot-closed-eyes" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="4">
+              <path d="M79 133q12 11 24 0"/>
+              <path d="M137 133q12 11 24 0"/>
+            </g>
+            <path class="mascot-mouth-smile" d="M107 151q13 13 26 0" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="4.5"/>
+            <path class="mascot-mouth-sad" d="M107 159q13-12 26 0" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="4.5"/>
+            <path class="mascot-mouth-excited" d="M108 150q12 17 24 0q-1 16-12 16t-12-16" fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-width="2"/>
+          </g>
+        </g>
         <g class="mascot-lid">
-          <path d="M35 88V67c0-34 34-52 85-52s85 18 85 52v21z" fill="url(#chest-purple)" stroke="#b998ff" stroke-width="3"/>
-          <path d="M57 56c6-15 17-24 34-29" fill="none" stroke="#d8c5ff" stroke-linecap="round" stroke-width="5" opacity=".8"/>
-        </g>
-        <g class="mascot-face">
-          <g class="mascot-open-eyes">
-            <circle cx="91" cy="132" r="13" fill="#fff"/>
-            <circle cx="149" cy="132" r="13" fill="#fff"/>
-            <circle class="mascot-pupil" cx="94" cy="134" r="5.5" fill="#21134b"/>
-            <circle class="mascot-pupil" cx="152" cy="134" r="5.5" fill="#21134b"/>
-          </g>
-          <g class="mascot-closed-eyes" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="4">
-            <path d="M78 134q13 11 26 0"/>
-            <path d="M136 134q13 11 26 0"/>
-          </g>
-          <path class="mascot-mouth-smile" d="M105 157q15 13 30 0" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="4"/>
-          <path class="mascot-mouth-sad" d="M105 165q15-13 30 0" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="4"/>
+          <path d="M31 91V68c0-35 35-54 85-54s85 19 85 54v23z" fill="url(#chest-lid)" stroke="#d4b8ff" stroke-width="3"/>
+          <path d="M34 69c0-33 34-51 82-51s82 18 82 51" fill="none" stroke="#f1e4ff" stroke-linecap="round" stroke-opacity=".45" stroke-width="2"/>
+          <path d="M52 56c7-17 21-27 40-31" fill="none" stroke="#f1deff" stroke-linecap="round" stroke-width="6" opacity=".82"/>
+          <path d="M45 81c17 8 45 12 71 12s54-4 71-12v13H45z" fill="#4a1a99" opacity=".7"/>
+          <path d="M34 88c20 8 50 12 82 12s62-4 82-12" fill="none" stroke="url(#chest-gold-edge)" stroke-linecap="round" stroke-width="9"/>
+          <path d="M41 88c19 7 46 10 75 10s56-3 75-10" fill="none" stroke="#fff0a1" stroke-opacity=".7" stroke-width="1.5"/>
         </g>
         <g class="mascot-lock">
-          <path d="M109 87v-8a11 11 0 0 1 22 0v8" fill="none" stroke="url(#chest-gold)" stroke-width="6"/>
-          <rect x="103" y="84" width="34" height="31" rx="7" fill="url(#chest-gold)" stroke="#fff0b5" stroke-width="2"/>
-          <circle cx="120" cy="97" r="3" fill="#70410b"/>
-          <path d="M120 100v6" stroke="#70410b" stroke-linecap="round" stroke-width="2.5"/>
+          <path d="M109 91v-9a11 11 0 0 1 22 0v9" fill="none" stroke="#8c4c0a" stroke-linecap="round" stroke-width="7"/>
+          <path d="M110 90v-8a10 10 0 0 1 20 0v8" fill="none" stroke="url(#chest-gold-edge)" stroke-linecap="round" stroke-width="5"/>
+          <rect x="101" y="87" width="38" height="34" rx="9" fill="#9d570d"/>
+          <rect x="101" y="84" width="38" height="34" rx="9" fill="url(#chest-gold)" stroke="#fff1a4" stroke-width="2"/>
+          <path d="M106 90q14-7 28 0" fill="none" stroke="#fff8d0" stroke-linecap="round" stroke-opacity=".8" stroke-width="2"/>
+          <circle cx="120" cy="98" r="3.5" fill="#70410b"/>
+          <path d="M120 101v7" stroke="#70410b" stroke-linecap="round" stroke-width="2.8"/>
         </g>
       </svg>`;
   }
