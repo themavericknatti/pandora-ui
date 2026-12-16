@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("pb-color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Terms of Service — Pandora Books</title>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body id="top" class="landing-page">
+  <header class="landing-nav">
+    <div class="landing-nav-inner">
+      <a href="index.html" class="brand-lockup landing-brand" aria-label="Pandora Books home">
+        <span class="landing-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M4.5 8.2c3.8-1 7.7-.5 11.5 1.8 3.8-2.3 7.7-2.8 11.5-1.8v14.2c-3.8-1-7.7-.5-11.5 1.6-3.8-2.1-7.7-2.6-11.5-1.6V8.2Z" fill="var(--l-emerald)" fill-opacity=".16" stroke="var(--l-emerald)" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M16 10v14" stroke="var(--l-emerald)" stroke-width="1.7"/>
+            <path d="m8.2 19.3 3.6-3.6 2.5 2.1 3.5-4.3 2.7 1.8" stroke="var(--l-gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M17.8 14.4h3.2v3.1" stroke="var(--l-gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>Pandora Books</span>
+      </a>
+      <a href="index.html" class="landing-signin">← Back to home</a>
+    </div>
+  </header>
+
+  <main class="legal-main">
+    <article class="legal-card">
+      <h1>Terms of Service</h1>
+      <p>By creating a Pandora Books shop you agree to use the service for lawful business record-keeping and to keep your login details secure.</p>
+      <p><strong>Your subscription.</strong> The Starter plan is free forever. Growth and Business plans are billed monthly and include a 14-day free trial. You can cancel at any time from your account settings.</p>
+      <p><strong>Your records.</strong> Everything you enter belongs to you. You are responsible for the accuracy of the sales, stock, and customer details you record, and for obtaining consent before sending WhatsApp messages to customers.</p>
+      <p><strong>Availability.</strong> We work hard to keep Pandora Books online and your data backed up, including offline support when your connection drops. The service is provided as-is and we are not liable for business decisions made from your records.</p>
+      <p>Questions about these terms? <a href="https://wa.me/2348000000000?text=Hello%20Pandora%20Books%2C%20I%20have%20a%20question%20about%20the%20terms." target="_blank" rel="noopener">Chat with us on WhatsApp</a>.</p>
+    </article>
+  </main>
+
+  <footer class="landing-footer">
+    <nav class="landing-footer-links" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <span aria-hidden="true">·</span>
+      <a href="privacy.html">Privacy Policy</a>
+      <span aria-hidden="true">·</span>
+      <a href="auth/login.html">Sign in</a>
+    </nav>
+    <p class="landing-footer-copy">© 2026 Pandora Books</p>
+  </footer>
+</body>
+</html>

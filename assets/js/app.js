@@ -2093,26 +2093,8 @@ function initMobileNavDrawer() {
   });
 }
 
-function initAuthPages() {
-  const shell = document.querySelector(".auth-shell");
-  if (!shell) return;
 
-  const mascot = shell.querySelector("[data-auth-mascot]");
-  const mascotMessage = shell.querySelector("[data-mascot-message]");
-  const toast = document.getElementById("auth-status-toast");
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const moodMessages = {
-    idle: mascotMessage?.textContent.trim() || "I'll keep an eye on the details.",
-    watching: "I'm following along.",
-    password: "Eyes closed. Your password is yours.",
-    error: "That doesn't look quite right yet.",
-    success: "Looking good. Let's get you started!",
-  };
-  let activeMood = "";
-  let typingTimer = 0;
-
-  if (mascot) {
-    mascot.innerHTML = `
+const MASCOT_SVG = `
       <svg class="auth-chest-illustration" viewBox="0 0 240 220" focusable="false">
         <defs>
           <linearGradient id="chest-lid" x1="0" y1="0" x2=".88" y2="1">
@@ -2221,6 +2203,27 @@ function initAuthPages() {
           <path d="M120 101v7" stroke="#70410b" stroke-linecap="round" stroke-width="2.8"/>
         </g>
       </svg>`;
+
+function initAuthPages() {
+  const shell = document.querySelector(".auth-shell");
+  if (!shell) return;
+
+  const mascot = shell.querySelector("[data-auth-mascot]");
+  const mascotMessage = shell.querySelector("[data-mascot-message]");
+  const toast = document.getElementById("auth-status-toast");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const moodMessages = {
+    idle: mascotMessage?.textContent.trim() || "I'll keep an eye on the details.",
+    watching: "I'm following along.",
+    password: "Eyes closed. Your password is yours.",
+    error: "That doesn't look quite right yet.",
+    success: "Looking good. Let's get you started!",
+  };
+  let activeMood = "";
+  let typingTimer = 0;
+
+  if (mascot) {
+    mascot.innerHTML = MASCOT_SVG;
   }
 
   function typeMascotMessage(text) {
@@ -2424,40 +2427,52 @@ function initAuthPages() {
   }
 }
 
-function initLandingTabs() {
-  const tabs = document.querySelectorAll("[data-cap-tab]");
-  const panels = document.querySelectorAll("[data-cap-panel]");
-  if (!tabs.length || !panels.length) return;
+function initLandingMenu() {
+  const menu = document.getElementById("landing-mobile-menu");
+  const toggle = document.querySelector("[data-landing-menu-toggle]");
+  if (!menu) return;
 
-  tabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      const target = tab.dataset.capTab;
-      tabs.forEach((t) => {
-        const active = t === tab;
-        t.setAttribute("aria-selected", String(active));
-        t.setAttribute("aria-pressed", String(active));
-      });
-      panels.forEach((p) => {
-        p.hidden = p.dataset.capPanel !== target;
-      });
-    });
+  const syncState = () => {
+    const open = menu.matches(":popover-open");
+    toggle?.setAttribute("aria-expanded", String(open));
+    toggle?.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  };
+
+  menu.addEventListener("toggle", syncState);
+
+  menu.addEventListener("click", (event) => {
+    if (!event.target.closest(".landing-menu-item")) return;
+    if (menu.matches(":popover-open")) menu.hidePopover();
+  });
+}
+
+function initLandingMascot() {
+  document.querySelectorAll("[data-landing-mascot]").forEach((mascot) => {
+    mascot.innerHTML = MASCOT_SVG;
+    mascot.dataset.mood = "idle";
   });
 }
 
 function initLandingVideoModal() {
   const dialog = document.getElementById("demo-video-dialog");
-  const openBtn = document.getElementById("open-demo-video");
+  const triggers = document.querySelectorAll("[data-open-demo-video]");
   const closeBtn = document.getElementById("close-demo-video");
   const video = document.getElementById("demo-video-player");
 
-  if (!dialog || !openBtn || !video) return;
+  if (!dialog || !triggers.length || !video) return;
 
-  openBtn.addEventListener("click", () => {
-    if (!video.getAttribute("src") && video.dataset.src) {
-      video.setAttribute("src", video.dataset.src);
-    }
-    dialog.showModal();
-    video.play().catch(() => {});
+  triggers.forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      const menu = trigger.closest("[popover]");
+      if (menu && menu.matches(":popover-open")) {
+        menu.hidePopover();
+      }
+      if (!video.getAttribute("src") && video.dataset.src) {
+        video.setAttribute("src", video.dataset.src);
+      }
+      dialog.showModal();
+      video.play().catch(() => {});
+    });
   });
 
   const stopVideo = () => {
@@ -2472,7 +2487,8 @@ function initLandingVideoModal() {
 initTheme();
 initMobileNavDrawer();
 initAuthPages();
-initLandingTabs();
+initLandingMenu();
+initLandingMascot();
 initLandingVideoModal();
 initBalancePrivacyToggle();
 initCatalogFilter();
