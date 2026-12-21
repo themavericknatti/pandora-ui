@@ -485,32 +485,148 @@ function buildWhatsAppUrl(phone, customer, invNumber, statusText, items, totalFo
   return `${base}?text=${encodeURIComponent(msg)}`;
 }
 
+// Demo catalog/customers mirror inventory.html and customers.html; wire to server data for production.
+const SALE_CATALOG = [
+  { sku: "SKU-1042", name: "Wireless POS Terminal", categoryId: "electronics", type: "product", cost: 180, price: 289, stock: 4, reorder: 10 },
+  { sku: "SKU-3190", name: "Ergonomic Aluminum Stand", categoryId: "accessories", type: "product", cost: 42, price: 79, stock: 46, reorder: 10 },
+  { sku: "SKU-8821", name: "Thermal Receipt Paper (10-Pack)", categoryId: "office-supplies", type: "product", cost: 14, price: 24, stock: 0, reorder: 15 },
+  { sku: "SVC-204", name: "Cloud Architecture Consulting", categoryId: "professional-services", type: "service", price: 145, unit: "/hr" },
+  { sku: "SVC-512", name: "UX & Accessibility Audit", categoryId: "professional-services", type: "service", price: 1850, unit: "/pkg" },
+  { sku: "SUB-089", name: "Managed Hosting Retainer", categoryId: "subscriptions", type: "subscription", price: 450, unit: "/mo" },
+];
+
+const SALE_CUSTOMERS = [
+  { id: "acme", name: "Acme Studio", phone: "+1 555-0192", balance: 2008, tier: "Regular Customer" },
+  { id: "bluewave", name: "Bluewave Cafe", phone: "+1 555-0148", balance: 0, tier: "Regular Customer" },
+  { id: "brightline", name: "Brightline Co.", phone: "+1 555-0133", balance: 580, tier: "Credit Customer" },
+  { id: "nova", name: "Nova Retail", phone: "+1 555-0177", balance: 0, tier: "VIP Customer" },
+];
+
+const SALE_PAYMENT_METHODS = {
+  Transfer: { name: "Bank Transfer" },
+  Cash: { name: "Cash" },
+  Card: { name: "POS / Card" },
+  Invoice: { name: "Owed / Credit" },
+};
+
+const SALE_PAYMENT_ICON_SVG = {
+  Transfer: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 4l9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg>',
+  Cash: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>',
+  Card: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6 15h4"/></svg>',
+  Invoice: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 2.5h-4L9 3Z"/><path d="M7.2 5.5h9.6A5.2 5.2 0 0 1 22 10.7v3.8A5.5 5.5 0 0 1 16.5 20h-9A5.5 5.5 0 0 1 2 14.5v-3.8a5.2 5.2 0 0 1 5.2-5.2Z"/><path d="M12 9v6M14 10.5c0-.8-.9-1.4-2-1.4s-2 .6-2 1.4.9 1.1 2 1.4 2 .7 2 1.5-.9 1.4-2 1.4-2-.6-2-1.4"/></svg>',
+};
+
+function formatCompactMoney(amount) {
+  const isInteger = Number.isInteger(amount);
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: isInteger ? 0 : 2,
+    maximumFractionDigits: isInteger ? 0 : 2,
+  }).format(amount);
+}
+
+function formatSaleDate(date = new Date()) {
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
 function initRecordSale() {
   const dialog = document.getElementById("record-sale-dialog");
   const form = document.getElementById("record-sale-form");
+  if (!dialog || !form) return;
+
   const openBtns = document.querySelectorAll("[data-open-sale]");
-  const closeBtn = document.getElementById("close-sale-dialog");
-  const cancelBtn = document.getElementById("cancel-sale-dialog");
-
-  const customerInput = document.getElementById("sale-customer");
-  const whatsappInput = document.getElementById("sale-whatsapp");
-  const lineItemsContainer = document.getElementById("sale-line-items");
-  const addLineBtn = document.getElementById("add-sale-line-btn");
-  const totalPreview = document.getElementById("sale-total-preview");
+  const backBtn = document.getElementById("close-sale-dialog");
+  const panels = Array.from(form.querySelectorAll("[data-sale-panel]"));
+  const footerBlocks = Array.from(form.querySelectorAll("[data-sale-footer]"));
+  const stepButtons = Array.from(form.querySelectorAll("[data-sale-step]"));
+  const nextButtons = Array.from(form.querySelectorAll("[data-sale-next]"));
   const submitBtn = document.getElementById("submit-sale-btn");
+  const draftBtn = document.getElementById("draft-sale-btn");
+  const notificationsBtn = form.querySelector("[data-sale-notifications]");
+  const notificationsPopover = document.getElementById("notifications-popover");
 
+  const productList = form.querySelector("[data-sale-product-list]");
+  const chipsEl = form.querySelector("[data-sale-chips]");
+  const productSearch = form.querySelector("[data-sale-product-search]");
+  const micBtn = form.querySelector("[data-sale-mic]");
+
+  const selectedCountEl = form.querySelector("[data-sale-selected-count]");
+  const step1TotalEl = form.querySelector("[data-sale-step1-total]");
+  const step1ItemsEl = form.querySelector("[data-sale-step1-items]");
+
+  const summaryLabelEl = form.querySelector("[data-sale-step2-items-label]");
+  const summaryLinesEl = form.querySelector("[data-sale-summary-lines]");
+  const summaryTotalEl = form.querySelector("[data-sale-summary-total]");
+
+  const customerSearch = form.querySelector("[data-sale-customer-search]");
+  const customerCard = form.querySelector("[data-sale-customer-card]");
+  const customerNameEl = form.querySelector("[data-sale-customer-name]");
+  const customerPhoneEl = form.querySelector("[data-sale-customer-phone]");
+  const customerNoteEl = form.querySelector("[data-sale-customer-note]");
+  const customerTierEl = form.querySelector("[data-sale-customer-tier]");
+  const customerListEl = form.querySelector("[data-sale-customer-list]");
+  const changeCustomerBtn = form.querySelector("[data-sale-change-customer]");
+  const addCustomerBtn = form.querySelector("[data-sale-add-customer]");
+  const newCustomerBox = form.querySelector("[data-sale-new-customer]");
+  const newNameInput = form.querySelector("[data-sale-new-name]");
+  const newPhoneInput = form.querySelector("[data-sale-new-phone]");
+  const saveCustomerBtn = form.querySelector("[data-sale-save-customer]");
+  const cancelCustomerBtn = form.querySelector("[data-sale-cancel-customer]");
+
+  const methodRadios = Array.from(form.querySelectorAll('input[name="payment_method"]'));
+  const statusRadios = Array.from(form.querySelectorAll('input[name="payment_status"]'));
+  const paidPillAmountEl = form.querySelector("[data-sale-paid-pill-amount]");
+  const partField = form.querySelector("[data-sale-part-field]");
+  const amountPaidInput = form.querySelector("[data-sale-amount-paid]");
+  const partBalanceEl = form.querySelector("[data-sale-part-balance]");
+
+  const step2TotalEl = form.querySelector("[data-sale-step2-total]");
+  const step2CustomerEl = form.querySelector("[data-sale-step2-customer]");
+
+  const bannerEl = form.querySelector("[data-sale-banner]");
+  const bannerIconEl = form.querySelector("[data-sale-banner-icon]");
+  const bannerTitleEl = form.querySelector("[data-sale-banner-title]");
+  const bannerBadgeEl = form.querySelector("[data-sale-banner-badge]");
+  const bannerAmountEl = form.querySelector("[data-sale-banner-amount]");
+  const bannerSubEl = form.querySelector("[data-sale-banner-sub]");
+  const reviewItemsLabelEl = form.querySelector("[data-sale-review-items-label]");
+  const reviewLinesEl = form.querySelector("[data-sale-review-lines]");
+  const reviewSubtotalEl = form.querySelector("[data-sale-review-subtotal]");
+  const reviewDiscountEl = form.querySelector("[data-sale-review-discount]");
+  const reviewPaidEl = form.querySelector("[data-sale-review-paid]");
+  const reviewTotalEl = form.querySelector("[data-sale-review-total]");
+  const reviewCustomerEl = form.querySelector("[data-sale-review-customer]");
+  const reviewCustomerNoteEl = form.querySelector("[data-sale-review-customer-note]");
+  const reviewCustomerTierEl = form.querySelector("[data-sale-review-customer-tier]");
+  const reviewStockEl = form.querySelector("[data-sale-review-stock]");
+  const reviewLedgerEl = form.querySelector("[data-sale-review-ledger]");
+
+  const customerHidden = document.getElementById("sale-customer");
+  const whatsappHidden = document.getElementById("sale-whatsapp");
+  const orderInputs = document.getElementById("sale-order-inputs");
+  const saleActionInput = document.getElementById("sale-action");
+
+  const statusToast = document.getElementById("sale-status-toast");
+  const activityList = document.getElementById("activity-list");
+  const salesList = document.getElementById("sales-list");
   const balanceEl = document.getElementById("wallet-balance");
   const submetricsEl = document.getElementById("wallet-submetrics");
   const balanceToggleBtn = document.getElementById("toggle-balance-btn");
   const targetText = document.getElementById("revenue-target-text");
   const targetProgress = document.getElementById("revenue-target-progress");
-  const activityList = document.getElementById("activity-list");
-  const salesList = document.getElementById("sales-list");
-  const statusToast = document.getElementById("sale-status-toast");
 
-  if (!dialog || !form || !lineItemsContainer) return;
+  if (!productList) return;
 
-  const templateRow = lineItemsContainer.querySelector("[data-line-row]")?.cloneNode(true);
+  let customers = SALE_CUSTOMERS.map((customer) => ({ ...customer }));
+  const defaultCustomerId = SALE_CUSTOMERS[0].id;
+  const categoryNames = (() => {
+    const list = typeof loadVendorCategories === "function" ? loadVendorCategories() : DEFAULT_VENDOR_CATEGORIES;
+    return new Map(list.map((cat) => [cat.id, cat.name]));
+  })();
+  const categoryIds = Array.from(new Set(SALE_CATALOG.map((product) => product.categoryId)));
+  const categoryLabel = (id) => categoryNames.get(id) || VENDOR_FALLBACK_CATEGORY.name;
+
   let cashBalance = 42850;
   let arBalance = 8420;
   const apBalance = 3150;
@@ -518,111 +634,765 @@ function initRecordSale() {
   const monthlyGoal = 50000;
   let invoiceSeq = 2051;
 
-  function computeTotal() {
-    const rows = Array.from(lineItemsContainer.querySelectorAll("[data-line-row]"));
-    let grandTotal = 0;
-    const summaryParts = [];
+  const state = {
+    step: 1,
+    selected: new Map(),
+    category: "all",
+    query: "",
+    customer: customers[0] || null,
+    customerQuery: "",
+    addingCustomer: false,
+    paymentMethod: "Transfer",
+    paymentStatus: "paid",
+  };
+
+  const getQty = (sku) => state.selected.get(sku) || 0;
+  const getMaxQty = (product) => (product.type === "product" ? product.stock : Infinity);
+
+  function getSummary() {
     const items = [];
+    let total = 0;
+    let units = 0;
+    let stockUnits = 0;
 
-    rows.forEach((row) => {
-      const select = row.querySelector("[data-line-select]");
-      const qtyInput = row.querySelector("[data-line-qty]");
-      const subEl = row.querySelector("[data-line-subtotal]");
-      const removeBtn = row.querySelector("[data-remove-line]");
-
-      const opt = select?.options[select.selectedIndex];
-      const unitPrice = Number(opt?.dataset.price || 0);
-      const qty = Math.max(1, parseInt(qtyInput?.value || "1", 10) || 1);
-      const lineTotal = unitPrice * qty;
-      const lineFormatted = formatMoney(lineTotal);
-      grandTotal += lineTotal;
-
-      if (subEl) subEl.textContent = lineFormatted;
-      if (removeBtn) removeBtn.disabled = rows.length <= 1;
-
-      const name = opt?.dataset.name || "Item";
-      summaryParts.push(`${name} ×${qty}`);
-      items.push({ name, qty, subtotal: lineFormatted });
+    SALE_CATALOG.forEach((product) => {
+      const qty = getQty(product.sku);
+      if (qty <= 0) return;
+      const lineTotal = product.price * qty;
+      total += lineTotal;
+      units += qty;
+      if (product.type === "product") stockUnits += qty;
+      items.push({
+        sku: product.sku,
+        name: product.name,
+        qty,
+        unitPrice: product.price,
+        subtotal: formatMoney(lineTotal),
+      });
     });
 
-    const formatted = formatMoney(grandTotal);
-    if (totalPreview) totalPreview.textContent = formatted;
-    if (submitBtn) submitBtn.textContent = `Record Sale • ${formatted}`;
-    return { total: grandTotal, formatted, itemsSummary: summaryParts.join(", "), items };
+    return {
+      items,
+      total,
+      units,
+      stockUnits,
+      formatted: formatMoney(total),
+      itemsSummary: items.map((item) => `${item.name} ×${item.qty}`).join(", "),
+    };
   }
 
-  function bindRowEvents(row) {
-    const select = row.querySelector("[data-line-select]");
-    const qtyInput = row.querySelector("[data-line-qty]");
-    const removeBtn = row.querySelector("[data-remove-line]");
-
-    select?.addEventListener("change", computeTotal);
-    qtyInput?.addEventListener("input", () => {
-      qtyInput.setCustomValidity("");
-      computeTotal();
-    });
-    qtyInput?.addEventListener("invalid", () => {
-      qtyInput.setCustomValidity("Please enter a quantity of 1 or more.");
-    });
-    removeBtn?.addEventListener("click", () => {
-      if (lineItemsContainer.querySelectorAll("[data-line-row]").length > 1) {
-        row.remove();
-        computeTotal();
-      }
-    });
-  }
-
-  lineItemsContainer.querySelectorAll("[data-line-row]").forEach(bindRowEvents);
-
-  addLineBtn?.addEventListener("click", () => {
-    if (!templateRow) return;
-    const newRow = templateRow.cloneNode(true);
-    const select = newRow.querySelector("[data-line-select]");
-    if (select && select.options.length > 1) {
-      const idx = lineItemsContainer.querySelectorAll("[data-line-row]").length % select.options.length;
-      select.selectedIndex = idx;
+  function getPaidAmount(summary) {
+    if (state.paymentStatus === "paid") return summary.total;
+    if (state.paymentStatus === "part") {
+      const raw = parseFloat(String(amountPaidInput?.value || "").replace(/[^0-9.]/g, ""));
+      if (!Number.isFinite(raw)) return 0;
+      return Math.min(Math.max(raw, 0), summary.total);
     }
-    bindRowEvents(newRow);
-    lineItemsContainer.append(newRow);
-    computeTotal();
+    return 0;
+  }
+
+  function syncHiddenInputs(summary) {
+    if (customerHidden) customerHidden.value = state.customer?.name || "";
+    if (whatsappHidden) whatsappHidden.value = state.customer?.phone || "";
+    if (!orderInputs) return;
+    orderInputs.replaceChildren();
+    summary.items.forEach((item) => {
+      const skuInput = document.createElement("input");
+      skuInput.type = "hidden";
+      skuInput.name = "item_sku[]";
+      skuInput.value = item.sku;
+      const qtyInput = document.createElement("input");
+      qtyInput.type = "hidden";
+      qtyInput.name = "quantity[]";
+      qtyInput.value = String(item.qty);
+      orderInputs.append(skuInput, qtyInput);
+    });
+  }
+
+  function renderChips() {
+    if (!chipsEl) return;
+    chipsEl.replaceChildren();
+    const makeChip = (id, label) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sale-chip";
+      btn.dataset.saleCategory = id;
+      btn.setAttribute("aria-pressed", String(state.category === id));
+      btn.textContent = label;
+      chipsEl.append(btn);
+    };
+    makeChip("all", "All");
+    categoryIds.forEach((id) => makeChip(id, categoryLabel(id)));
+  }
+
+  function getFilteredProducts() {
+    const q = state.query.trim().toLowerCase();
+    return SALE_CATALOG.filter((product) => {
+      if (state.category !== "all" && product.categoryId !== state.category) return false;
+      if (!q) return true;
+      const haystack = `${product.name} ${product.sku} ${categoryLabel(product.categoryId)}`.toLowerCase();
+      return haystack.includes(q);
+    });
+  }
+
+  function renderProducts(focusHint) {
+    const products = getFilteredProducts();
+    productList.replaceChildren();
+
+    if (!products.length) {
+      const empty = document.createElement("p");
+      empty.className = "sale-product-empty";
+      empty.textContent = "No products match your search.";
+      productList.append(empty);
+    } else {
+      products.forEach((product) => {
+        const qty = getQty(product.sku);
+        const isProduct = product.type === "product";
+        const outOfStock = isProduct && product.stock <= 0;
+        const lowStock = isProduct && product.stock > 0 && product.stock <= product.reorder;
+        const maxed = isProduct && qty >= product.stock;
+
+        const card = document.createElement("article");
+        card.className = "sale-product-card";
+        card.dataset.sku = product.sku;
+        if (qty > 0) card.dataset.selected = "true";
+
+        const info = document.createElement("div");
+        info.className = "sale-product-info";
+
+        const name = document.createElement("h3");
+        name.className = "sale-product-name";
+        name.textContent = product.name;
+
+        const meta = document.createElement("p");
+        meta.className = "sale-product-meta";
+        if (isProduct) {
+          meta.textContent = `Cost ${formatCompactMoney(product.cost)} · Sells ${formatCompactMoney(product.price)}`;
+        } else {
+          const typeLabel = product.type === "subscription" ? "Subscription" : "Service";
+          meta.textContent = `Sells ${formatCompactMoney(product.price)}${product.unit || ""} · ${typeLabel}`;
+        }
+
+        const stock = document.createElement("p");
+        stock.className = "sale-product-stock";
+        if (isProduct) {
+          stock.append(document.createTextNode(`Stock: ${product.stock} unit${product.stock === 1 ? "" : "s"}`));
+          if (outOfStock || lowStock) {
+            const flag = document.createElement("span");
+            flag.className = "is-low";
+            flag.textContent = outOfStock ? "Out of stock" : "Low stock";
+            stock.append(document.createTextNode(" · "), flag);
+          }
+        } else {
+          stock.textContent = product.type === "subscription" ? "Recurring monthly" : "No stock tracking";
+        }
+
+        info.append(name, meta, stock);
+
+        const action = document.createElement("div");
+        action.className = "sale-product-action";
+
+        if (qty > 0) {
+          const stepper = document.createElement("div");
+          stepper.className = "sale-stepper";
+
+          const dec = document.createElement("button");
+          dec.type = "button";
+          dec.className = "sale-stepper-btn";
+          dec.dataset.saleAction = "dec";
+          dec.setAttribute("aria-label", `Remove one ${product.name}`);
+          dec.textContent = "−";
+
+          const count = document.createElement("span");
+          count.className = "sale-stepper-count";
+          count.textContent = String(qty);
+
+          const inc = document.createElement("button");
+          inc.type = "button";
+          inc.className = "sale-stepper-btn";
+          inc.dataset.saleAction = "inc";
+          inc.setAttribute("aria-label", `Add one more ${product.name}`);
+          inc.disabled = maxed;
+          inc.textContent = "+";
+
+          stepper.append(dec, count, inc);
+
+          const hint = document.createElement("span");
+          hint.className = "sale-product-hint";
+          hint.textContent = `${qty} selected`;
+          action.append(stepper, hint);
+        } else {
+          const add = document.createElement("button");
+          add.type = "button";
+          add.className = "sale-add-btn";
+          add.dataset.saleAction = "add";
+          add.setAttribute("aria-label", outOfStock ? `${product.name} is out of stock` : `Add ${product.name}`);
+          add.disabled = outOfStock;
+          add.textContent = "+";
+
+          const hint = document.createElement("span");
+          hint.className = "sale-product-hint";
+          hint.textContent = outOfStock ? "Out of stock" : isProduct ? `${product.stock} in stock` : "Tap to add";
+          action.append(add, hint);
+        }
+
+        card.append(info, action);
+        productList.append(card);
+      });
+    }
+
+    if (focusHint?.sku) {
+      const target = productList.querySelector(
+        `.sale-product-card[data-sku="${focusHint.sku}"] [data-sale-action="${focusHint.action}"]`,
+      );
+      target?.focus();
+    }
+  }
+
+  function updateStep1Footer(summary) {
+    if (selectedCountEl) selectedCountEl.textContent = `${summary.units} item${summary.units === 1 ? "" : "s"} selected`;
+    if (step1TotalEl) step1TotalEl.textContent = summary.formatted;
+    if (step1ItemsEl) {
+      step1ItemsEl.textContent = summary.items.length
+        ? summary.items.map((item) => `${item.qty} × ${item.name}`).join(", ")
+        : "No items selected";
+    }
+    const next = form.querySelector('[data-sale-next="2"]');
+    if (next) next.disabled = summary.items.length === 0;
+  }
+
+  function renderItemLines(container, items, { withUnit = false } = {}) {
+    if (!container) return;
+    container.replaceChildren();
+    items.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "sale-item-line";
+
+      const main = document.createElement("div");
+      main.className = "sale-item-line-main";
+
+      const name = document.createElement("span");
+      name.className = "sale-item-line-name";
+      name.textContent = `${item.qty} × ${item.name}`;
+      main.append(name);
+
+      if (withUnit) {
+        const sub = document.createElement("span");
+        sub.className = "sale-item-line-sub";
+        sub.textContent = `${formatMoney(item.unitPrice)} each`;
+        main.append(sub);
+      }
+
+      const price = document.createElement("span");
+      price.className = "sale-item-line-price";
+      price.textContent = item.subtotal;
+
+      row.append(main, price);
+      container.append(row);
+    });
+  }
+
+  function updateStep2Summary(summary) {
+    if (summaryLabelEl) summaryLabelEl.textContent = `Items Selected (${summary.units})`;
+    renderItemLines(summaryLinesEl, summary.items);
+    if (summaryTotalEl) summaryTotalEl.textContent = summary.formatted;
+    if (step2TotalEl) step2TotalEl.textContent = summary.formatted;
+    if (paidPillAmountEl) paidPillAmountEl.textContent = summary.formatted;
+  }
+
+  function renderCustomerList() {
+    if (!customerListEl) return;
+    const q = state.customerQuery.trim().toLowerCase();
+    const qDigits = q.replace(/\D/g, "");
+    const matches = customers.filter((customer) => {
+      if (!q) return true;
+      const nameMatch = customer.name.toLowerCase().includes(q);
+      const phoneDigits = (customer.phone || "").replace(/\D/g, "");
+      const phoneMatch = qDigits ? phoneDigits.includes(qDigits) : false;
+      return nameMatch || phoneMatch;
+    });
+
+    customerListEl.replaceChildren();
+    if (!matches.length) {
+      const empty = document.createElement("p");
+      empty.className = "sale-product-empty";
+      empty.textContent = "No customers match your search.";
+      customerListEl.append(empty);
+      return;
+    }
+
+    matches.forEach((customer) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sale-customer-option";
+      btn.dataset.customerId = customer.id;
+
+      const main = document.createElement("span");
+      main.className = "sale-customer-option-main";
+      const name = document.createElement("span");
+      name.className = "sale-customer-option-name";
+      name.textContent = customer.name;
+      const meta = document.createElement("span");
+      meta.className = "sale-customer-option-meta";
+      meta.textContent = customer.phone || "No phone";
+      main.append(name, meta);
+      btn.append(main);
+
+      if (customer.balance > 0) {
+        const balance = document.createElement("span");
+        balance.className = "sale-customer-option-balance";
+        balance.textContent = `${formatMoney(customer.balance)} owed`;
+        btn.append(balance);
+      }
+
+      customerListEl.append(btn);
+    });
+  }
+
+  function updateCustomerUI() {
+    const customer = state.customer;
+    const hasQuery = state.customerQuery.trim().length > 0;
+
+    if (customerHidden) customerHidden.value = customer?.name || "";
+    if (whatsappHidden) whatsappHidden.value = customer?.phone || "";
+
+    if (customerCard) {
+      customerCard.hidden = !customer || hasQuery;
+      if (customer) {
+        if (customerNameEl) customerNameEl.textContent = customer.name;
+        if (customerPhoneEl) customerPhoneEl.textContent = customer.phone || "No phone on file";
+        if (customerNoteEl) {
+          customerNoteEl.hidden = !(customer.balance > 0);
+          customerNoteEl.textContent = customer.balance > 0
+            ? `${formatMoney(customer.balance)} owed from last sale (unchanged)`
+            : "";
+        }
+        if (customerTierEl) {
+          customerTierEl.hidden = !customer.tier;
+          customerTierEl.textContent = customer.tier || "";
+        }
+      }
+    }
+
+    const showList = hasQuery || !customer;
+    if (customerListEl) {
+      customerListEl.hidden = !showList;
+      if (showList) renderCustomerList();
+    }
+
+    if (customerSearch && customerSearch.value !== state.customerQuery) {
+      customerSearch.value = state.customerQuery;
+    }
+    if (addCustomerBtn) addCustomerBtn.setAttribute("aria-expanded", String(state.addingCustomer));
+    if (newCustomerBox) newCustomerBox.hidden = !state.addingCustomer;
+    if (step2CustomerEl) step2CustomerEl.textContent = customer ? customer.name : "Select customer";
+
+    const next = form.querySelector('[data-sale-next="3"]');
+    if (next) next.disabled = getSummary().items.length === 0 || !customer;
+
+    if (reviewCustomerEl) {
+      reviewCustomerEl.textContent = customer
+        ? `${customer.name}${customer.phone ? ` · ${customer.phone}` : ""}`
+        : "No customer selected";
+    }
+    if (reviewCustomerNoteEl) {
+      reviewCustomerNoteEl.hidden = !(customer && customer.balance > 0);
+      reviewCustomerNoteEl.textContent = customer?.balance > 0
+        ? `${formatMoney(customer.balance)} owed from last sale (unchanged)`
+        : "";
+    }
+    if (reviewCustomerTierEl) {
+      reviewCustomerTierEl.hidden = !customer?.tier;
+      reviewCustomerTierEl.textContent = customer?.tier || "";
+    }
+  }
+
+  function setPaymentMethod(value) {
+    state.paymentMethod = value;
+    methodRadios.forEach((radio) => {
+      radio.checked = radio.value === value;
+    });
+  }
+
+  function setPaymentStatus(value) {
+    state.paymentStatus = value;
+    statusRadios.forEach((radio) => {
+      radio.checked = radio.value === value;
+    });
+  }
+
+  function updateReview(summary) {
+    const method = SALE_PAYMENT_METHODS[state.paymentMethod] || SALE_PAYMENT_METHODS.Transfer;
+    const paidAmount = getPaidAmount(summary);
+    const owed = Math.max(0, summary.total - paidAmount);
+    const status = state.paymentStatus;
+    const statusLabel = status === "paid" ? "Paid in Full" : status === "part" ? "Part Payment" : "Not Paid / Debt";
+
+    if (bannerEl) bannerEl.dataset.tone = status === "paid" ? "paid" : "pending";
+    if (bannerTitleEl) bannerTitleEl.textContent = `${method.name} · ${statusLabel}`;
+    if (bannerIconEl) bannerIconEl.innerHTML = SALE_PAYMENT_ICON_SVG[state.paymentMethod] || SALE_PAYMENT_ICON_SVG.Transfer;
+    if (bannerBadgeEl) {
+      bannerBadgeEl.textContent = status === "paid" ? "✓ Payment Verified" : status === "part" ? "Part Paid" : "Unpaid";
+    }
+    if (bannerAmountEl) bannerAmountEl.textContent = formatMoney(status === "part" ? paidAmount : summary.total);
+    if (bannerSubEl) {
+      if (status === "paid") {
+        if (state.paymentMethod === "Cash") bannerSubEl.textContent = "Collected in cash at the counter";
+        else if (state.paymentMethod === "Card") bannerSubEl.textContent = "Card payment approved at the counter";
+        else bannerSubEl.textContent = "Received into Northstar Studio LLC account";
+      } else if (status === "part") {
+        bannerSubEl.textContent = `Balance of ${formatMoney(owed)} due from customer`;
+      } else {
+        bannerSubEl.textContent = `${formatMoney(summary.total)} added to customer receivables (AR)`;
+      }
+    }
+
+    if (reviewItemsLabelEl) reviewItemsLabelEl.textContent = `Items (${summary.units})`;
+    renderItemLines(reviewLinesEl, summary.items, { withUnit: true });
+    if (reviewSubtotalEl) reviewSubtotalEl.textContent = summary.formatted;
+    if (reviewDiscountEl) reviewDiscountEl.textContent = formatMoney(0);
+    if (reviewPaidEl) reviewPaidEl.textContent = formatMoney(paidAmount);
+    if (reviewTotalEl) reviewTotalEl.textContent = summary.formatted;
+
+    if (reviewStockEl) {
+      reviewStockEl.textContent = summary.stockUnits > 0
+        ? `${summary.stockUnits} unit${summary.stockUnits === 1 ? "" : "s"} will be deducted from inventory`
+        : "No physical stock changes for this sale";
+    }
+    if (reviewLedgerEl) reviewLedgerEl.textContent = `Today's Sales · ${formatSaleDate()}`;
+  }
+
+  function updatePaymentFields(summary) {
+    if (paidPillAmountEl) paidPillAmountEl.textContent = summary.formatted;
+    if (partField) partField.hidden = state.paymentStatus !== "part";
+    if (partBalanceEl) {
+      const paid = getPaidAmount(summary);
+      const due = Math.max(0, summary.total - paid);
+      partBalanceEl.hidden = state.paymentStatus !== "part";
+      partBalanceEl.textContent = state.paymentStatus === "part" ? `Balance due: ${formatMoney(due)}` : "";
+    }
+    updateReview(summary);
+  }
+
+  function syncSale(focusHint) {
+    const summary = getSummary();
+    syncHiddenInputs(summary);
+    renderProducts(focusHint);
+    updateStep1Footer(summary);
+    updateStep2Summary(summary);
+    updatePaymentFields(summary);
+    updateCustomerUI();
+  }
+
+  function setStep(step) {
+    const nextStep = Math.min(3, Math.max(1, step));
+    state.step = nextStep;
+
+    panels.forEach((panel) => {
+      panel.hidden = Number(panel.dataset.salePanel) !== nextStep;
+    });
+    footerBlocks.forEach((block) => {
+      block.hidden = Number(block.dataset.saleFooter) !== nextStep;
+    });
+    stepButtons.forEach((btn) => {
+      const index = Number(btn.dataset.saleStep);
+      btn.dataset.state = index < nextStep ? "done" : index === nextStep ? "active" : "upcoming";
+      btn.disabled = index >= nextStep;
+      if (index === nextStep) btn.setAttribute("aria-current", "step");
+      else btn.removeAttribute("aria-current");
+    });
+    if (backBtn) backBtn.setAttribute("aria-label", nextStep === 1 ? "Close new sale" : "Back to previous step");
+
+    if (nextStep === 1) {
+      renderProducts();
+      updateStep1Footer(getSummary());
+    } else if (nextStep === 2) {
+      const summary = getSummary();
+      updateStep2Summary(summary);
+      updatePaymentFields(summary);
+      updateCustomerUI();
+    } else {
+      const summary = getSummary();
+      updateReview(summary);
+      updateCustomerUI();
+    }
+
+    const body = form.querySelector(".sale-wizard-body");
+    if (body) body.scrollTop = 0;
+  }
+
+  function resetWizard(presetSku) {
+    form.reset();
+    state.step = 1;
+    state.selected = new Map();
+    state.category = "all";
+    state.query = "";
+    state.customer = customers.find((customer) => customer.id === defaultCustomerId) || customers[0] || null;
+    state.customerQuery = "";
+    state.addingCustomer = false;
+    state.paymentMethod = "Transfer";
+    state.paymentStatus = "paid";
+
+    if (productSearch) productSearch.value = "";
+    if (customerSearch) customerSearch.value = "";
+    if (newNameInput) {
+      newNameInput.value = "";
+      newNameInput.setCustomValidity("");
+    }
+    if (newPhoneInput) newPhoneInput.value = "";
+    if (amountPaidInput) amountPaidInput.value = "";
+    if (saleActionInput) saleActionInput.value = "record";
+
+    methodRadios.forEach((radio) => {
+      radio.checked = radio.value === "Transfer";
+    });
+    statusRadios.forEach((radio) => {
+      radio.checked = radio.value === "paid";
+    });
+
+    if (presetSku) {
+      const product = SALE_CATALOG.find((item) => item.sku === presetSku);
+      if (product && getMaxQty(product) > 0) state.selected.set(presetSku, 1);
+    }
+
+    renderChips();
+    syncSale();
+    setStep(1);
+  }
+
+  productList.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-sale-action]");
+    const card = btn?.closest(".sale-product-card");
+    if (!btn || !card) return;
+    const sku = card.dataset.sku;
+    const action = btn.dataset.saleAction;
+    const product = SALE_CATALOG.find((item) => item.sku === sku);
+    if (!product) return;
+
+    if (action === "add" || action === "inc") {
+      const nextQty = getQty(sku) + 1;
+      if (nextQty <= getMaxQty(product)) state.selected.set(sku, nextQty);
+    } else if (action === "dec") {
+      const nextQty = getQty(sku) - 1;
+      if (nextQty <= 0) state.selected.delete(sku);
+      else state.selected.set(sku, nextQty);
+    }
+
+    const nextAction = action === "dec" && getQty(sku) === 0 ? "add" : action === "add" ? "inc" : action;
+    syncSale({ sku, action: nextAction });
+  });
+
+  chipsEl?.addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-sale-category]");
+    if (!chip) return;
+    state.category = chip.dataset.saleCategory || "all";
+    renderChips();
+    renderProducts();
+  });
+
+  productSearch?.addEventListener("input", () => {
+    state.query = productSearch.value;
+    renderProducts();
+  });
+
+  micBtn?.addEventListener("click", () => {
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Recognition) {
+      productSearch?.focus();
+      return;
+    }
+    const recognition = new Recognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript || "";
+      if (!transcript) return;
+      if (productSearch) productSearch.value = transcript;
+      state.query = transcript;
+      renderProducts();
+    };
+    recognition.onerror = () => productSearch?.focus();
+    try {
+      recognition.start();
+    } catch {
+      productSearch?.focus();
+    }
+  });
+
+  customerSearch?.addEventListener("input", () => {
+    state.customerQuery = customerSearch.value;
+    updateCustomerUI();
+  });
+
+  customerListEl?.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-customer-id]");
+    if (!btn) return;
+    const customer = customers.find((item) => item.id === btn.dataset.customerId);
+    if (!customer) return;
+    state.customer = customer;
+    state.customerQuery = "";
+    state.addingCustomer = false;
+    if (customerSearch) customerSearch.value = "";
+    updateCustomerUI();
+  });
+
+  changeCustomerBtn?.addEventListener("click", () => {
+    state.customer = null;
+    state.customerQuery = "";
+    if (customerSearch) {
+      customerSearch.value = "";
+      customerSearch.focus();
+    }
+    updateCustomerUI();
+  });
+
+  addCustomerBtn?.addEventListener("click", () => {
+    state.addingCustomer = !state.addingCustomer;
+    updateCustomerUI();
+    if (state.addingCustomer) newNameInput?.focus();
+  });
+
+  cancelCustomerBtn?.addEventListener("click", () => {
+    state.addingCustomer = false;
+    if (newNameInput) {
+      newNameInput.value = "";
+      newNameInput.setCustomValidity("");
+    }
+    if (newPhoneInput) newPhoneInput.value = "";
+    updateCustomerUI();
+  });
+
+  saveCustomerBtn?.addEventListener("click", () => {
+    const name = newNameInput?.value.trim() || "";
+    if (!name) {
+      if (newNameInput) {
+        newNameInput.setCustomValidity("Please enter a customer name.");
+        newNameInput.reportValidity();
+        newNameInput.addEventListener("input", () => newNameInput.setCustomValidity(""), { once: true });
+        newNameInput.focus();
+      }
+      return;
+    }
+    const phone = newPhoneInput?.value.trim() || "";
+    const customer = { id: `new-${Date.now()}`, name, phone, balance: 0, tier: "New Customer" };
+    customers = [...customers, customer];
+    state.customer = customer;
+    state.customerQuery = "";
+    state.addingCustomer = false;
+    if (customerSearch) customerSearch.value = "";
+    if (newNameInput) newNameInput.value = "";
+    if (newPhoneInput) newPhoneInput.value = "";
+    updateCustomerUI();
+  });
+
+  methodRadios.forEach((radio) => {
+    radio.addEventListener("change", () => {
+      if (!radio.checked) return;
+      const previous = state.paymentMethod;
+      state.paymentMethod = radio.value;
+      if (state.paymentMethod === "Invoice") {
+        setPaymentStatus("debt");
+      } else if (previous === "Invoice" && state.paymentStatus === "debt") {
+        setPaymentStatus("paid");
+      }
+      updatePaymentFields(getSummary());
+    });
+  });
+
+  statusRadios.forEach((radio) => {
+    radio.addEventListener("change", () => {
+      if (!radio.checked) return;
+      state.paymentStatus = radio.value;
+      if (state.paymentStatus === "paid" && state.paymentMethod === "Invoice") {
+        setPaymentMethod("Transfer");
+      }
+      updatePaymentFields(getSummary());
+    });
+  });
+
+  amountPaidInput?.addEventListener("input", () => {
+    updatePaymentFields(getSummary());
   });
 
   openBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
-      if (btn.dataset.sku) {
-        const firstSelect = lineItemsContainer.querySelector("[data-line-select]");
-        if (firstSelect) firstSelect.value = btn.dataset.sku;
-      }
-      computeTotal();
+      resetWizard(btn.dataset.sku);
       dialog.showModal();
-      customerInput?.focus();
     });
   });
 
-  [closeBtn, cancelBtn].forEach((btn) => {
-    btn?.addEventListener("click", () => dialog.close());
+  backBtn?.addEventListener("click", () => {
+    if (state.step > 1) setStep(state.step - 1);
+    else dialog.close();
+  });
+
+  stepButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = Number(btn.dataset.saleStep);
+      if (target < state.step) setStep(target);
+    });
+  });
+
+  nextButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = Number(btn.dataset.saleNext);
+      if (target === 2 && getSummary().items.length === 0) return;
+      if (target === 3 && !state.customer) return;
+      setStep(target);
+    });
+  });
+
+  notificationsBtn?.addEventListener("click", () => {
+    dialog.close();
+    try {
+      notificationsPopover?.showPopover?.();
+    } catch {
+      // Ignore popover errors
+    }
+  });
+
+  draftBtn?.addEventListener("click", () => {
+    const summary = getSummary();
+    if (!summary.items.length || !state.customer) return;
+    if (saleActionInput) saleActionInput.value = "draft";
+    form.requestSubmit();
+  });
+
+  submitBtn?.addEventListener("click", () => {
+    if (saleActionInput) saleActionInput.value = "record";
   });
 
   form.addEventListener("submit", (event) => {
     // Prevent page reload on static demo; remove when wired to record-sale.php
     event.preventDefault();
-    if (!form.reportValidity()) return;
 
-    const { total, formatted, itemsSummary, items } = computeTotal();
-    const customer = customerInput?.value.trim() || "Walk-in Customer";
-    const phone = whatsappInput?.value.trim() || "";
-    const method = form.querySelector('input[name="payment_method"]:checked')?.value || "Card";
-    const isInvoiceAR = method === "Invoice";
-    const statusText = isInvoiceAR ? "Pending (AR)" : `Paid (${method})`;
+    const summary = getSummary();
+    if (!summary.items.length || !state.customer) return;
+
+    const isDraft = saleActionInput?.value === "draft";
+    const methodValue = state.paymentMethod || "Transfer";
+    const paidAmount = isDraft ? 0 : getPaidAmount(summary);
+    const owed = Math.max(0, summary.total - paidAmount);
+    const fullyPaid = !isDraft && owed <= 0 && state.paymentStatus === "paid";
+    const statusText = isDraft
+      ? "Draft Invoice"
+      : state.paymentStatus === "paid"
+        ? `Paid (${methodValue})`
+        : state.paymentStatus === "part"
+          ? `Part Paid • ${methodValue}`
+          : "Pending (AR)";
+    const customer = state.customer.name || "Walk-in Customer";
+    const phone = state.customer.phone || "";
     const invNumber = `#INV-${invoiceSeq++}`;
-    const waUrl = buildWhatsAppUrl(phone, customer, invNumber, statusText, items, formatted, isInvoiceAR);
+    const items = summary.items.map(({ name, qty, subtotal }) => ({ name, qty, subtotal }));
+    const formatted = summary.formatted;
+    const itemsSummary = summary.itemsSummary;
+    const waUrl = buildWhatsAppUrl(phone, customer, invNumber, statusText, items, formatted, !fullyPaid);
 
-    if (isInvoiceAR) {
-      arBalance += total;
-    } else {
-      cashBalance += total;
-    }
-    monthlyRevenue += total;
+    cashBalance += paidAmount;
+    arBalance += owed;
+    monthlyRevenue += summary.total;
 
     if (balanceEl && submetricsEl && !salesList) {
       const rawBalance = formatMoney(cashBalance);
@@ -664,15 +1434,22 @@ function initRecordSale() {
 
       const date = document.createElement("p");
       date.className = "activity-date";
-      date.textContent = `${isInvoiceAR ? "Invoiced (AR)" : `Paid (${method})`} • Just now`;
+      const activityStatus = isDraft
+        ? "Draft invoice"
+        : state.paymentStatus === "paid"
+          ? `Paid (${methodValue})`
+          : state.paymentStatus === "part"
+            ? `Part paid (${methodValue})`
+            : "Invoiced (AR)";
+      date.textContent = `${activityStatus} • Just now`;
 
       info.append(title, date);
       left.append(icon, info);
 
       const amount = document.createElement("span");
       amount.className = "activity-amount";
-      if (!isInvoiceAR) amount.dataset.type = "credit";
-      amount.textContent = `+${formatted}`;
+      if (paidAmount > 0) amount.dataset.type = "credit";
+      amount.textContent = paidAmount > 0 ? `+${formatMoney(paidAmount)}` : formatted;
 
       li.append(left, amount);
       activityList.prepend(li);
@@ -681,7 +1458,7 @@ function initRecordSale() {
     if (salesList) {
       const card = document.createElement("article");
       card.className = "sale-record-card";
-      card.dataset.category = isInvoiceAR ? "pending" : "paid";
+      card.dataset.category = fullyPaid ? "paid" : "pending";
       card.dataset.saleCard = "";
       card.dataset.inv = invNumber;
       card.dataset.date = "Just now";
@@ -694,9 +1471,9 @@ function initRecordSale() {
       top.className = "sale-record-top";
       const badge = document.createElement("span");
       badge.className = "item-type-badge";
-      badge.dataset.tone = isInvoiceAR ? "warning" : "service";
+      badge.dataset.tone = fullyPaid ? "service" : "warning";
       badge.dataset.saleBadge = "";
-      badge.textContent = isInvoiceAR ? "Pending (AR)" : `Paid • ${method}`;
+      badge.textContent = statusText;
       const sku = document.createElement("span");
       sku.className = "item-sku";
       sku.textContent = `${invNumber} • Just now`;
@@ -727,7 +1504,7 @@ function initRecordSale() {
       receiptBtn.textContent = "Receipt";
       btnGroup.append(receiptBtn);
 
-      if (isInvoiceAR) {
+      if (!fullyPaid) {
         const markBtn = document.createElement("button");
         markBtn.type = "button";
         markBtn.className = "item-action-btn";
@@ -755,7 +1532,7 @@ function initRecordSale() {
       const wrap = document.createElement("div");
       wrap.className = "status-toast-inner";
       const msgSpan = document.createElement("span");
-      msgSpan.textContent = `Recorded ${invNumber} for ${customer} — ${formatted} (${itemsSummary}).`;
+      msgSpan.textContent = `${isDraft ? "Saved draft" : "Recorded"} ${invNumber} for ${customer} — ${formatted} (${itemsSummary}).`;
       const waToastLink = document.createElement("a");
       waToastLink.className = "whatsapp-btn";
       waToastLink.href = waUrl;
@@ -767,13 +1544,7 @@ function initRecordSale() {
       statusToast.hidden = false;
     }
 
-    form.reset();
-    // Reset to 1 row
-    const rows = lineItemsContainer.querySelectorAll("[data-line-row]");
-    rows.forEach((r, i) => {
-      if (i > 0) r.remove();
-    });
-    computeTotal();
+    resetWizard();
     dialog.close();
   });
 }
