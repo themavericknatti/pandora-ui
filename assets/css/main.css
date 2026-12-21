@@ -4571,27 +4571,6 @@
     font-weight: 600;
   }
 
-  .vendor-head-mascot {
-    inline-size: clamp(4rem, 17vw, 5.75rem);
-    flex: none;
-    aspect-ratio: 1;
-  }
-
-  .vendor-head-mascot .auth-chest-illustration {
-    inline-size: 100%;
-    overflow: visible;
-  }
-
-  .vendor-page .auth-mascot.vendor-head-mascot .mascot-sparkle {
-    opacity: 1;
-    transform: scale(1) rotate(0);
-  }
-
-  .vendor-page .auth-mascot.vendor-head-mascot .mascot-success-glow {
-    display: block;
-    opacity: 0.5;
-  }
-
   /* Stat card (replaces gradient wallet card) */
   .vendor-page .wallet-card {
     position: relative;
@@ -7219,12 +7198,6 @@
 
     .vendor-page .app-header .vendor-brand {
       display: none;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .vendor-page .auth-mascot.vendor-head-mascot .mascot-sparkle {
-      animation: mascot-sparkle-pulse 2.8s ease-in-out infinite;
     }
   }
 
