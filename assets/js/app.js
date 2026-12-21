@@ -1465,6 +1465,7 @@ function initRecordSale() {
       card.dataset.customer = customer;
       card.dataset.phone = phone;
       card.dataset.total = formatted;
+      card.dataset.paid = formatMoney(paidAmount);
       card.dataset.items = JSON.stringify(items);
 
       const top = document.createElement("div");
@@ -1922,6 +1923,7 @@ function initSalesPage() {
     const badge = card?.querySelector("[data-sale-badge]");
     if (!card || !badge) return;
     card.dataset.category = "paid";
+    card.dataset.paid = card.dataset.total || card.dataset.paid || "$0.00";
     badge.dataset.tone = "service";
     badge.textContent = "Paid • Marked";
     card.querySelector("[data-mark-paid]")?.remove();
@@ -1979,82 +1981,92 @@ function initSalesPage() {
   });
 
   salesList.addEventListener("click", (event) => {
-    const viewBtn = event.target.closest("[data-view-receipt]");
-    if (viewBtn && receiptDialog) {
-      const card = viewBtn.closest("[data-sale-card]");
-      if (!card) return;
-      activeReceiptCard = card;
+    const card = event.target.closest("[data-sale-card]");
+    if (!card) return;
 
-      const inv = card.dataset.inv || "#INV";
-      const date = card.dataset.date || "Today";
-      const customer = card.dataset.customer || "Customer";
-      const phone = card.dataset.phone || "";
-      const total = card.dataset.total || "$0.00";
-      const badgeEl = card.querySelector("[data-sale-badge]");
-      const statusText = badgeEl?.textContent || "Paid";
-      const isUnpaid = card.dataset.category !== "paid";
-
-      let items = [];
-      try {
-        items = JSON.parse(card.dataset.items || "[]");
-      } catch {
-        items = [];
-      }
-
-      setReceiptText("receipt-inv", inv);
-      setReceiptText("receipt-date", date);
-      setReceiptText("receipt-customer", customer);
-      setReceiptText("receipt-phone", phone || "—");
-      setReceiptText("receipt-total", total);
-      setReceiptText("receipt-topbar-date", date);
-
-      const totalValue = Number(String(total).replace(/[^0-9.]/g, "")) || 0;
-      setReceiptText("receipt-subtotal", formatMoney(totalValue));
-      setReceiptText("receipt-paid", isUnpaid ? formatMoney(0) : formatMoney(totalValue));
-      setReceiptText("receipt-owed", isUnpaid ? formatMoney(totalValue) : formatMoney(0));
-      setReceiptText("receipt-customer-detail", `${customer} (${isUnpaid ? "Credit Customer" : "Paid Customer"})`);
-      setReceiptText("receipt-status-detail", statusText);
-      const refDigits = inv.replace(/\D/g, "");
-      setReceiptText("receipt-ref", `PND-2026-${refDigits || "0000"}`);
-
-      const modalBadge = document.getElementById("receipt-status-badge");
-      if (modalBadge) {
-        modalBadge.textContent = statusText;
-        modalBadge.dataset.tone = badgeEl?.dataset.tone || "service";
-      }
-
-      const linesContainer = document.getElementById("receipt-lines");
-      if (linesContainer) {
-        linesContainer.replaceChildren();
-        items.forEach((item) => {
-          const row = document.createElement("div");
-          row.className = "receipt-line";
-          const nameSpan = document.createElement("span");
-          nameSpan.textContent = `${item.name} ×${item.qty}`;
-          const priceSpan = document.createElement("span");
-          priceSpan.className = "receipt-line-price";
-          priceSpan.textContent = item.subtotal;
-          row.append(nameSpan, priceSpan);
-          linesContainer.append(row);
-        });
-      }
-
-      activeReceiptText = formatWhatsAppReceipt(customer, inv, statusText, items, total, isUnpaid);
-      const waUrl = buildWhatsAppUrl(phone, customer, inv, statusText, items, total, isUnpaid);
-      if (receiptWaLink) receiptWaLink.href = waUrl;
-      if (receiptRemindLink) {
-        receiptRemindLink.hidden = !isUnpaid;
-        receiptRemindLink.href = waUrl;
-      }
-      if (receiptMarkPaidBtn) receiptMarkPaidBtn.hidden = !isUnpaid;
-
-      receiptDialog.showModal();
+    const markBtn = event.target.closest("[data-mark-paid]");
+    if (markBtn) {
+      markCardPaid(card);
       return;
     }
 
-    const markBtn = event.target.closest("[data-mark-paid]");
-    if (!markBtn) return;
-    markCardPaid(markBtn.closest("[data-sale-card]"));
+    const viewBtn = event.target.closest("[data-view-receipt]");
+    const interactive = event.target.closest("a, button");
+    if (interactive && !viewBtn) return;
+    if (!receiptDialog) return;
+
+    activeReceiptCard = card;
+
+    const inv = card.dataset.inv || "#INV";
+    const date = card.dataset.date || "Today";
+    const customer = card.dataset.customer || "Customer";
+    const phone = card.dataset.phone || "";
+    const total = card.dataset.total || "$0.00";
+    const badgeEl = card.querySelector("[data-sale-badge]");
+    const statusText = badgeEl?.textContent || "Paid";
+
+    let items = [];
+    try {
+      items = JSON.parse(card.dataset.items || "[]");
+    } catch {
+      items = [];
+    }
+
+    setReceiptText("receipt-inv", inv);
+    setReceiptText("receipt-date", date);
+    setReceiptText("receipt-customer", customer);
+    setReceiptText("receipt-phone", phone || "—");
+    setReceiptText("receipt-total", total);
+    setReceiptText("receipt-topbar-date", date);
+
+    const totalValue = Number(String(total).replace(/[^0-9.]/g, "")) || 0;
+    const categoryPaid = card.dataset.category === "paid";
+    const paidValue = card.dataset.paid !== undefined
+      ? Number(String(card.dataset.paid).replace(/[^0-9.]/g, "")) || 0
+      : categoryPaid ? totalValue : 0;
+    const owedValue = Math.max(0, totalValue - paidValue);
+    const hasBalance = owedValue > 0;
+
+    setReceiptText("receipt-subtotal", formatMoney(totalValue));
+    setReceiptText("receipt-paid", formatMoney(paidValue));
+    setReceiptText("receipt-owed", formatMoney(owedValue));
+    setReceiptText("receipt-customer-detail", `${customer} (${hasBalance ? "Credit Customer" : "Paid Customer"})`);
+    setReceiptText("receipt-status-detail", statusText);
+    const refDigits = inv.replace(/\D/g, "");
+    setReceiptText("receipt-ref", `PND-2026-${refDigits || "0000"}`);
+
+    const modalBadge = document.getElementById("receipt-status-badge");
+    if (modalBadge) {
+      modalBadge.textContent = statusText;
+      modalBadge.dataset.tone = badgeEl?.dataset.tone || "service";
+    }
+
+    const linesContainer = document.getElementById("receipt-lines");
+    if (linesContainer) {
+      linesContainer.replaceChildren();
+      items.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "receipt-line";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = `${item.name} ×${item.qty}`;
+        const priceSpan = document.createElement("span");
+        priceSpan.className = "receipt-line-price";
+        priceSpan.textContent = item.subtotal;
+        row.append(nameSpan, priceSpan);
+        linesContainer.append(row);
+      });
+    }
+
+    activeReceiptText = formatWhatsAppReceipt(customer, inv, statusText, items, total, hasBalance);
+    const waUrl = buildWhatsAppUrl(phone, customer, inv, statusText, items, total, hasBalance);
+    if (receiptWaLink) receiptWaLink.href = waUrl;
+    if (receiptRemindLink) {
+      receiptRemindLink.hidden = !hasBalance;
+      receiptRemindLink.href = waUrl;
+    }
+    if (receiptMarkPaidBtn) receiptMarkPaidBtn.hidden = !hasBalance;
+
+    receiptDialog.showModal();
   });
 
   document.addEventListener("pb:sales-updated", refreshSalesStats);

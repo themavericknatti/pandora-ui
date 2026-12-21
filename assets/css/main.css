@@ -7052,6 +7052,31 @@
     }
   }
 
+  @media (max-width: 32rem) {
+    .vendor-page #sales-list .sale-record-card {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "top"
+        "meta"
+        "actions";
+      align-items: start;
+      row-gap: 0.5rem;
+    }
+
+    .vendor-page #sales-list .sale-record-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      inline-size: 100%;
+      gap: 0.45rem 0.75rem;
+    }
+
+    .vendor-page #sales-list .sale-btn-group {
+      justify-content: flex-start;
+    }
+  }
+
   /* Vendor categories (page + manage dialog) */
   .vendor-page .vendor-quick-grid--quad {
     grid-template-columns: repeat(2, minmax(0, 1fr));
