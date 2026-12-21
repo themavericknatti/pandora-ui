@@ -115,7 +115,7 @@
 
       <div class="sidebar-promo">
         <p class="sidebar-promo-title">Platform Governance</p>
-        <p class="sidebar-promo-desc">Approve new vendor stores, manage tax categories, and monitor GMV.</p>
+        <p class="sidebar-promo-desc">Approve new vendor stores, review vendor categories, and monitor GMV.</p>
       </div>
     </aside>
 
@@ -224,7 +224,7 @@
 
             <div class="wallet-footer">
               <span class="wallet-points" id="wallet-submetrics" data-raw="4 Stores • 142 Invoices Today">4 Stores • 142 Invoices Today</span>
-              <button type="button" class="wallet-cta" id="open-add-category-btn">+ Add Category</button>
+              <a class="wallet-cta" href="categories.html">Vendor Categories →</a>
             </div>
           </article>
 
@@ -407,54 +407,66 @@
         </section>
 
         <!-- ================================================================
-             GLOBAL CATEGORIES & TAX RULES
+             VENDOR CATEGORIES (VENDOR-MANAGED, READ-ONLY)
              ================================================================ -->
         <section class="activity-card" id="categories" aria-labelledby="categories-heading">
           <div class="section-header">
-            <h2 class="section-title" id="categories-heading">Global Categories &amp; Tax</h2>
-            <span class="item-sku" id="categories-count">4 categories</span>
+            <h2 class="section-title" id="categories-heading">Vendor Categories</h2>
+            <span class="admin-readonly-badge">Vendor-managed · Read-only</span>
           </div>
+
+          <p class="admin-readonly-note">Vendors create, rename and delete their own categories in the vendor app. Admins can review usage here but cannot change them.</p>
 
           <ul class="activity-list" id="admin-categories-list">
             <li class="activity-item">
               <div class="activity-left">
                 <span class="activity-icon" aria-hidden="true">#</span>
                 <div class="activity-info">
-                  <p class="activity-title">Electronics &amp; POS Hardware</p>
-                  <p class="activity-date">Physical Products • Taxable</p>
+                  <p class="activity-title">Electronics</p>
+                  <p class="activity-date">Vendor-managed • 4 stores</p>
                 </div>
               </div>
-              <span class="activity-amount">7.5% Tax</span>
+              <span class="activity-amount">12 items</span>
             </li>
             <li class="activity-item">
               <div class="activity-left">
                 <span class="activity-icon" aria-hidden="true">#</span>
                 <div class="activity-info">
-                  <p class="activity-title">Consulting &amp; Digital Services</p>
-                  <p class="activity-date">Services • Standard Rate</p>
+                  <p class="activity-title">Accessories</p>
+                  <p class="activity-date">Vendor-managed • 3 stores</p>
                 </div>
               </div>
-              <span class="activity-amount">0% Tax</span>
+              <span class="activity-amount">8 items</span>
             </li>
             <li class="activity-item">
               <div class="activity-left">
                 <span class="activity-icon" aria-hidden="true">#</span>
                 <div class="activity-info">
-                  <p class="activity-title">Food, Cafe &amp; Beverage</p>
-                  <p class="activity-date">Physical Products • Reduced</p>
+                  <p class="activity-title">Office Supplies</p>
+                  <p class="activity-date">Vendor-managed • 3 stores</p>
                 </div>
               </div>
-              <span class="activity-amount">5.0% Tax</span>
+              <span class="activity-amount">5 items</span>
             </li>
             <li class="activity-item">
               <div class="activity-left">
                 <span class="activity-icon" aria-hidden="true">#</span>
                 <div class="activity-info">
-                  <p class="activity-title">Subscriptions &amp; Retainers</p>
-                  <p class="activity-date">Recurring Billing • Auto-Invoice</p>
+                  <p class="activity-title">Professional Services</p>
+                  <p class="activity-date">Vendor-managed • 2 stores</p>
                 </div>
               </div>
-              <span class="activity-amount">5.0% Tax</span>
+              <span class="activity-amount">6 items</span>
+            </li>
+            <li class="activity-item">
+              <div class="activity-left">
+                <span class="activity-icon" aria-hidden="true">#</span>
+                <div class="activity-info">
+                  <p class="activity-title">Subscriptions</p>
+                  <p class="activity-date">Vendor-managed • 2 stores</p>
+                </div>
+              </div>
+              <span class="activity-amount">3 items</span>
             </li>
           </ul>
         </section>
@@ -501,47 +513,6 @@
       </li>
     </ul>
   </nav>
-
-  <!-- ====================================================================
-       NATIVE <dialog>: Add Global Category Modal
-       ==================================================================== -->
-  <dialog id="add-category-dialog" class="app-dialog" closedby="any" aria-labelledby="add-cat-title">
-    <div class="dialog-header">
-      <h2 class="dialog-title" id="add-cat-title">Add Global Category</h2>
-      <button type="button" class="icon-btn" id="close-add-cat" aria-label="Close add category dialog">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M18 6 6 18M6 6l12 12"/>
-        </svg>
-      </button>
-    </div>
-
-    <form id="add-category-form" class="sale-form" action="#" method="POST" aria-labelledby="add-cat-title">
-      <div class="form-field">
-        <label class="form-label" for="cat-name">Category Name <span aria-hidden="true">*</span></label>
-        <input type="text" id="cat-name" name="category_name" class="form-control" placeholder="e.g. Beauty & Wellness" required>
-      </div>
-
-      <div class="form-row-2">
-        <div class="form-field">
-          <label class="form-label" for="cat-scope">Default Scope</label>
-          <select id="cat-scope" name="scope" class="form-control">
-            <option value="Physical Products">Physical Products</option>
-            <option value="Services">Services</option>
-            <option value="Subscriptions">Subscriptions</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label class="form-label" for="cat-tax">Tax Rate (%)</label>
-          <input type="text" id="cat-tax" name="tax_rate" class="form-control" inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" value="7.5" required>
-        </div>
-      </div>
-
-      <div class="dialog-actions">
-        <button type="button" class="btn-secondary" id="cancel-add-cat">Cancel</button>
-        <button type="submit" class="btn-primary">Save Category</button>
-      </div>
-    </form>
-  </dialog>
 
   <!-- ====================================================================
        NATIVE <dialog>: Vendor Details Modal

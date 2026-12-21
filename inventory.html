@@ -47,6 +47,12 @@
             </a>
           </li>
           <li>
+            <a href="categories.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1.5"/></svg>
+              <span>Categories</span>
+            </a>
+          </li>
+          <li>
             <a href="sales.html" class="sidebar-link">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></svg>
               <span>Orders</span>
@@ -176,7 +182,7 @@
           <span>Add New Product or Service</span>
         </button>
 
-        <div class="vendor-quick-grid" role="group" aria-label="Inventory actions">
+        <div class="vendor-quick-grid vendor-quick-grid--quad" role="group" aria-label="Inventory actions">
           <button type="button" class="vendor-quick-tile" data-open-add-item="product">
             <span class="vendor-quick-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg></span>
             <strong>+ Product</strong>
@@ -186,6 +192,11 @@
             <span class="vendor-quick-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>
             <strong>+ Service</strong>
             <span>Hourly rate / billing</span>
+          </button>
+          <button type="button" class="vendor-quick-tile" id="open-manage-categories-btn">
+            <span class="vendor-quick-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1.5"/></svg></span>
+            <strong>Categories</strong>
+            <span>Create · Edit · Delete</span>
           </button>
           <button type="button" class="vendor-quick-tile" data-quick-filter="low-stock">
             <span class="vendor-quick-icon" data-tone="amber" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
@@ -487,6 +498,51 @@
       <div class="dialog-actions">
         <button type="button" class="btn-secondary" id="cancel-add-item">Cancel</button>
         <button type="submit" class="btn-primary">Save Item</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="manage-categories-dialog" class="app-dialog" closedby="any" aria-labelledby="manage-cat-title">
+    <div class="dialog-header">
+      <h2 class="dialog-title" id="manage-cat-title">Manage Categories</h2>
+      <button type="button" class="icon-btn" id="close-manage-categories" aria-label="Close manage categories dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="manage-category-body">
+      <p class="manage-category-hint">You own your catalog structure. Create, rename or delete categories — the item category picker and product labels update instantly.</p>
+      <div class="vendor-category-list" id="manage-category-list" data-category-list></div>
+      <p class="vendor-category-empty" data-category-empty hidden>No categories yet. Create your first category to start organising items.</p>
+      <div class="manage-category-footer">
+        <button type="button" class="btn-primary" id="manage-add-category-btn">+ New Category</button>
+        <a class="section-link" href="categories.html">Open Categories Page →</a>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="category-form-dialog" class="app-dialog" closedby="any" aria-labelledby="category-form-title">
+    <div class="dialog-header">
+      <h2 class="dialog-title" id="category-form-title">New Category</h2>
+      <button type="button" class="icon-btn" id="close-category-dialog" aria-label="Close category dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <form id="category-form" class="sale-form" action="#" method="POST" aria-labelledby="category-form-title">
+      <input type="hidden" id="category-edit-id" name="category_id">
+      <div class="form-field">
+        <label class="form-label" for="category-name">Category Name <span aria-hidden="true">*</span></label>
+        <input type="text" id="category-name" name="name" class="form-control" placeholder="e.g. Spare Parts" maxlength="40" autocomplete="off" required>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" id="cancel-category-dialog">Cancel</button>
+        <button type="submit" class="btn-primary" id="save-category-btn">Create Category</button>
       </div>
     </form>
   </dialog>

@@ -134,6 +134,319 @@ function initCatalogFilter() {
   }
 }
 
+const VENDOR_CATEGORY_STORAGE_KEY = "pb-vendor-categories";
+const VENDOR_FALLBACK_CATEGORY = { id: "general", name: "General" };
+const DEFAULT_VENDOR_CATEGORIES = [
+  { id: "electronics", name: "Electronics" },
+  { id: "accessories", name: "Accessories" },
+  { id: "office-supplies", name: "Office Supplies" },
+  { id: "professional-services", name: "Professional Services" },
+  { id: "subscriptions", name: "Subscriptions" },
+];
+// Sample usage for the standalone Categories page; the inventory page counts
+// the live catalog grid instead.
+const VENDOR_CATEGORY_SAMPLE_COUNTS = {
+  electronics: 1,
+  accessories: 1,
+  "office-supplies": 1,
+  "professional-services": 2,
+  subscriptions: 1,
+};
+const CATEGORY_ICON_SVG =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1.5"/></svg>';
+
+function loadVendorCategories() {
+  try {
+    const raw = localStorage.getItem(VENDOR_CATEGORY_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.filter(
+          (item) =>
+            item &&
+            typeof item.id === "string" &&
+            typeof item.name === "string" &&
+            item.id !== VENDOR_FALLBACK_CATEGORY.id,
+        );
+      }
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return DEFAULT_VENDOR_CATEGORIES.map((item) => ({ ...item }));
+}
+
+function saveVendorCategories(categories) {
+  try {
+    localStorage.setItem(VENDOR_CATEGORY_STORAGE_KEY, JSON.stringify(categories));
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
+function initVendorCategories() {
+  const manageList = document.getElementById("manage-category-list");
+  const pageList = document.getElementById("category-page-list");
+  const categorySelect = document.getElementById("item-category");
+  if (!manageList && !pageList && !categorySelect) return;
+
+  const listContainers = Array.from(document.querySelectorAll("[data-category-list]"));
+  const emptyNotes = Array.from(document.querySelectorAll("[data-category-empty]"));
+  const formDialog = document.getElementById("category-form-dialog");
+  const form = document.getElementById("category-form");
+  const formTitle = document.getElementById("category-form-title");
+  const nameInput = document.getElementById("category-name");
+  const editIdField = document.getElementById("category-edit-id");
+  const saveBtn = document.getElementById("save-category-btn");
+  const openNewBtns = [document.getElementById("open-new-category-btn"), document.getElementById("manage-add-category-btn")];
+  const closeFormBtns = [document.getElementById("close-category-dialog"), document.getElementById("cancel-category-dialog")];
+  const manageDialog = document.getElementById("manage-categories-dialog");
+  const openManageBtn = document.getElementById("open-manage-categories-btn");
+  const closeManageBtn = document.getElementById("close-manage-categories");
+
+  let categories = loadVendorCategories();
+
+  function countCategoryItems(id) {
+    const grid = document.getElementById("catalog-grid");
+    if (grid) {
+      return grid.querySelectorAll(`[data-item-category="${id}"]`).length;
+    }
+    return VENDOR_CATEGORY_SAMPLE_COUNTS[id] || 0;
+  }
+
+  function showCategoryToast(message) {
+    const toast = document.getElementById("category-status-toast") || document.getElementById("inventory-status-toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.hidden = false;
+  }
+
+  function syncCategorySelect() {
+    if (!categorySelect) return;
+    const previous = categorySelect.value;
+    const options = [VENDOR_FALLBACK_CATEGORY, ...categories].map((cat) => {
+      const option = document.createElement("option");
+      option.value = cat.id;
+      option.textContent = cat.name;
+      return option;
+    });
+    categorySelect.replaceChildren(...options);
+    categorySelect.value = options.some((option) => option.value === previous) ? previous : VENDOR_FALLBACK_CATEGORY.id;
+  }
+
+  function syncItemCards() {
+    const namesById = new Map(categories.map((cat) => [cat.id, cat.name]));
+    document.querySelectorAll("#catalog-grid [data-item-category]").forEach((card) => {
+      const id = card.dataset.itemCategory;
+      const label = card.querySelector(".item-category-label");
+      if (namesById.has(id)) {
+        if (label) label.textContent = namesById.get(id);
+        return;
+      }
+      if (id !== VENDOR_FALLBACK_CATEGORY.id) {
+        card.dataset.itemCategory = VENDOR_FALLBACK_CATEGORY.id;
+        if (label) label.textContent = VENDOR_FALLBACK_CATEGORY.name;
+      }
+    });
+  }
+
+  function updateCategorySummary() {
+    const total = categories.length;
+    const tagged = categories.reduce((sum, cat) => sum + countCategoryItems(cat.id), 0);
+    const unused = categories.filter((cat) => countCategoryItems(cat.id) === 0).length;
+
+    document.querySelectorAll("[data-category-total]").forEach((el) => {
+      el.textContent = String(total);
+    });
+    document.querySelectorAll("[data-category-count]").forEach((el) => {
+      el.textContent = `${total} categor${total === 1 ? "y" : "ies"}`;
+    });
+    document.querySelectorAll("[data-category-items]").forEach((el) => {
+      el.textContent = String(tagged);
+    });
+    document.querySelectorAll("[data-category-unused]").forEach((el) => {
+      el.textContent = `${unused} unused`;
+    });
+  }
+
+  function buildCategoryRow(category) {
+    const count = countCategoryItems(category.id);
+    const row = document.createElement("article");
+    row.className = "vendor-category-row";
+    row.dataset.categoryRow = "";
+    row.dataset.categoryId = category.id;
+
+    const icon = document.createElement("span");
+    icon.className = "vendor-category-row-icon";
+    icon.innerHTML = CATEGORY_ICON_SVG;
+
+    const info = document.createElement("div");
+    info.className = "vendor-category-row-info";
+    const name = document.createElement("h3");
+    name.className = "vendor-category-row-name";
+    name.textContent = category.name;
+    const meta = document.createElement("p");
+    meta.className = "vendor-category-row-meta";
+    meta.textContent = count === 0 ? "Not used yet" : `${count} item${count === 1 ? "" : "s"} tagged`;
+    info.append(name, meta);
+
+    const actions = document.createElement("div");
+    actions.className = "vendor-category-row-actions";
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "item-action-btn";
+    editBtn.dataset.editCategory = "";
+    editBtn.textContent = "Edit";
+    editBtn.setAttribute("aria-label", `Edit category ${category.name}`);
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.className = "item-delete-btn";
+    deleteBtn.dataset.deleteCategory = "";
+    deleteBtn.textContent = "Delete";
+    deleteBtn.setAttribute("aria-label", `Delete category ${category.name}`);
+    actions.append(editBtn, deleteBtn);
+
+    row.append(icon, info, actions);
+    return row;
+  }
+
+  function renderVendorCategories() {
+    listContainers.forEach((container) => {
+      container.replaceChildren(...categories.map(buildCategoryRow));
+    });
+    emptyNotes.forEach((note) => {
+      note.hidden = categories.length > 0;
+    });
+    updateCategorySummary();
+  }
+
+  function openCategoryForm(categoryId) {
+    if (!formDialog || !form) return;
+    const editing = categoryId ? categories.find((cat) => cat.id === categoryId) : null;
+    if (formTitle) formTitle.textContent = editing ? "Edit Category" : "New Category";
+    if (saveBtn) saveBtn.textContent = editing ? "Save Changes" : "Create Category";
+    if (editIdField) editIdField.value = editing ? editing.id : "";
+    if (nameInput) {
+      nameInput.value = editing ? editing.name : "";
+      nameInput.setCustomValidity("");
+    }
+    formDialog.showModal();
+    nameInput?.focus();
+    nameInput?.select();
+  }
+
+  function slugifyCategoryName(name, taken) {
+    const base = name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "category";
+    let id = base;
+    let suffix = 2;
+    while (taken.has(id) || id === VENDOR_FALLBACK_CATEGORY.id) {
+      id = `${base}-${suffix}`;
+      suffix += 1;
+    }
+    return id;
+  }
+
+  syncCategorySelect();
+  syncItemCards();
+  renderVendorCategories();
+
+  openManageBtn?.addEventListener("click", () => {
+    syncItemCards();
+    renderVendorCategories();
+    manageDialog?.showModal();
+  });
+  closeManageBtn?.addEventListener("click", () => manageDialog?.close());
+
+  openNewBtns.forEach((btn) => {
+    btn?.addEventListener("click", () => openCategoryForm(""));
+  });
+
+  closeFormBtns.forEach((btn) => {
+    btn?.addEventListener("click", () => formDialog?.close());
+  });
+
+  nameInput?.addEventListener("input", () => nameInput.setCustomValidity(""));
+
+  listContainers.forEach((container) => {
+    container.addEventListener("click", (event) => {
+      const row = event.target.closest("[data-category-row]");
+      if (!row) return;
+      const category = categories.find((cat) => cat.id === row.dataset.categoryId);
+      if (!category) return;
+
+      if (event.target.closest("[data-edit-category]")) {
+        openCategoryForm(category.id);
+        return;
+      }
+
+      if (event.target.closest("[data-delete-category]")) {
+        const count = countCategoryItems(category.id);
+        const message =
+          count > 0
+            ? `Delete "${category.name}"? ${count} item${count === 1 ? "" : "s"} will move to ${VENDOR_FALLBACK_CATEGORY.name}.`
+            : `Delete "${category.name}"?`;
+        if (!window.confirm(message)) return;
+
+        categories = categories.filter((cat) => cat.id !== category.id);
+        saveVendorCategories(categories);
+        syncCategorySelect();
+        syncItemCards();
+        renderVendorCategories();
+        showCategoryToast(`Deleted category: ${category.name}.`);
+      }
+    });
+  });
+
+  form?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!nameInput || !form.reportValidity()) return;
+
+    const name = nameInput.value.trim().replace(/\s+/g, " ");
+    if (!name) {
+      nameInput.setCustomValidity("Enter a category name.");
+      nameInput.reportValidity();
+      return;
+    }
+
+    const editingId = editIdField?.value || "";
+    const duplicate = categories.find((cat) => cat.id !== editingId && cat.name.toLowerCase() === name.toLowerCase());
+    if (duplicate) {
+      nameInput.setCustomValidity("That category already exists.");
+      nameInput.reportValidity();
+      return;
+    }
+
+    if (editingId) {
+      const editing = categories.find((cat) => cat.id === editingId);
+      if (!editing) return;
+      editing.name = name;
+      saveVendorCategories(categories);
+      syncCategorySelect();
+      syncItemCards();
+      renderVendorCategories();
+      showCategoryToast(`Renamed category to ${name}.`);
+    } else {
+      const taken = new Set(categories.map((cat) => cat.id));
+      categories = [...categories, { id: slugifyCategoryName(name, taken), name }];
+      saveVendorCategories(categories);
+      syncCategorySelect();
+      renderVendorCategories();
+      showCategoryToast(`Added category: ${name}.`);
+    }
+
+    form.reset();
+    formDialog?.close();
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key !== VENDOR_CATEGORY_STORAGE_KEY) return;
+    categories = loadVendorCategories();
+    syncCategorySelect();
+    syncItemCards();
+    renderVendorCategories();
+  });
+}
+
 function formatMoney(amount) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -1092,14 +1405,6 @@ function initAdminPage() {
   const kycProgress = document.getElementById("admin-kyc-progress");
   const toast = document.getElementById("admin-status-toast");
 
-  const catDialog = document.getElementById("add-category-dialog");
-  const catForm = document.getElementById("add-category-form");
-  const openCatBtn = document.getElementById("open-add-category-btn");
-  const closeCatBtn = document.getElementById("close-add-cat");
-  const cancelCatBtn = document.getElementById("cancel-add-cat");
-  const catList = document.getElementById("admin-categories-list");
-  const catCount = document.getElementById("categories-count");
-
   function refreshVendorStats() {
     const cards = Array.from(vendorsList.querySelectorAll("[data-vendor-card]"));
     let active = 0;
@@ -1217,73 +1522,6 @@ function initAdminPage() {
 
     refreshVendorStats();
   });
-}
-
-function initAdminCategoriesModal() {
-  const catDialog = document.getElementById("add-category-dialog");
-  const catForm = document.getElementById("add-category-form");
-  const openCatBtn = document.getElementById("open-add-category-btn");
-  const closeCatBtn = document.getElementById("close-add-cat");
-  const cancelCatBtn = document.getElementById("cancel-add-cat");
-  const catList = document.getElementById("admin-categories-list");
-  const catCount = document.getElementById("categories-count");
-  const toast = document.getElementById("admin-cat-toast") || document.getElementById("admin-status-toast");
-
-  if (catDialog && catForm && openCatBtn) {
-    openCatBtn.addEventListener("click", () => {
-      catDialog.showModal();
-      document.getElementById("cat-name")?.focus();
-    });
-    [closeCatBtn, cancelCatBtn].forEach((b) => {
-      b?.addEventListener("click", () => catDialog.close());
-    });
-
-    catForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      if (!catForm.reportValidity()) return;
-
-      const name = document.getElementById("cat-name")?.value.trim() || "New Category";
-      const scope = document.getElementById("cat-scope")?.value || "Physical Products";
-      const tax = document.getElementById("cat-tax")?.value.trim() || "0";
-
-      if (catList) {
-        const li = document.createElement("li");
-        li.className = "activity-item";
-        const left = document.createElement("div");
-        left.className = "activity-left";
-        const icon = document.createElement("span");
-        icon.className = "activity-icon";
-        icon.setAttribute("aria-hidden", "true");
-        icon.textContent = "#";
-        const info = document.createElement("div");
-        info.className = "activity-info";
-        const title = document.createElement("p");
-        title.className = "activity-title";
-        title.textContent = name;
-        const date = document.createElement("p");
-        date.className = "activity-date";
-        date.textContent = `${scope} • Standard`;
-        info.append(title, date);
-        left.append(icon, info);
-
-        const amt = document.createElement("span");
-        amt.className = "activity-amount";
-        amt.textContent = `${tax}% Tax`;
-        li.append(left, amt);
-        catList.prepend(li);
-
-        if (catCount) catCount.textContent = `${catList.children.length} categories`;
-      }
-
-      if (toast) {
-        toast.textContent = `Added global category: ${name} (${tax}% Tax).`;
-        toast.hidden = false;
-      }
-
-      catForm.reset();
-      catDialog.close();
-    });
-  }
 }
 
 function initAdminFinancePage() {
@@ -2557,12 +2795,12 @@ initLandingMascot();
 initLandingVideoModal();
 initBalancePrivacyToggle();
 initCatalogFilter();
+initVendorCategories();
 initRecordSale();
 initInventoryPage();
 initSalesPage();
 initReportsPage();
 initAdminPage();
-initAdminCategoriesModal();
 initAdminFinancePage();
 initExpensesPage();
 initCustomersPage();
