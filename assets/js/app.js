@@ -59,8 +59,14 @@ function initBalancePrivacyToggle() {
   const label = document.getElementById("toggle-balance-label");
   const balanceEl = document.getElementById("wallet-balance");
   const submetricsEl = document.getElementById("wallet-submetrics");
+  const profitValueEl = document.getElementById("profit-chip-value");
+  const profitNoteEl = document.getElementById("profit-chip-note");
+  const profitCostEl = document.getElementById("profit-chip-cost");
 
   if (!btn || !balanceEl || !submetricsEl) return;
+
+  const hideLabel = btn.dataset.hideLabel || "Hide";
+  const showLabel = btn.dataset.showLabel || "Show";
 
   btn.addEventListener("click", () => {
     const isHidden = btn.getAttribute("aria-pressed") === "true";
@@ -68,10 +74,14 @@ function initBalancePrivacyToggle() {
 
     btn.setAttribute("aria-pressed", String(nextHidden));
     btn.setAttribute("aria-label", nextHidden ? "Show business balance" : "Hide business balance");
-    if (label) label.textContent = nextHidden ? "Show" : "Hide";
+    if (label) label.textContent = nextHidden ? showLabel : hideLabel;
 
-    balanceEl.textContent = nextHidden ? "••••••" : (balanceEl.dataset.raw || "$42,850.00");
-    submetricsEl.textContent = nextHidden ? "AR •••• • AP ••••" : (submetricsEl.dataset.raw || "AR $8,420 • AP $3,150");
+    balanceEl.textContent = nextHidden ? (balanceEl.dataset.hiddenText || "••••••") : (balanceEl.dataset.raw || "$42,850.00");
+    submetricsEl.textContent = nextHidden ? (submetricsEl.dataset.hiddenText || "AR •••• • AP ••••") : (submetricsEl.dataset.raw || "AR $8,420 • AP $3,150");
+
+    if (profitValueEl) profitValueEl.textContent = nextHidden ? "•••••" : (profitValueEl.dataset.raw || "$18,450.00");
+    if (profitNoteEl) profitNoteEl.textContent = nextHidden ? "Profit hidden (Tap to view)" : (profitNoteEl.dataset.raw || profitNoteEl.textContent);
+    if (profitCostEl) profitCostEl.textContent = nextHidden ? "Cost: $••,•••" : (profitCostEl.dataset.raw || profitCostEl.textContent);
   });
 }
 
@@ -636,9 +646,22 @@ function initInventoryPage() {
   });
 
   if (addDialog && addForm && openAddBtn) {
-    openAddBtn.addEventListener("click", () => {
+    const openAddDialog = (type) => {
+      if (type) {
+        const radio = addForm.querySelector(`input[name="item_type"][value="${type}"]`);
+        if (radio) {
+          radio.checked = true;
+          radio.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      }
       addDialog.showModal();
       document.getElementById("item-name")?.focus();
+    };
+
+    openAddBtn.addEventListener("click", () => openAddDialog());
+
+    document.querySelectorAll("[data-open-add-item]").forEach((tile) => {
+      tile.addEventListener("click", () => openAddDialog(tile.dataset.openAddItem));
     });
 
     [closeAddBtn, cancelAddBtn].forEach((btn) => {
@@ -811,15 +834,34 @@ function initSalesPage() {
     if (countLabel) countLabel.textContent = `${cards.length} records`;
   }
 
+  function markCardPaid(card) {
+    const badge = card?.querySelector("[data-sale-badge]");
+    if (!card || !badge) return;
+    card.dataset.category = "paid";
+    badge.dataset.tone = "service";
+    badge.textContent = "Paid • Marked";
+    card.querySelector("[data-mark-paid]")?.remove();
+    refreshSalesStats();
+  }
+
   const receiptDialog = document.getElementById("receipt-dialog");
   const closeReceiptBtn = document.getElementById("close-receipt-dialog");
+  const receiptBackBtn = document.getElementById("receipt-back-btn");
   const copyReceiptBtn = document.getElementById("copy-receipt-btn");
   const printReceiptBtn = document.getElementById("print-receipt-btn");
   const receiptWaLink = document.getElementById("receipt-whatsapp-link");
+  const receiptRemindLink = document.getElementById("receipt-remind-link");
+  const receiptMarkPaidBtn = document.getElementById("receipt-mark-paid-btn");
 
   let activeReceiptText = "";
+  let activeReceiptCard = null;
 
-  closeReceiptBtn?.addEventListener("click", () => receiptDialog?.close());
+  const setReceiptText = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+  };
+
+  [closeReceiptBtn, receiptBackBtn].forEach((btn) => btn?.addEventListener("click", () => receiptDialog?.close()));
   printReceiptBtn?.addEventListener("click", () => window.print());
 
   copyReceiptBtn?.addEventListener("click", async () => {
@@ -836,11 +878,28 @@ function initSalesPage() {
     }
   });
 
+  receiptMarkPaidBtn?.addEventListener("click", () => {
+    if (!activeReceiptCard) return;
+    markCardPaid(activeReceiptCard);
+    const badge = document.getElementById("receipt-status-badge");
+    if (badge) {
+      badge.textContent = "Paid • Marked";
+      badge.dataset.tone = "service";
+    }
+    setReceiptText("receipt-paid", activeReceiptCard.dataset.total || "$0.00");
+    setReceiptText("receipt-owed", "$0.00");
+    setReceiptText("receipt-status-detail", "Paid • Marked");
+    setReceiptText("receipt-customer-detail", `${activeReceiptCard.dataset.customer || "Customer"} (Paid Customer)`);
+    receiptMarkPaidBtn.hidden = true;
+    if (receiptRemindLink) receiptRemindLink.hidden = true;
+  });
+
   salesList.addEventListener("click", (event) => {
     const viewBtn = event.target.closest("[data-view-receipt]");
     if (viewBtn && receiptDialog) {
       const card = viewBtn.closest("[data-sale-card]");
       if (!card) return;
+      activeReceiptCard = card;
 
       const inv = card.dataset.inv || "#INV";
       const date = card.dataset.date || "Today";
@@ -858,11 +917,21 @@ function initSalesPage() {
         items = [];
       }
 
-      document.getElementById("receipt-inv").textContent = inv;
-      document.getElementById("receipt-date").textContent = date;
-      document.getElementById("receipt-customer").textContent = customer;
-      document.getElementById("receipt-phone").textContent = phone || "—";
-      document.getElementById("receipt-total").textContent = total;
+      setReceiptText("receipt-inv", inv);
+      setReceiptText("receipt-date", date);
+      setReceiptText("receipt-customer", customer);
+      setReceiptText("receipt-phone", phone || "—");
+      setReceiptText("receipt-total", total);
+      setReceiptText("receipt-topbar-date", date);
+
+      const totalValue = Number(String(total).replace(/[^0-9.]/g, "")) || 0;
+      setReceiptText("receipt-subtotal", formatMoney(totalValue));
+      setReceiptText("receipt-paid", isUnpaid ? formatMoney(0) : formatMoney(totalValue));
+      setReceiptText("receipt-owed", isUnpaid ? formatMoney(totalValue) : formatMoney(0));
+      setReceiptText("receipt-customer-detail", `${customer} (${isUnpaid ? "Credit Customer" : "Paid Customer"})`);
+      setReceiptText("receipt-status-detail", statusText);
+      const refDigits = inv.replace(/\D/g, "");
+      setReceiptText("receipt-ref", `PND-2026-${refDigits || "0000"}`);
 
       const modalBadge = document.getElementById("receipt-status-badge");
       if (modalBadge) {
@@ -887,9 +956,13 @@ function initSalesPage() {
       }
 
       activeReceiptText = formatWhatsAppReceipt(customer, inv, statusText, items, total, isUnpaid);
-      if (receiptWaLink) {
-        receiptWaLink.href = buildWhatsAppUrl(phone, customer, inv, statusText, items, total, isUnpaid);
+      const waUrl = buildWhatsAppUrl(phone, customer, inv, statusText, items, total, isUnpaid);
+      if (receiptWaLink) receiptWaLink.href = waUrl;
+      if (receiptRemindLink) {
+        receiptRemindLink.hidden = !isUnpaid;
+        receiptRemindLink.href = waUrl;
       }
+      if (receiptMarkPaidBtn) receiptMarkPaidBtn.hidden = !isUnpaid;
 
       receiptDialog.showModal();
       return;
@@ -897,15 +970,7 @@ function initSalesPage() {
 
     const markBtn = event.target.closest("[data-mark-paid]");
     if (!markBtn) return;
-    const card = markBtn.closest("[data-sale-card]");
-    const badge = card?.querySelector("[data-sale-badge]");
-    if (!card || !badge) return;
-
-    card.dataset.category = "paid";
-    badge.dataset.tone = "service";
-    badge.textContent = "Paid • Marked";
-    markBtn.remove();
-    refreshSalesStats();
+    markCardPaid(markBtn.closest("[data-sale-card]"));
   });
 
   document.addEventListener("pb:sales-updated", refreshSalesStats);
