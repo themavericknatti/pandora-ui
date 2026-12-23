@@ -456,15 +456,18 @@ function formatMoney(amount) {
 }
 
 function formatWhatsAppReceipt(customer, invNumber, statusText, items, totalFormatted, isUnpaid) {
+  const settings = typeof loadVendorSettings === "function" ? loadVendorSettings() : null;
+  const storeName = settings?.storeName || "Northstar Studio LLC";
+  const footerLine = settings?.receiptFooter || "Thank you for your business!";
   const heading = isUnpaid ? `*Invoice ${invNumber}*` : `*Receipt ${invNumber}*`;
   const totalLabel = isUnpaid ? `*Total Due: ${totalFormatted}*` : `*Total: ${totalFormatted}*`;
   const closing = isUnpaid
     ? "Please reply with your payment confirmation. Thank you!"
-    : "Thank you for your business!";
+    : footerLine;
   const lines = items.map((item) => `• ${item.name} ×${item.qty} — ${item.subtotal}`).join("\n");
 
   return [
-    "*Northstar Studio LLC — Pandora Books*",
+    `*${storeName} — Pandora Books*`,
     heading,
     `Status: ${statusText}`,
     "",
@@ -3570,6 +3573,1953 @@ function initLandingVideoModal() {
   dialog.addEventListener("close", stopVideo);
 }
 
+const CUSTOMER_ORDERS_STORAGE_KEY = "pb-customer-orders";
+const VENDOR_WHATSAPP_PHONE = "15550100";
+
+const STOREFRONT_ORDER_META = {
+  "SKU-1042": { desc: "Portable wireless card & QR checkout terminal" },
+  "SKU-3190": { desc: "Adjustable brushed aluminum desk stand" },
+  "SKU-8821": { desc: "80mm BPA-free thermal receipt rolls (10-pack)" },
+  "SVC-204": { desc: "Billable hourly consulting session" },
+  "SVC-512": { desc: "Fixed package · 5-day delivery" },
+  "SUB-089": { desc: "Recurring monthly managed hosting & support" },
+};
+
+const ORDER_STATUS_INFO = {
+  pending_approval: { label: "Pending Approval", tone: "warning" },
+  awaiting_payment: { label: "Awaiting Payment", tone: "gold" },
+  payment_submitted: { label: "Payment Reported", tone: "service" },
+  paid: { label: "Paid", tone: "service" },
+  rejected: { label: "Declined", tone: "danger" },
+};
+
+const DEFAULT_CUSTOMER_ORDERS = [
+  {
+    id: "ORD-3041",
+    createdAt: "Today, 2:10 PM",
+    status: "pending_approval",
+    customerName: "Bluewave Cafe",
+    customerPhone: "+1 555-0148",
+    customerEmail: "orders@bluewavecafe.example",
+    notes: "Please confirm stock before 5 PM for courier pickup.",
+    paymentRef: "",
+    items: [
+      { sku: "SKU-1042", name: "Wireless POS Terminal", type: "product", unit: "", qty: 2, unitPrice: 289, lineTotal: 578 },
+      { sku: "SKU-3190", name: "Ergonomic Aluminum Stand", type: "product", unit: "", qty: 1, unitPrice: 79, lineTotal: 79 },
+    ],
+    subtotal: 657,
+    discount: 0,
+    tax: 0,
+    total: 657,
+  },
+  {
+    id: "ORD-3040",
+    createdAt: "Yesterday, 4:35 PM",
+    status: "awaiting_payment",
+    customerName: "Nova Retail",
+    customerPhone: "+1 555-0177",
+    customerEmail: "ap@novaretail.example",
+    notes: "Send payment link so finance can process transfer today.",
+    paymentRef: "",
+    items: [
+      { sku: "SVC-512", name: "UX & Accessibility Audit", type: "service", unit: "/pkg", qty: 1, unitPrice: 1850, lineTotal: 1850 },
+      { sku: "SUB-089", name: "Managed Hosting Retainer", type: "subscription", unit: "/mo", qty: 1, unitPrice: 450, lineTotal: 450 },
+    ],
+    subtotal: 2300,
+    discount: 0,
+    tax: 0,
+    total: 2300,
+  },
+];
+
+function getPageAbsoluteUrl(relativePath) {
+  try {
+    return new URL(relativePath, window.location.href).href;
+  } catch {
+    return relativePath;
+  }
+}
+
+function loadCustomerOrders() {
+  try {
+    const raw = localStorage.getItem(CUSTOMER_ORDERS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  const seeded = DEFAULT_CUSTOMER_ORDERS.map((order) => ({
+    ...order,
+    items: order.items.map((item) => ({ ...item })),
+  }));
+  saveCustomerOrders(seeded);
+  return seeded;
+}
+
+function saveCustomerOrders(orders) {
+  try {
+    localStorage.setItem(CUSTOMER_ORDERS_STORAGE_KEY, JSON.stringify(orders));
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
+const VENDOR_SETTINGS_STORAGE_KEY = "pb-vendor-settings";
+
+const WEEK_DAYS = [
+  { key: "mon", label: "Monday", short: "Mon" },
+  { key: "tue", label: "Tuesday", short: "Tue" },
+  { key: "wed", label: "Wednesday", short: "Wed" },
+  { key: "thu", label: "Thursday", short: "Thu" },
+  { key: "fri", label: "Friday", short: "Fri" },
+  { key: "sat", label: "Saturday", short: "Sat" },
+  { key: "sun", label: "Sunday", short: "Sun" },
+];
+
+const DEFAULT_VENDOR_SETTINGS = {
+  storeName: "Northstar Studio LLC",
+  storeStatus: "open",
+  tagline: "POS hardware, accessories & consulting services",
+  whatsapp: "+1 555-0100",
+  email: "hello@northstarstudio.example",
+  address: "240 Market Street, Suite 4B",
+  currency: "USD",
+  timezone: "America/New_York",
+  awayMessage: "We are currently closed. You can still browse and leave an order request.",
+  hours: {
+    mon: { open: true, start: "09:00", end: "18:00" },
+    tue: { open: true, start: "09:00", end: "18:00" },
+    wed: { open: true, start: "09:00", end: "18:00" },
+    thu: { open: true, start: "09:00", end: "18:00" },
+    fri: { open: true, start: "09:00", end: "18:00" },
+    sat: { open: true, start: "10:00", end: "16:00" },
+    sun: { open: false, start: "10:00", end: "16:00" },
+  },
+  enableDelivery: true,
+  enablePickup: true,
+  enableServices: true,
+  deliveryTime: "Same day (2–4 hrs)",
+  pickupTime: "Ready in 45 mins after confirmation",
+  deliveryFee: 0,
+  freeDeliveryMin: 250,
+  sameDayCutoff: "16:00",
+  deliveryAreas: "Metro area same-day courier. Nationwide shipping takes 2–4 business days.",
+  payTransfer: true,
+  payCard: true,
+  payCash: true,
+  paymentLinkUrl: "",
+  paymentInstructions: "Include your Order ID as transfer reference for faster confirmation.",
+  bankAccounts: [
+    {
+      id: "bank-1",
+      bankName: "First Republic Bank",
+      accountName: "Northstar Studio LLC",
+      accountNumber: "0194827563",
+      routingCode: "021000021",
+      isPrimary: true,
+    },
+  ],
+  requireApproval: true,
+  allowBackorders: false,
+  minOrderAmount: 0,
+  taxRate: 0,
+  orderPrefix: "ORD",
+  receiptFooter: "Thank you for shopping with Northstar Studio LLC!",
+  orderLinkGreeting: "Hi! Browse our available products and services and place your order here:",
+  notifyNewOrders: true,
+  notifyPayments: true,
+  notifyLowStock: true,
+};
+
+function cloneDefaultVendorSettings() {
+  return {
+    ...DEFAULT_VENDOR_SETTINGS,
+    hours: Object.fromEntries(
+      Object.entries(DEFAULT_VENDOR_SETTINGS.hours).map(([k, v]) => [k, { ...v }]),
+    ),
+    bankAccounts: DEFAULT_VENDOR_SETTINGS.bankAccounts.map((acct) => ({ ...acct })),
+  };
+}
+
+function loadVendorSettings() {
+  const fallback = cloneDefaultVendorSettings();
+  try {
+    const raw = localStorage.getItem(VENDOR_SETTINGS_STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return fallback;
+    const mergedHours = { ...fallback.hours };
+    WEEK_DAYS.forEach(({ key }) => {
+      if (parsed.hours && parsed.hours[key]) {
+        mergedHours[key] = {
+          open: Boolean(parsed.hours[key].open),
+          start: parsed.hours[key].start || fallback.hours[key].start,
+          end: parsed.hours[key].end || fallback.hours[key].end,
+        };
+      }
+    });
+    const bankAccounts = Array.isArray(parsed.bankAccounts)
+      ? parsed.bankAccounts.filter((b) => b && b.bankName && b.accountNumber)
+      : fallback.bankAccounts;
+    return {
+      ...fallback,
+      ...parsed,
+      hours: mergedHours,
+      bankAccounts,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+function saveVendorSettings(settings) {
+  try {
+    localStorage.setItem(VENDOR_SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
+function formatTime12h(hhmm) {
+  if (!hhmm || !hhmm.includes(":")) return hhmm || "";
+  const [hStr, mStr] = hhmm.split(":");
+  const h = Number(hStr);
+  const m = Number(mStr);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return hhmm;
+  const suffix = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 || 12;
+  return `${h12}:${String(m).padStart(2, "0")} ${suffix}`;
+}
+
+function getTodayDayKey() {
+  const map = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+  return map[new Date().getDay()] || "mon";
+}
+
+function getTodayHoursText(settings) {
+  const key = getTodayDayKey();
+  const dayMeta = WEEK_DAYS.find((d) => d.key === key);
+  const slot = settings.hours?.[key];
+  if (!slot || !slot.open) return `${dayMeta?.short || "Today"}: Closed`;
+  return `${dayMeta?.short || "Today"}: ${formatTime12h(slot.start)} – ${formatTime12h(slot.end)}`;
+}
+
+function isStoreCurrentlyOpen(settings) {
+  if (settings.storeStatus === "paused") return false;
+  if (settings.storeStatus === "open") return true;
+  const key = getTodayDayKey();
+  const slot = settings.hours?.[key];
+  if (!slot || !slot.open) return false;
+  const now = new Date();
+  const cur = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  return cur >= slot.start && cur <= slot.end;
+}
+
+function initVendorSettingsPage() {
+  if (!document.body.hasAttribute("data-vendor-settings-page")) return;
+
+  const form = document.getElementById("vendor-settings-form");
+  const hoursList = document.getElementById("business-hours-list");
+  const bankList = document.getElementById("bank-accounts-list");
+  const bankEmpty = document.getElementById("bank-accounts-empty");
+  const bankCount = document.getElementById("bank-accounts-count");
+  const toastEl = document.getElementById("settings-status-toast");
+  const unsavedDot = document.getElementById("settings-unsaved-dot");
+  const saveHint = document.getElementById("settings-save-hint");
+
+  const bankDialog = document.getElementById("bank-account-dialog");
+  const bankForm = document.getElementById("bank-account-form");
+  const bankDialogTitle = document.getElementById("bank-dialog-title");
+  const bankEditId = document.getElementById("bank-edit-id");
+  const bankNameInput = document.getElementById("bank-form-name");
+  const bankHolderInput = document.getElementById("bank-form-holder");
+  const bankNumberInput = document.getElementById("bank-form-number");
+  const bankRoutingInput = document.getElementById("bank-form-routing");
+  const bankPrimaryInput = document.getElementById("bank-form-primary");
+
+  if (!form) return;
+
+  let settings = loadVendorSettings();
+  let dirty = false;
+
+  const setVal = (id, value) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.type === "checkbox") el.checked = Boolean(value);
+    else el.value = value ?? "";
+  };
+
+  const getVal = (id, fallback = "") => {
+    const el = document.getElementById(id);
+    if (!el) return fallback;
+    if (el.type === "checkbox") return el.checked;
+    return el.value;
+  };
+
+  function markDirty(nextDirty) {
+    dirty = nextDirty;
+    if (unsavedDot) unsavedDot.hidden = !dirty;
+    if (saveHint) saveHint.textContent = dirty ? "Unsaved changes — click Save Settings" : "All changes saved locally";
+  }
+
+  function updateSnapshot() {
+    const openNow = isStoreCurrentlyOpen(settings);
+    const subtitle = document.getElementById("settings-store-subtitle");
+    const headerPill = document.getElementById("settings-header-status");
+    const badge = document.getElementById("settings-snapshot-badge");
+    const sumHours = document.getElementById("settings-summary-hours");
+    const sumDelivery = document.getElementById("settings-summary-delivery");
+    const sumPayments = document.getElementById("settings-summary-payments");
+    const sumBanks = document.getElementById("settings-summary-banks");
+
+    if (subtitle) subtitle.textContent = settings.storeName || "Your Store";
+    if (headerPill) {
+      headerPill.innerHTML = `<i aria-hidden="true"></i>${openNow ? "Open" : "Closed"}`;
+      headerPill.dataset.closed = String(!openNow);
+    }
+    if (badge) {
+      badge.dataset.tone = openNow ? "service" : "warning";
+      badge.textContent = openNow ? "Accepting Orders" : settings.storeStatus === "paused" ? "Paused" : "Closed Now";
+    }
+    if (sumHours) sumHours.textContent = getTodayHoursText(settings);
+    if (sumDelivery) sumDelivery.textContent = settings.enableDelivery ? (settings.deliveryTime || "Delivery enabled") : (settings.enablePickup ? "Pickup only" : "Services only");
+    if (sumPayments) {
+      const methods = [];
+      if (settings.payTransfer) methods.push("Bank");
+      if (settings.payCard) methods.push("Card");
+      if (settings.payCash) methods.push("Cash");
+      sumPayments.textContent = methods.length ? methods.join(", ") : "None enabled";
+    }
+    if (sumBanks) {
+      const count = settings.bankAccounts.length;
+      sumBanks.textContent = `${count} account${count === 1 ? "" : "s"}`;
+    }
+  }
+
+  function renderHoursRows() {
+    if (!hoursList) return;
+    hoursList.replaceChildren(
+      ...WEEK_DAYS.map(({ key, label }) => {
+        const slot = settings.hours[key] || { open: false, start: "09:00", end: "18:00" };
+        const row = document.createElement("div");
+        row.className = "hours-row";
+        row.dataset.dayKey = key;
+        if (!slot.open) row.dataset.closed = "true";
+
+        const toggleLabel = document.createElement("label");
+        toggleLabel.className = "hours-day-toggle";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = slot.open;
+        checkbox.dataset.hoursField = "open";
+        const dayText = document.createElement("strong");
+        dayText.textContent = label;
+        const statusChip = document.createElement("span");
+        statusChip.className = "hours-status-chip";
+        statusChip.textContent = slot.open ? "Open" : "Closed";
+        toggleLabel.append(checkbox, dayText, statusChip);
+
+        const times = document.createElement("div");
+        times.className = "hours-times";
+        const startInput = document.createElement("input");
+        startInput.type = "time";
+        startInput.className = "form-control hours-time-input";
+        startInput.value = slot.start;
+        startInput.disabled = !slot.open;
+        startInput.dataset.hoursField = "start";
+        startInput.setAttribute("aria-label", `${label} opening time`);
+
+        const sep = document.createElement("span");
+        sep.className = "hours-sep";
+        sep.textContent = "to";
+
+        const endInput = document.createElement("input");
+        endInput.type = "time";
+        endInput.className = "form-control hours-time-input";
+        endInput.value = slot.end;
+        endInput.disabled = !slot.open;
+        endInput.dataset.hoursField = "end";
+        endInput.setAttribute("aria-label", `${label} closing time`);
+
+        times.append(startInput, sep, endInput);
+        row.append(toggleLabel, times);
+        return row;
+      }),
+    );
+  }
+
+  function renderBankAccounts() {
+    if (!bankList) return;
+    const accounts = settings.bankAccounts;
+    if (bankCount) bankCount.textContent = `${accounts.length} account${accounts.length === 1 ? "" : "s"}`;
+    if (bankEmpty) bankEmpty.hidden = accounts.length > 0;
+
+    bankList.replaceChildren(
+      ...accounts.map((acct) => {
+        const card = document.createElement("article");
+        card.className = "bank-account-card";
+        card.dataset.bankId = acct.id;
+
+        const info = document.createElement("div");
+        info.className = "bank-account-info";
+        const top = document.createElement("div");
+        top.className = "bank-account-top";
+        const name = document.createElement("strong");
+        name.textContent = acct.bankName;
+        top.append(name);
+        if (acct.isPrimary) {
+          const badge = document.createElement("span");
+          badge.className = "item-type-badge";
+          badge.dataset.tone = "service";
+          badge.textContent = "Primary";
+          top.append(badge);
+        }
+        const meta = document.createElement("p");
+        meta.className = "bank-account-meta";
+        meta.textContent = `${acct.accountName} · ${acct.accountNumber}${acct.routingCode ? ` · Routing ${acct.routingCode}` : ""}`;
+        info.append(top, meta);
+
+        const actions = document.createElement("div");
+        actions.className = "bank-account-actions";
+        if (!acct.isPrimary) {
+          const primaryBtn = document.createElement("button");
+          primaryBtn.type = "button";
+          primaryBtn.className = "item-action-btn";
+          primaryBtn.dataset.bankAction = "primary";
+          primaryBtn.textContent = "Make Primary";
+          actions.append(primaryBtn);
+        }
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "item-action-btn";
+        editBtn.dataset.bankAction = "edit";
+        editBtn.textContent = "Edit";
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "item-delete-btn incoming-decline-btn";
+        deleteBtn.dataset.bankAction = "delete";
+        deleteBtn.textContent = "Remove";
+        actions.append(editBtn, deleteBtn);
+
+        card.append(info, actions);
+        return card;
+      }),
+    );
+  }
+
+  function populateForm() {
+    setVal("set-store-name", settings.storeName);
+    setVal("set-store-status", settings.storeStatus);
+    setVal("set-store-tagline", settings.tagline);
+    setVal("set-store-whatsapp", settings.whatsapp);
+    setVal("set-store-email", settings.email);
+    setVal("set-store-address", settings.address);
+    setVal("set-store-currency", settings.currency);
+    setVal("set-store-timezone", settings.timezone);
+    setVal("set-away-message", settings.awayMessage);
+    setVal("set-enable-delivery", settings.enableDelivery);
+    setVal("set-enable-pickup", settings.enablePickup);
+    setVal("set-enable-services", settings.enableServices);
+    setVal("set-delivery-time", settings.deliveryTime);
+    setVal("set-pickup-time", settings.pickupTime);
+    setVal("set-delivery-fee", settings.deliveryFee);
+    setVal("set-free-delivery-min", settings.freeDeliveryMin);
+    setVal("set-same-day-cutoff", settings.sameDayCutoff);
+    setVal("set-delivery-areas", settings.deliveryAreas);
+    setVal("set-pay-transfer", settings.payTransfer);
+    setVal("set-pay-card", settings.payCard);
+    setVal("set-pay-cash", settings.payCash);
+    setVal("set-payment-link-url", settings.paymentLinkUrl);
+    setVal("set-payment-instructions", settings.paymentInstructions);
+    setVal("set-require-approval", settings.requireApproval);
+    setVal("set-allow-backorders", settings.allowBackorders);
+    setVal("set-min-order", settings.minOrderAmount);
+    setVal("set-tax-rate", settings.taxRate);
+    setVal("set-order-prefix", settings.orderPrefix);
+    setVal("set-receipt-footer", settings.receiptFooter);
+    setVal("set-order-link-greeting", settings.orderLinkGreeting);
+    setVal("set-notify-orders", settings.notifyNewOrders);
+    setVal("set-notify-payments", settings.notifyPayments);
+    setVal("set-notify-low-stock", settings.notifyLowStock);
+
+    renderHoursRows();
+    renderBankAccounts();
+    updateSnapshot();
+    markDirty(false);
+  }
+
+  function syncFormIntoState() {
+    settings.storeName = String(getVal("set-store-name", settings.storeName)).trim() || DEFAULT_VENDOR_SETTINGS.storeName;
+    settings.storeStatus = String(getVal("set-store-status", "open"));
+    settings.tagline = String(getVal("set-store-tagline", "")).trim();
+    settings.whatsapp = String(getVal("set-store-whatsapp", "")).trim();
+    settings.email = String(getVal("set-store-email", "")).trim();
+    settings.address = String(getVal("set-store-address", "")).trim();
+    settings.currency = String(getVal("set-store-currency", "USD"));
+    settings.timezone = String(getVal("set-store-timezone", "America/New_York"));
+    settings.awayMessage = String(getVal("set-away-message", "")).trim();
+    settings.enableDelivery = Boolean(getVal("set-enable-delivery", true));
+    settings.enablePickup = Boolean(getVal("set-enable-pickup", true));
+    settings.enableServices = Boolean(getVal("set-enable-services", true));
+    settings.deliveryTime = String(getVal("set-delivery-time", "")).trim();
+    settings.pickupTime = String(getVal("set-pickup-time", "")).trim();
+    settings.deliveryFee = Math.max(0, Number(getVal("set-delivery-fee", 0)) || 0);
+    settings.freeDeliveryMin = Math.max(0, Number(getVal("set-free-delivery-min", 0)) || 0);
+    settings.sameDayCutoff = String(getVal("set-same-day-cutoff", "16:00"));
+    settings.deliveryAreas = String(getVal("set-delivery-areas", "")).trim();
+    settings.payTransfer = Boolean(getVal("set-pay-transfer", true));
+    settings.payCard = Boolean(getVal("set-pay-card", true));
+    settings.payCash = Boolean(getVal("set-pay-cash", true));
+    settings.paymentLinkUrl = String(getVal("set-payment-link-url", "")).trim();
+    settings.paymentInstructions = String(getVal("set-payment-instructions", "")).trim();
+    settings.requireApproval = Boolean(getVal("set-require-approval", true));
+    settings.allowBackorders = Boolean(getVal("set-allow-backorders", false));
+    settings.minOrderAmount = Math.max(0, Number(getVal("set-min-order", 0)) || 0);
+    settings.taxRate = Math.min(50, Math.max(0, Number(getVal("set-tax-rate", 0)) || 0));
+    settings.orderPrefix = (String(getVal("set-order-prefix", "ORD")).trim().toUpperCase().replace(/[^A-Z0-9]/g, "") || "ORD").slice(0, 10);
+    settings.receiptFooter = String(getVal("set-receipt-footer", "")).trim();
+    settings.orderLinkGreeting = String(getVal("set-order-link-greeting", "")).trim();
+    settings.notifyNewOrders = Boolean(getVal("set-notify-orders", true));
+    settings.notifyPayments = Boolean(getVal("set-notify-payments", true));
+    settings.notifyLowStock = Boolean(getVal("set-notify-low-stock", true));
+  }
+
+  hoursList?.addEventListener("change", (event) => {
+    const row = event.target.closest("[data-day-key]");
+    if (!row) return;
+    const key = row.dataset.dayKey;
+    const field = event.target.dataset.hoursField;
+    if (!key || !field || !settings.hours[key]) return;
+    if (field === "open") {
+      settings.hours[key].open = event.target.checked;
+      renderHoursRows();
+    } else {
+      settings.hours[key][field] = event.target.value;
+    }
+    updateSnapshot();
+    markDirty(true);
+  });
+
+  const copyMonHours = (keys) => {
+    const mon = settings.hours.mon || { open: true, start: "09:00", end: "18:00" };
+    keys.forEach((key) => {
+      settings.hours[key] = { ...mon };
+    });
+    renderHoursRows();
+    updateSnapshot();
+    markDirty(true);
+    showInlineToast(toastEl, "Copied Monday hours to selected days. Remember to save!");
+  };
+
+  document.getElementById("apply-mon-weekdays-btn")?.addEventListener("click", () => {
+    copyMonHours(["tue", "wed", "thu", "fri"]);
+  });
+
+  document.getElementById("apply-mon-all-btn")?.addEventListener("click", () => {
+    copyMonHours(["tue", "wed", "thu", "fri", "sat", "sun"]);
+  });
+
+  // Bank account dialog
+  const openBankDialog = (acct = null) => {
+    if (!bankDialog || !bankForm) return;
+    if (bankDialogTitle) bankDialogTitle.textContent = acct ? "Edit Bank Account" : "Add Bank Account";
+    if (bankEditId) bankEditId.value = acct ? acct.id : "";
+    if (bankNameInput) bankNameInput.value = acct ? acct.bankName : "";
+    if (bankHolderInput) bankHolderInput.value = acct ? acct.accountName : settings.storeName;
+    if (bankNumberInput) bankNumberInput.value = acct ? acct.accountNumber : "";
+    if (bankRoutingInput) bankRoutingInput.value = acct ? (acct.routingCode || "") : "";
+    if (bankPrimaryInput) bankPrimaryInput.checked = acct ? Boolean(acct.isPrimary) : settings.bankAccounts.length === 0;
+    bankDialog.showModal();
+    bankNameInput?.focus();
+  };
+
+  document.getElementById("open-add-bank-btn")?.addEventListener("click", () => openBankDialog(null));
+  [document.getElementById("close-bank-dialog"), document.getElementById("cancel-bank-dialog")].forEach((btn) => {
+    btn?.addEventListener("click", () => bankDialog?.close());
+  });
+
+  bankForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!bankForm.reportValidity()) return;
+    const editingId = bankEditId?.value || "";
+    const nextAcct = {
+      id: editingId || `bank-${Date.now()}`,
+      bankName: bankNameInput?.value.trim() || "",
+      accountName: bankHolderInput?.value.trim() || settings.storeName,
+      accountNumber: bankNumberInput?.value.trim() || "",
+      routingCode: bankRoutingInput?.value.trim() || "",
+      isPrimary: Boolean(bankPrimaryInput?.checked),
+    };
+    if (nextAcct.isPrimary) {
+      settings.bankAccounts = settings.bankAccounts.map((acct) => ({ ...acct, isPrimary: false }));
+    }
+    if (editingId) {
+      settings.bankAccounts = settings.bankAccounts.map((acct) => (acct.id === editingId ? nextAcct : acct));
+    } else {
+      settings.bankAccounts = [...settings.bankAccounts, nextAcct];
+    }
+    if (settings.bankAccounts.length && !settings.bankAccounts.some((acct) => acct.isPrimary)) {
+      settings.bankAccounts[0].isPrimary = true;
+    }
+    saveVendorSettings(settings);
+    renderBankAccounts();
+    updateSnapshot();
+    bankDialog?.close();
+    showInlineToast(toastEl, editingId ? `Updated ${nextAcct.bankName}.` : `Added ${nextAcct.bankName} to payment options.`);
+  });
+
+  bankList?.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-bank-action]");
+    if (!btn) return;
+    const card = btn.closest("[data-bank-id]");
+    const id = card?.dataset.bankId;
+    const acct = settings.bankAccounts.find((item) => item.id === id);
+    if (!acct) return;
+    const action = btn.dataset.bankAction;
+    if (action === "edit") {
+      openBankDialog(acct);
+    } else if (action === "primary") {
+      settings.bankAccounts = settings.bankAccounts.map((item) => ({ ...item, isPrimary: item.id === id }));
+      saveVendorSettings(settings);
+      renderBankAccounts();
+      showInlineToast(toastEl, `${acct.bankName} is now your primary transfer account.`);
+    } else if (action === "delete") {
+      if (!window.confirm(`Remove ${acct.bankName} (${acct.accountNumber})?`)) return;
+      settings.bankAccounts = settings.bankAccounts.filter((item) => item.id !== id);
+      if (settings.bankAccounts.length && !settings.bankAccounts.some((item) => item.isPrimary)) {
+        settings.bankAccounts[0].isPrimary = true;
+      }
+      saveVendorSettings(settings);
+      renderBankAccounts();
+      updateSnapshot();
+      showInlineToast(toastEl, `Removed ${acct.bankName}.`);
+    }
+  });
+
+  // Track edits inside form
+  form.addEventListener("input", (event) => {
+    if (event.target.closest("#business-hours-list")) return;
+    syncFormIntoState();
+    updateSnapshot();
+    markDirty(true);
+  });
+
+  form.addEventListener("change", (event) => {
+    if (event.target.closest("#business-hours-list")) return;
+    syncFormIntoState();
+    updateSnapshot();
+    markDirty(true);
+  });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    syncFormIntoState();
+    saveVendorSettings(settings);
+    updateSnapshot();
+    markDirty(false);
+    showInlineToast(toastEl, "Store settings saved! Your order catalog and payment page are now up to date.");
+  });
+
+  document.getElementById("reset-settings-btn")?.addEventListener("click", () => {
+    if (!window.confirm("Reset all store settings back to defaults?")) return;
+    settings = cloneDefaultVendorSettings();
+    saveVendorSettings(settings);
+    populateForm();
+    showInlineToast(toastEl, "Store settings reset to defaults.");
+  });
+
+  // Section jump active state
+  const jumpPills = Array.from(document.querySelectorAll(".settings-jump-pill"));
+  jumpPills.forEach((pill) => {
+    pill.addEventListener("click", () => {
+      jumpPills.forEach((p) => p.setAttribute("aria-pressed", String(p === pill)));
+    });
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key === VENDOR_SETTINGS_STORAGE_KEY && !dirty) {
+      settings = loadVendorSettings();
+      populateForm();
+    }
+  });
+
+  populateForm();
+}
+
+function nextCustomerOrderId(orders) {
+  const settings = loadVendorSettings();
+  const prefix = (settings.orderPrefix || "ORD").trim().toUpperCase().replace(/[^A-Z0-9]/g, "") || "ORD";
+  const maxNum = orders.reduce((max, order) => {
+    const num = Number(String(order.id || "").replace(/\D/g, "")) || 3040;
+    return Math.max(max, num);
+  }, 3041);
+  return `${prefix}-${maxNum + 1}`;
+}
+
+function syncVendorShellFromSettings() {
+  if (!document.body.classList.contains("vendor-page")) return;
+  if (document.body.hasAttribute("data-storefront-page")) return;
+  if (document.body.hasAttribute("data-vendor-settings-page")) return;
+
+  const apply = () => {
+    const settings = loadVendorSettings();
+    const openNow = isStoreCurrentlyOpen(settings);
+
+    document.querySelectorAll(".app-header .vendor-online-pill").forEach((pill) => {
+      pill.innerHTML = `<i aria-hidden="true"></i>${openNow ? "Online" : "Closed"}`;
+      pill.dataset.closed = String(!openNow);
+    });
+
+    document.querySelectorAll(".vendor-page-sub").forEach((sub) => {
+      sub.querySelectorAll("strong").forEach((el) => {
+        if (el.textContent?.trim() === "Northstar Studio LLC" || el.dataset.syncedStoreName === "true") {
+          el.textContent = settings.storeName;
+          el.dataset.syncedStoreName = "true";
+        }
+      });
+    });
+
+    document.querySelectorAll(".receipt-topbar-sub").forEach((el) => {
+      if (el.textContent?.includes("Northstar Studio LLC")) {
+        el.innerHTML = el.innerHTML.replace("Northstar Studio LLC", "");
+        const span = document.createElement("span");
+        span.textContent = settings.storeName;
+        el.prepend(span);
+      }
+    });
+  };
+
+  apply();
+  window.addEventListener("storage", (event) => {
+    if (event.key === VENDOR_SETTINGS_STORAGE_KEY) apply();
+  });
+}
+
+function formatOrderTimestamp(date = new Date()) {
+  const time = date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  return `Today, ${time}`;
+}
+
+function buildOrderLinkWhatsAppUrl(orderUrl) {
+  const settings = loadVendorSettings();
+  const greeting = settings.orderLinkGreeting || "Hi! Browse our available products and services and place your order here:";
+  const msg = [
+    `*${settings.storeName} — Order Link*`,
+    "",
+    greeting,
+    orderUrl,
+    "",
+    settings.deliveryTime ? `Delivery ETA: ${settings.deliveryTime}` : "",
+    "Once we accept your order, we'll send your payment details link right away.",
+  ].filter(Boolean).join("\n");
+  return `https://wa.me/?text=${encodeURIComponent(msg)}`;
+}
+
+function buildPaymentLinkWhatsAppUrl(order, payUrl) {
+  const digits = String(order.customerPhone || "").replace(/\D/g, "");
+  const lines = (order.items || []).map((item) => `• ${item.name} ×${item.qty} — ${formatMoney(item.lineTotal)}`).join("\n");
+  const msg = [
+    "*Northstar Studio LLC — Order Accepted*",
+    `Order: #${order.id}`,
+    `Customer: ${order.customerName}`,
+    "",
+    "Selected Items:",
+    lines,
+    "",
+    `*Total Due: ${formatMoney(order.total)}*`,
+    "",
+    "View your payment details & bank transfer info here:",
+    payUrl,
+    "",
+    "Thank you for your order!",
+  ].join("\n");
+  const base = digits ? `https://wa.me/${digits}` : "https://wa.me/";
+  return `${base}?text=${encodeURIComponent(msg)}`;
+}
+
+function showInlineToast(el, message) {
+  if (!el) return;
+  el.textContent = message;
+  el.hidden = false;
+  if (el._hideTimer) clearTimeout(el._hideTimer);
+  el._hideTimer = setTimeout(() => {
+    el.hidden = true;
+  }, 3800);
+}
+
+async function copyTextWithFeedback(text, button, defaultLabel = "Copy") {
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    ok = true;
+  } catch {
+    try {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.setAttribute("readonly", "");
+      temp.style.position = "fixed";
+      temp.style.opacity = "0";
+      document.body.append(temp);
+      temp.select();
+      ok = document.execCommand("copy");
+      temp.remove();
+    } catch {
+      ok = false;
+    }
+  }
+  if (button && ok) {
+    button.textContent = "Copied!";
+    setTimeout(() => {
+      button.textContent = defaultLabel;
+    }, 1600);
+  }
+  return ok;
+}
+
+function initOrderStorefrontPage() {
+  if (document.body.dataset.storefrontPage !== "order") return;
+
+  const grid = document.getElementById("storefront-catalog-grid");
+  const emptyState = document.getElementById("storefront-empty-state");
+  const filterBar = document.getElementById("storefront-filter-bar");
+  const searchInput = document.getElementById("storefront-search");
+  const searchForm = document.getElementById("storefront-search-form");
+  const resultCount = document.getElementById("storefront-result-count");
+  const availableCountEl = document.getElementById("storefront-available-count");
+  const toastEl = document.getElementById("order-page-toast");
+
+  const headerCartCount = document.getElementById("header-cart-count");
+  const sidebarCartCount = document.getElementById("sidebar-cart-count");
+  const sidebarCartLines = document.getElementById("sidebar-cart-lines");
+  const sidebarSubtotal = document.getElementById("sidebar-cart-subtotal");
+  const sidebarTotal = document.getElementById("sidebar-cart-total");
+  const sidebarReviewBtn = document.getElementById("sidebar-review-btn");
+
+  const mobileBar = document.getElementById("storefront-mobile-bar");
+  const mobileBarCount = document.getElementById("mobile-bar-count");
+  const mobileBarTotal = document.getElementById("mobile-bar-total");
+  const mobileReviewBtn = document.getElementById("mobile-review-btn");
+  const openCartHeaderBtn = document.getElementById("open-cart-header-btn");
+
+  const dialog = document.getElementById("order-checkout-dialog");
+  const closeDialogBtn = document.getElementById("close-order-checkout");
+  const cancelDialogBtn = document.getElementById("cancel-order-checkout");
+  const clearCartBtn = document.getElementById("clear-order-cart-btn");
+  const dialogCartCount = document.getElementById("dialog-cart-count");
+  const dialogCartLines = document.getElementById("dialog-cart-lines");
+  const dialogCartTotal = document.getElementById("dialog-cart-total");
+  const orderForm = document.getElementById("customer-order-form");
+
+  const workspace = document.getElementById("storefront-workspace");
+  const confirmation = document.getElementById("order-confirmation");
+  const confirmOrderId = document.getElementById("confirm-order-id");
+  const confirmPhone = document.getElementById("confirm-customer-phone");
+  const confirmLines = document.getElementById("confirm-order-lines");
+  const confirmTotal = document.getElementById("confirm-order-total");
+  const confirmPayLink = document.getElementById("confirm-pay-page-link");
+  const startNewOrderBtn = document.getElementById("start-new-order-btn");
+
+  if (!grid) return;
+
+  const categoryNames = (() => {
+    const list = typeof loadVendorCategories === "function" ? loadVendorCategories() : DEFAULT_VENDOR_CATEGORIES;
+    return new Map(list.map((cat) => [cat.id, cat.name]));
+  })();
+  const getCategoryName = (id) => categoryNames.get(id) || VENDOR_FALLBACK_CATEGORY.name;
+
+  const cart = new Map();
+  let activeFilter = "all";
+  let searchQuery = "";
+
+  const settings = loadVendorSettings();
+  const openNow = isStoreCurrentlyOpen(settings);
+  const brandNameEl = document.querySelector(".storefront-brand-name");
+  if (brandNameEl) brandNameEl.textContent = settings.storeName;
+  document.querySelectorAll("[data-store-name]").forEach((el) => {
+    el.textContent = settings.storeName;
+  });
+  const headerPill = document.querySelector(".storefront-header .vendor-online-pill");
+  if (headerPill) {
+    headerPill.innerHTML = `<i aria-hidden="true"></i>${openNow ? "Accepting Orders" : "Currently Closed"}`;
+    headerPill.dataset.closed = String(!openNow);
+  }
+
+  // Render full Store Hours & Delivery info panel
+  const hoursListEl = document.getElementById("storefront-hours-list");
+  if (hoursListEl) {
+    hoursListEl.replaceChildren(
+      ...WEEK_DAYS.map(({ key, short }) => {
+        const slot = settings.hours?.[key];
+        const li = document.createElement("li");
+        const dayEl = document.createElement("span");
+        dayEl.textContent = short;
+        const timeEl = document.createElement("strong");
+        timeEl.textContent = slot && slot.open ? `${formatTime12h(slot.start)} – ${formatTime12h(slot.end)}` : "Closed";
+        li.append(dayEl, timeEl);
+        return li;
+      }),
+    );
+  }
+  const deliveryInfoEl = document.getElementById("storefront-delivery-info");
+  if (deliveryInfoEl) {
+    if (settings.enableDelivery) {
+      const feeText = settings.deliveryFee > 0 ? ` · Fee: ${formatMoney(settings.deliveryFee)}` : " · Free delivery";
+      const freeOver = settings.freeDeliveryMin > 0 ? ` (free over ${formatMoney(settings.freeDeliveryMin)})` : "";
+      deliveryInfoEl.textContent = `Delivery: ${settings.deliveryTime || "Available"}${feeText}${freeOver}`;
+    } else {
+      deliveryInfoEl.textContent = "Delivery: Unavailable (Pickup / services only)";
+    }
+  }
+  const pickupInfoEl = document.getElementById("storefront-pickup-info");
+  if (pickupInfoEl) {
+    pickupInfoEl.textContent = settings.enablePickup
+      ? `Pickup: ${settings.pickupTime || "Available during store hours"}`
+      : "Pickup: Currently unavailable";
+  }
+  const addressInfoEl = document.getElementById("storefront-address-info");
+  if (addressInfoEl && settings.address) {
+    addressInfoEl.textContent = `Address: ${settings.address}`;
+    addressInfoEl.hidden = false;
+  }
+  const minOrderInfoEl = document.getElementById("storefront-min-order-info");
+  if (minOrderInfoEl && settings.minOrderAmount > 0) {
+    minOrderInfoEl.textContent = `Minimum order: ${formatMoney(settings.minOrderAmount)}`;
+    minOrderInfoEl.hidden = false;
+  }
+
+  const metaPills = document.querySelector(".storefront-meta-pills");
+  if (metaPills) {
+    const chips = [];
+    const availChip = document.createElement("span");
+    availChip.className = "storefront-meta-chip";
+    availChip.id = "storefront-available-count";
+    chips.push(availChip);
+
+    const hoursChip = document.createElement("span");
+    hoursChip.className = "storefront-meta-chip";
+    hoursChip.textContent = getTodayHoursText(settings);
+    chips.push(hoursChip);
+
+    if (settings.enableDelivery && settings.deliveryTime) {
+      const delChip = document.createElement("span");
+      delChip.className = "storefront-meta-chip";
+      delChip.textContent = `Delivery: ${settings.deliveryTime}`;
+      chips.push(delChip);
+    } else if (settings.enablePickup && settings.pickupTime) {
+      const pickChip = document.createElement("span");
+      pickChip.className = "storefront-meta-chip";
+      pickChip.textContent = `Pickup: ${settings.pickupTime}`;
+      chips.push(pickChip);
+    }
+    if (!openNow && settings.awayMessage) {
+      showInlineToast(toastEl, settings.awayMessage);
+    }
+    metaPills.replaceChildren(...chips);
+  }
+
+  const catalogSource = settings.enableServices
+    ? SALE_CATALOG
+    : SALE_CATALOG.filter((item) => item.type === "product");
+  const availableItemsTotal = catalogSource.filter((item) => settings.allowBackorders || item.type !== "product" || item.stock > 0).length;
+  const liveAvailableEl = document.getElementById("storefront-available-count") || availableCountEl;
+  if (liveAvailableEl) liveAvailableEl.textContent = `${availableItemsTotal} item${availableItemsTotal === 1 ? "" : "s"} available`;
+
+  // Append dynamic category filter pills beyond the base type filters
+  if (filterBar) {
+    if (!settings.enableServices) {
+      filterBar.querySelectorAll('[data-store-filter="service"], [data-store-filter="subscription"]').forEach((el) => {
+        el.hidden = true;
+      });
+    }
+    const categoryIds = Array.from(new Set(catalogSource.map((item) => item.categoryId)));
+    categoryIds.forEach((catId) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "filter-pill";
+      btn.dataset.storeFilter = `cat:${catId}`;
+      btn.setAttribute("aria-pressed", "false");
+      btn.textContent = getCategoryName(catId);
+      filterBar.append(btn);
+    });
+  }
+
+  function getFilteredItems() {
+    const q = searchQuery.trim().toLowerCase();
+    return catalogSource.filter((item) => {
+      if (activeFilter.startsWith("cat:")) {
+        if (item.categoryId !== activeFilter.slice(4)) return false;
+      } else if (activeFilter !== "all" && item.type !== activeFilter) {
+        return false;
+      }
+      if (!q) return true;
+      const meta = STOREFRONT_ORDER_META[item.sku]?.desc || "";
+      const haystack = `${item.name} ${item.sku} ${getCategoryName(item.categoryId)} ${meta}`.toLowerCase();
+      return haystack.includes(q);
+    });
+  }
+
+  function getCartSummary() {
+    const items = [];
+    let units = 0;
+    let subtotal = 0;
+    catalogSource.forEach((item) => {
+      const qty = cart.get(item.sku) || 0;
+      if (qty <= 0) return;
+      const lineTotal = item.price * qty;
+      units += qty;
+      subtotal += lineTotal;
+      items.push({
+        sku: item.sku,
+        name: item.name,
+        type: item.type,
+        unit: item.unit || "",
+        qty,
+        unitPrice: item.price,
+        lineTotal,
+      });
+    });
+    const taxRate = Number(settings.taxRate) || 0;
+    const tax = Math.round(subtotal * (taxRate / 100) * 100) / 100;
+    return { items, units, subtotal, taxRate, tax, total: subtotal + tax };
+  }
+
+  function setItemQty(sku, nextQty) {
+    const item = catalogSource.find((entry) => entry.sku === sku);
+    if (!item) return;
+    const max = item.type === "product" && !settings.allowBackorders ? item.stock : Infinity;
+    const clamped = Math.max(0, Math.min(nextQty, max));
+    if (clamped <= 0) cart.delete(sku);
+    else cart.set(sku, clamped);
+    renderCatalog();
+    renderCartViews();
+  }
+
+  function renderCatalog() {
+    const items = getFilteredItems();
+    grid.replaceChildren();
+    if (resultCount) resultCount.textContent = `${items.length} item${items.length === 1 ? "" : "s"}`;
+    if (emptyState) emptyState.hidden = items.length > 0;
+
+    items.forEach((item) => {
+      const isProduct = item.type === "product";
+      const outOfStock = isProduct && item.stock <= 0;
+      const allowPreorder = outOfStock && settings.allowBackorders;
+      const lowStock = isProduct && item.stock > 0 && item.stock <= item.reorder;
+      const qty = cart.get(item.sku) || 0;
+      const maxed = isProduct && !settings.allowBackorders && qty >= item.stock;
+
+      const card = document.createElement("article");
+      card.className = "item-card storefront-item-card";
+      if (qty > 0) card.dataset.selected = "true";
+      if (outOfStock && !allowPreorder) card.dataset.outOfStock = "true";
+
+      const top = document.createElement("div");
+      top.className = "item-card-top";
+
+      const badge = document.createElement("span");
+      badge.className = "item-type-badge";
+      if (allowPreorder) {
+        badge.dataset.tone = "warning";
+        badge.textContent = "Pre-order";
+      } else if (outOfStock) {
+        badge.dataset.tone = "danger";
+        badge.textContent = "Out of Stock";
+      } else if (lowStock) {
+        badge.dataset.tone = "warning";
+        badge.textContent = `Low Stock (${item.stock})`;
+      } else if (item.type === "service") {
+        badge.dataset.tone = "service";
+        badge.textContent = "Service";
+      } else if (item.type === "subscription") {
+        badge.dataset.tone = "gold";
+        badge.textContent = "Subscription";
+      } else {
+        badge.textContent = "In Stock";
+      }
+
+      const sku = document.createElement("span");
+      sku.className = "item-sku";
+      sku.textContent = item.sku;
+      top.append(badge, sku);
+
+      const meta = document.createElement("div");
+      meta.className = "item-meta";
+
+      const title = document.createElement("h3");
+      title.className = "item-title";
+      title.textContent = item.name;
+
+      const catLabel = document.createElement("span");
+      catLabel.className = "item-category-label";
+      catLabel.textContent = getCategoryName(item.categoryId);
+
+      const detail = document.createElement("p");
+      detail.className = "item-detail";
+      detail.textContent = STOREFRONT_ORDER_META[item.sku]?.desc || (isProduct ? `${item.stock} units available` : "Available to order");
+
+      meta.append(title, catLabel, detail);
+
+      const footer = document.createElement("div");
+      footer.className = "item-footer storefront-item-footer";
+
+      const priceWrap = document.createElement("div");
+      priceWrap.className = "storefront-price-wrap";
+      const price = document.createElement("span");
+      price.className = "item-price";
+      price.textContent = formatMoney(item.price);
+      if (item.unit) {
+        const unit = document.createElement("span");
+        unit.className = "item-price-unit";
+        unit.textContent = ` ${item.unit}`;
+        price.append(unit);
+      }
+      priceWrap.append(price);
+
+      const actionWrap = document.createElement("div");
+      if (outOfStock && !allowPreorder) {
+        const disabledBtn = document.createElement("button");
+        disabledBtn.type = "button";
+        disabledBtn.className = "item-action-btn";
+        disabledBtn.disabled = true;
+        disabledBtn.textContent = "Unavailable";
+        actionWrap.append(disabledBtn);
+      } else if (qty > 0) {
+        const stepper = document.createElement("div");
+        stepper.className = "stock-stepper storefront-stepper";
+        const dec = document.createElement("button");
+        dec.type = "button";
+        dec.className = "stepper-btn";
+        dec.textContent = "−";
+        dec.setAttribute("aria-label", `Decrease quantity of ${item.name}`);
+        dec.addEventListener("click", () => setItemQty(item.sku, qty - 1));
+
+        const count = document.createElement("span");
+        count.className = "stepper-count";
+        count.textContent = String(qty);
+
+        const inc = document.createElement("button");
+        inc.type = "button";
+        inc.className = "stepper-btn";
+        inc.textContent = "+";
+        inc.disabled = maxed;
+        inc.setAttribute("aria-label", `Increase quantity of ${item.name}`);
+        inc.addEventListener("click", () => setItemQty(item.sku, qty + 1));
+
+        stepper.append(dec, count, inc);
+        actionWrap.append(stepper);
+      } else {
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "storefront-add-btn";
+        addBtn.textContent = "+ Add";
+        addBtn.setAttribute("aria-label", `Add ${item.name} to order`);
+        addBtn.addEventListener("click", () => setItemQty(item.sku, 1));
+        actionWrap.append(addBtn);
+      }
+
+      footer.append(priceWrap, actionWrap);
+      card.append(top, meta, footer);
+      grid.append(card);
+    });
+  }
+
+  function buildSummaryLine(item) {
+    const row = document.createElement("div");
+    row.className = "storefront-summary-line";
+
+    const info = document.createElement("div");
+    info.className = "storefront-summary-line-info";
+    const name = document.createElement("span");
+    name.className = "storefront-summary-line-name";
+    name.textContent = item.name;
+    const sub = document.createElement("span");
+    sub.className = "storefront-summary-line-sub";
+    sub.textContent = `${formatMoney(item.unitPrice)}${item.unit} × ${item.qty}`;
+    info.append(name, sub);
+
+    const right = document.createElement("div");
+    right.className = "storefront-summary-line-right";
+    const amount = document.createElement("strong");
+    amount.textContent = formatMoney(item.lineTotal);
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "storefront-remove-btn";
+    removeBtn.textContent = "×";
+    removeBtn.setAttribute("aria-label", `Remove ${item.name}`);
+    removeBtn.addEventListener("click", () => setItemQty(item.sku, 0));
+    right.append(amount, removeBtn);
+
+    row.append(info, right);
+    return row;
+  }
+
+  function renderCartViews() {
+    const summary = getCartSummary();
+    const countText = `${summary.units} item${summary.units === 1 ? "" : "s"}`;
+    const moneyText = formatMoney(summary.total);
+
+    if (headerCartCount) headerCartCount.textContent = String(summary.units);
+    if (sidebarCartCount) sidebarCartCount.textContent = countText;
+    if (sidebarSubtotal) sidebarSubtotal.textContent = formatMoney(summary.subtotal);
+    const sidebarTaxRow = document.getElementById("sidebar-tax-row");
+    const sidebarTaxLabel = document.getElementById("sidebar-tax-label");
+    const sidebarTax = document.getElementById("sidebar-cart-tax");
+    if (sidebarTaxRow) sidebarTaxRow.hidden = summary.taxRate <= 0;
+    if (sidebarTaxLabel) sidebarTaxLabel.textContent = `Tax / VAT (${summary.taxRate}%)`;
+    if (sidebarTax) sidebarTax.textContent = formatMoney(summary.tax);
+    if (sidebarTotal) sidebarTotal.textContent = moneyText;
+    if (sidebarReviewBtn) sidebarReviewBtn.disabled = summary.units === 0;
+
+    if (mobileBar) mobileBar.hidden = summary.units === 0 || (confirmation && !confirmation.hidden);
+    if (mobileBarCount) mobileBarCount.textContent = countText;
+    if (mobileBarTotal) mobileBarTotal.textContent = moneyText;
+
+    if (dialogCartCount) dialogCartCount.textContent = String(summary.units);
+    if (dialogCartTotal) dialogCartTotal.textContent = moneyText;
+
+    if (sidebarCartLines) {
+      if (summary.items.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "storefront-cart-empty";
+        empty.innerHTML = "Tap <strong>Add</strong> on any product or service to start your order.";
+        sidebarCartLines.replaceChildren(empty);
+      } else {
+        sidebarCartLines.replaceChildren(...summary.items.map(buildSummaryLine));
+      }
+    }
+
+    if (dialogCartLines) {
+      if (summary.items.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "storefront-cart-empty";
+        empty.textContent = "No items selected.";
+        dialogCartLines.replaceChildren(empty);
+      } else {
+        dialogCartLines.replaceChildren(...summary.items.map(buildSummaryLine));
+      }
+    }
+  }
+
+  function openCheckout() {
+    const summary = getCartSummary();
+    if (summary.units === 0) {
+      showInlineToast(toastEl, "Select at least one product or service first.");
+      return;
+    }
+    if (settings.minOrderAmount > 0 && summary.subtotal < settings.minOrderAmount) {
+      showInlineToast(toastEl, `Minimum order amount is ${formatMoney(settings.minOrderAmount)}. Add ${formatMoney(settings.minOrderAmount - summary.subtotal)} more.`);
+      return;
+    }
+    renderCartViews();
+    dialog?.showModal();
+  }
+
+  filterBar?.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-store-filter]");
+    if (!btn) return;
+    activeFilter = btn.dataset.storeFilter || "all";
+    filterBar.querySelectorAll("[data-store-filter]").forEach((pill) => {
+      pill.setAttribute("aria-pressed", String(pill === btn));
+    });
+    renderCatalog();
+  });
+
+  searchInput?.addEventListener("input", () => {
+    searchQuery = searchInput.value;
+    renderCatalog();
+  });
+
+  searchForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    renderCatalog();
+  });
+
+  [sidebarReviewBtn, mobileReviewBtn, openCartHeaderBtn].forEach((btn) => btn?.addEventListener("click", openCheckout));
+  [closeDialogBtn, cancelDialogBtn].forEach((btn) => btn?.addEventListener("click", () => dialog?.close()));
+
+  clearCartBtn?.addEventListener("click", () => {
+    cart.clear();
+    renderCatalog();
+    renderCartViews();
+    dialog?.close();
+  });
+
+  orderForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!orderForm.reportValidity()) return;
+    const summary = getCartSummary();
+    if (summary.units === 0) {
+      dialog?.close();
+      return;
+    }
+
+    const name = document.getElementById("order-customer-name")?.value.trim() || "";
+    const phone = document.getElementById("order-customer-phone")?.value.trim() || "";
+    const email = document.getElementById("order-customer-email")?.value.trim() || "";
+    const notes = document.getElementById("order-customer-notes")?.value.trim() || "";
+
+    const orders = loadCustomerOrders();
+    const orderId = nextCustomerOrderId(orders);
+    const newOrder = {
+      id: orderId,
+      createdAt: formatOrderTimestamp(),
+      status: "pending_approval",
+      customerName: name,
+      customerPhone: phone,
+      customerEmail: email,
+      notes,
+      paymentRef: "",
+      items: summary.items,
+      subtotal: summary.subtotal,
+      discount: 0,
+      tax: summary.tax,
+      total: summary.total,
+    };
+
+    saveCustomerOrders([newOrder, ...orders]);
+    cart.clear();
+    orderForm.reset();
+    dialog?.close();
+
+    if (confirmOrderId) confirmOrderId.textContent = `#${orderId}`;
+    if (confirmPhone) confirmPhone.textContent = phone || "WhatsApp";
+    if (confirmTotal) confirmTotal.textContent = formatMoney(newOrder.total);
+    if (confirmPayLink) confirmPayLink.href = `pay.html?order=${encodeURIComponent(orderId)}`;
+    if (confirmLines) {
+      confirmLines.replaceChildren(
+        ...newOrder.items.map((item) => {
+          const row = document.createElement("div");
+          row.className = "receipt-line";
+          const left = document.createElement("span");
+          left.textContent = `${item.name} ×${item.qty}`;
+          const right = document.createElement("span");
+          right.className = "receipt-line-price";
+          right.textContent = formatMoney(item.lineTotal);
+          row.append(left, right);
+          return row;
+        }),
+      );
+    }
+
+    if (workspace) workspace.hidden = true;
+    if (confirmation) confirmation.hidden = false;
+    renderCatalog();
+    renderCartViews();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  startNewOrderBtn?.addEventListener("click", () => {
+    if (confirmation) confirmation.hidden = true;
+    if (workspace) workspace.hidden = false;
+    renderCartViews();
+  });
+
+  renderCatalog();
+  renderCartViews();
+}
+
+function initVendorOrderLinkAndIncoming() {
+  const linkInput = document.getElementById("vendor-order-link-input");
+  const copyLinkBtn = document.getElementById("copy-order-link-btn");
+  const shareWaLink = document.getElementById("share-order-link-wa");
+  const incomingList = document.getElementById("incoming-orders-list");
+  if (!linkInput && !incomingList) return;
+
+  const toastEl = document.getElementById("sale-status-toast");
+  const orderUrl = getPageAbsoluteUrl("order.html");
+  if (linkInput) linkInput.value = orderUrl;
+  if (shareWaLink) shareWaLink.href = buildOrderLinkWhatsAppUrl(orderUrl);
+
+  copyLinkBtn?.addEventListener("click", async () => {
+    const copied = await copyTextWithFeedback(orderUrl, copyLinkBtn, "Copy Link");
+    if (copied) showInlineToast(toastEl, "Customer order link copied! Send it to any customer so they can select items.");
+  });
+
+  if (!incomingList) return;
+
+  const countEl = document.getElementById("incoming-orders-count");
+  const pendingPill = document.getElementById("pending-orders-pill");
+  const emptyState = document.getElementById("incoming-orders-empty");
+  const filterBtns = Array.from(document.querySelectorAll("[data-incoming-filter]"));
+  const salesList = document.getElementById("sales-list");
+
+  let activeFilter = "all";
+
+  function appendOrderToSalesList(order) {
+    if (!salesList) return;
+    const inv = `#${order.id}`;
+    if (salesList.querySelector(`[data-inv="${inv}"]`)) return;
+
+    const summaryText = (order.items || []).map((item) => `${item.name} ×${item.qty}`).join(", ");
+    const receiptItems = (order.items || []).map((item) => ({
+      name: item.name,
+      qty: item.qty,
+      subtotal: formatMoney(item.lineTotal),
+    }));
+
+    const card = document.createElement("article");
+    card.className = "sale-record-card";
+    card.dataset.category = "paid";
+    card.dataset.saleCard = "";
+    card.dataset.inv = inv;
+    card.dataset.date = order.createdAt || "Today";
+    card.dataset.customer = order.customerName;
+    card.dataset.phone = String(order.customerPhone || "").replace(/\D/g, "");
+    card.dataset.total = formatMoney(order.total);
+    card.dataset.items = JSON.stringify(receiptItems);
+
+    const top = document.createElement("div");
+    top.className = "sale-record-top";
+    const badge = document.createElement("span");
+    badge.className = "item-type-badge";
+    badge.dataset.tone = "service";
+    badge.dataset.saleBadge = "";
+    badge.textContent = "Paid • Order Link";
+    const sku = document.createElement("span");
+    sku.className = "item-sku";
+    sku.textContent = `${inv} • ${order.createdAt || "Today"}`;
+    top.append(badge, sku);
+
+    const meta = document.createElement("div");
+    meta.className = "item-meta";
+    const title = document.createElement("h3");
+    title.className = "item-title";
+    title.textContent = order.customerName;
+    const detail = document.createElement("p");
+    detail.className = "item-detail";
+    detail.textContent = summaryText;
+    meta.append(title, detail);
+
+    const actions = document.createElement("div");
+    actions.className = "sale-record-actions";
+    const price = document.createElement("span");
+    price.className = "item-price";
+    price.textContent = formatMoney(order.total);
+    const btnGroup = document.createElement("div");
+    btnGroup.className = "sale-btn-group";
+    const receiptBtn = document.createElement("button");
+    receiptBtn.type = "button";
+    receiptBtn.className = "item-action-btn";
+    receiptBtn.dataset.viewReceipt = "";
+    receiptBtn.textContent = "Receipt";
+    const waLink = document.createElement("a");
+    waLink.className = "whatsapp-btn";
+    waLink.target = "_blank";
+    waLink.rel = "noopener";
+    waLink.textContent = "Send on WhatsApp";
+    waLink.href = buildWhatsAppUrl(order.customerPhone, order.customerName, inv, "Paid (Order Link)", receiptItems, formatMoney(order.total), false);
+    btnGroup.append(receiptBtn, waLink);
+    actions.append(price, btnGroup);
+
+    card.append(top, meta, actions);
+    salesList.prepend(card);
+    document.dispatchEvent(new CustomEvent("pb:sales-updated"));
+  }
+
+  function renderIncomingOrders() {
+    const orders = loadCustomerOrders();
+    const pendingCount = orders.filter((order) => order.status === "pending_approval").length;
+    if (pendingPill) {
+      pendingPill.textContent = pendingCount === 0 ? "No pending approvals" : `${pendingCount} pending approval`;
+      pendingPill.dataset.tone = pendingCount > 0 ? "warning" : "service";
+    }
+    if (countEl) countEl.textContent = `${orders.length} order${orders.length === 1 ? "" : "s"}`;
+
+    const visible = orders.filter((order) => activeFilter === "all" || order.status === activeFilter);
+    incomingList.replaceChildren();
+    if (emptyState) emptyState.hidden = visible.length > 0;
+
+    visible.forEach((order) => {
+      const info = ORDER_STATUS_INFO[order.status] || ORDER_STATUS_INFO.pending_approval;
+      const payUrl = getPageAbsoluteUrl(`pay.html?order=${encodeURIComponent(order.id)}`);
+
+      const card = document.createElement("article");
+      card.className = "sale-record-card incoming-order-card";
+      card.dataset.orderId = order.id;
+
+      const top = document.createElement("div");
+      top.className = "sale-record-top";
+      const badge = document.createElement("span");
+      badge.className = "item-type-badge";
+      badge.dataset.tone = info.tone;
+      badge.textContent = info.label;
+      const metaRight = document.createElement("span");
+      metaRight.className = "item-sku";
+      metaRight.textContent = `#${order.id} • ${order.createdAt || "Today"}`;
+      top.append(badge, metaRight);
+
+      const meta = document.createElement("div");
+      meta.className = "item-meta";
+      const title = document.createElement("h3");
+      title.className = "item-title";
+      title.textContent = `${order.customerName} (${order.customerPhone || "No phone"})`;
+      const itemsLine = document.createElement("p");
+      itemsLine.className = "item-detail";
+      itemsLine.textContent = (order.items || []).map((item) => `${item.name} ×${item.qty}`).join(", ");
+      meta.append(title, itemsLine);
+
+      if (order.notes) {
+        const noteLine = document.createElement("p");
+        noteLine.className = "incoming-order-note";
+        noteLine.textContent = `Note: ${order.notes}`;
+        meta.append(noteLine);
+      }
+
+      if (order.paymentRef) {
+        const refLine = document.createElement("p");
+        refLine.className = "incoming-order-ref";
+        refLine.textContent = `Customer transfer ref: ${order.paymentRef}`;
+        meta.append(refLine);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "sale-record-actions incoming-order-actions";
+      const price = document.createElement("span");
+      price.className = "item-price";
+      price.textContent = formatMoney(order.total);
+
+      const btnGroup = document.createElement("div");
+      btnGroup.className = "sale-btn-group incoming-btn-group";
+
+      if (order.status === "pending_approval") {
+        const acceptBtn = document.createElement("button");
+        acceptBtn.type = "button";
+        acceptBtn.className = "incoming-accept-btn";
+        acceptBtn.dataset.orderAction = "accept";
+        acceptBtn.textContent = "Accept Order";
+
+        const declineBtn = document.createElement("button");
+        declineBtn.type = "button";
+        declineBtn.className = "item-delete-btn incoming-decline-btn";
+        declineBtn.dataset.orderAction = "reject";
+        declineBtn.textContent = "Decline";
+
+        btnGroup.append(acceptBtn, declineBtn);
+      } else if (order.status === "awaiting_payment" || order.status === "payment_submitted") {
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "item-action-btn";
+        copyBtn.dataset.orderAction = "copy-pay-link";
+        copyBtn.dataset.payUrl = payUrl;
+        copyBtn.textContent = "Copy Pay Link";
+
+        const waBtn = document.createElement("a");
+        waBtn.className = "whatsapp-btn";
+        waBtn.target = "_blank";
+        waBtn.rel = "noopener";
+        waBtn.href = buildPaymentLinkWhatsAppUrl(order, payUrl);
+        waBtn.textContent = "Send Payment Link";
+
+        const openLink = document.createElement("a");
+        openLink.className = "item-action-btn";
+        openLink.href = `pay.html?order=${encodeURIComponent(order.id)}`;
+        openLink.textContent = "View Pay Page ↗";
+
+        const paidBtn = document.createElement("button");
+        paidBtn.type = "button";
+        paidBtn.className = "incoming-accept-btn";
+        paidBtn.dataset.orderAction = "mark-paid";
+        paidBtn.textContent = "Mark Paid";
+
+        btnGroup.append(copyBtn, waBtn, openLink, paidBtn);
+      } else if (order.status === "paid") {
+        const viewLink = document.createElement("a");
+        viewLink.className = "item-action-btn";
+        viewLink.href = `pay.html?order=${encodeURIComponent(order.id)}`;
+        viewLink.textContent = "Payment Summary ↗";
+        btnGroup.append(viewLink);
+      }
+
+      actions.append(price, btnGroup);
+      card.append(top, meta, actions);
+      incomingList.append(card);
+    });
+  }
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeFilter = btn.dataset.incomingFilter || "all";
+      filterBtns.forEach((pill) => pill.setAttribute("aria-pressed", String(pill === btn)));
+      renderIncomingOrders();
+    });
+  });
+
+  incomingList.addEventListener("click", async (event) => {
+    const actionBtn = event.target.closest("[data-order-action]");
+    if (!actionBtn) return;
+    const card = actionBtn.closest("[data-order-id]");
+    const orderId = card?.dataset.orderId;
+    if (!orderId) return;
+
+    const action = actionBtn.dataset.orderAction;
+    if (action === "copy-pay-link") {
+      const payUrl = actionBtn.dataset.payUrl || getPageAbsoluteUrl(`pay.html?order=${encodeURIComponent(orderId)}`);
+      const copied = await copyTextWithFeedback(payUrl, actionBtn, "Copy Pay Link");
+      if (copied) showInlineToast(toastEl, `Payment link for #${orderId} copied to clipboard.`);
+      return;
+    }
+
+    const orders = loadCustomerOrders();
+    const order = orders.find((entry) => entry.id === orderId);
+    if (!order) return;
+
+    if (action === "accept") {
+      order.status = "awaiting_payment";
+      saveCustomerOrders(orders);
+      renderIncomingOrders();
+      showInlineToast(toastEl, `Accepted #${orderId}! You can now send the payment details link to ${order.customerName}.`);
+    } else if (action === "reject") {
+      order.status = "rejected";
+      saveCustomerOrders(orders);
+      renderIncomingOrders();
+      showInlineToast(toastEl, `Order #${orderId} was declined.`);
+    } else if (action === "mark-paid") {
+      order.status = "paid";
+      saveCustomerOrders(orders);
+      appendOrderToSalesList(order);
+      renderIncomingOrders();
+      showInlineToast(toastEl, `Order #${orderId} marked as Paid and added to Sales & Invoices.`);
+    }
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key === CUSTOMER_ORDERS_STORAGE_KEY) renderIncomingOrders();
+  });
+
+  renderIncomingOrders();
+}
+
+function initPaymentDetailsPage() {
+  if (document.body.dataset.storefrontPage !== "pay") return;
+
+  const params = new URLSearchParams(window.location.search);
+  const requestedId = params.get("order") || "";
+  const toastEl = document.getElementById("pay-page-toast");
+
+  const setElText = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+  };
+
+  function getActiveOrder() {
+    const orders = loadCustomerOrders();
+    if (requestedId) {
+      const found = orders.find((entry) => entry.id.toLowerCase() === requestedId.toLowerCase());
+      if (found) return found;
+    }
+    return orders.find((entry) => entry.status === "awaiting_payment") || orders[0] || DEFAULT_CUSTOMER_ORDERS[1];
+  }
+
+  function renderPaymentPage() {
+    const settings = loadVendorSettings();
+    const order = getActiveOrder();
+    const info = ORDER_STATUS_INFO[order.status] || ORDER_STATUS_INFO.awaiting_payment;
+
+    const brandNameEl = document.querySelector(".storefront-brand-name");
+    if (brandNameEl) brandNameEl.textContent = settings.storeName;
+    document.querySelectorAll("[data-store-name]").forEach((el) => {
+      el.textContent = settings.storeName;
+    });
+    setElText("pay-vendor-store-val", settings.storeName);
+    setElText("pay-pending-store-name", settings.storeName);
+
+    const receiptFooterEl = document.getElementById("pay-receipt-footer");
+    if (receiptFooterEl) {
+      receiptFooterEl.textContent = settings.receiptFooter || "";
+      receiptFooterEl.hidden = !settings.receiptFooter;
+    }
+
+    const subtotal = Number(order.subtotal ?? order.total) || 0;
+    const discount = Number(order.discount ?? 0) || 0;
+    const taxRate = Number(settings.taxRate) || 0;
+    const tax = order.tax > 0 ? Number(order.tax) : Math.round(subtotal * (taxRate / 100) * 100) / 100;
+    const total = subtotal - discount + tax;
+
+    setElText("pay-order-id-label", `Order #${order.id}`);
+    setElText("pay-hero-total", formatMoney(total));
+    setElText("pay-hero-sub", `${settings.storeName} · Ordered ${order.createdAt || "Today"}`);
+    setElText("pay-ref-code", order.id);
+    setElText("bank-ref-val", order.id);
+    setElText("pay-pickup-ref", order.id);
+    setElText("pay-card-amount", formatMoney(total));
+    setElText("pay-order-date", order.createdAt || "Today");
+    setElText("pay-items-count", `${(order.items || []).reduce((sum, item) => sum + item.qty, 0)} item(s) selected`);
+    setElText("pay-subtotal", formatMoney(subtotal));
+    setElText("pay-discount", formatMoney(discount));
+    setElText("pay-tax", formatMoney(tax));
+    setElText("pay-grand-total", formatMoney(total));
+
+    // Render ALL saved bank transfer accounts (primary first)
+    const bankAccountsContainer = document.getElementById("pay-bank-accounts-list");
+    if (bankAccountsContainer) {
+      const sortedBanks = [...(settings.bankAccounts || [])].sort((a, b) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary)));
+      if (!sortedBanks.length) {
+        const emptyNote = document.createElement("p");
+        emptyNote.className = "storefront-empty";
+        emptyNote.textContent = "No bank account configured yet. Please contact the vendor on WhatsApp for payment details.";
+        bankAccountsContainer.replaceChildren(emptyNote);
+      } else {
+        bankAccountsContainer.replaceChildren(
+          ...sortedBanks.map((acct) => {
+            const box = document.createElement("div");
+            box.className = "pay-bank-box";
+
+            const makeRow = (label, value, isMono = false, copyable = false, badgeText = "") => {
+              const row = document.createElement("div");
+              row.className = "pay-bank-row";
+              const left = document.createElement("div");
+              const lbl = document.createElement("span");
+              lbl.className = "pay-bank-label";
+              lbl.textContent = label;
+              const val = document.createElement("strong");
+              val.className = isMono ? "pay-bank-value pay-mono" : "pay-bank-value";
+              val.textContent = value;
+              left.append(lbl, val);
+              row.append(left);
+              if (badgeText) {
+                const badge = document.createElement("span");
+                badge.className = "item-type-badge";
+                badge.dataset.tone = "service";
+                badge.textContent = badgeText;
+                row.append(badge);
+              } else if (copyable && value) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "item-action-btn pay-copy-btn";
+                btn.textContent = "Copy";
+                btn.addEventListener("click", async () => {
+                  const ok = await copyTextWithFeedback(value, btn, "Copy");
+                  if (ok) showInlineToast(toastEl, `Copied ${value} to clipboard.`);
+                });
+                row.append(btn);
+              }
+              return row;
+            };
+
+            box.append(
+              makeRow("Bank Name", acct.bankName, false, false, acct.isPrimary ? "Primary" : ""),
+              makeRow("Account Name", acct.accountName),
+              makeRow("Account Number", acct.accountNumber, true, true),
+            );
+            if (acct.routingCode) {
+              box.append(makeRow("Routing / Sort Code / IBAN", acct.routingCode, true, true));
+            }
+            return box;
+          }),
+        );
+      }
+    }
+
+    const instructionsEl = document.getElementById("pay-instructions-note");
+    if (instructionsEl) {
+      instructionsEl.textContent = settings.paymentInstructions || "";
+      instructionsEl.hidden = !settings.paymentInstructions;
+    }
+
+    // Online payment link button (when set in Store Settings)
+    const onlineBtn = document.getElementById("pay-online-link-btn");
+    const cardDesc = document.getElementById("pay-card-desc");
+    const cardHint = document.getElementById("pay-card-hint");
+    if (onlineBtn) {
+      const hasUrl = /^https?:\/\//i.test(settings.paymentLinkUrl || "");
+      onlineBtn.hidden = !hasUrl;
+      if (hasUrl) {
+        onlineBtn.href = settings.paymentLinkUrl;
+        if (cardDesc) cardDesc.textContent = `Pay securely via ${settings.storeName}'s online checkout link.`;
+        if (cardHint) cardHint.textContent = `After paying online, come back and click "I've Completed Payment" below.`;
+      }
+    }
+
+    // Apply enabled payment method tabs
+    const methodFlags = {
+      transfer: settings.payTransfer !== false,
+      card: settings.payCard !== false,
+      pickup: settings.payCash !== false,
+    };
+    let firstVisibleTab = null;
+    document.querySelectorAll("[data-pay-tab]").forEach((tab) => {
+      const enabled = methodFlags[tab.dataset.payTab] ?? true;
+      tab.hidden = !enabled;
+      if (enabled && !firstVisibleTab) firstVisibleTab = tab;
+    });
+    if (firstVisibleTab) {
+      const selected = document.querySelector('[data-pay-tab][aria-selected="true"]:not([hidden])') || firstVisibleTab;
+      document.querySelectorAll("[data-pay-tab]").forEach((t) => t.setAttribute("aria-selected", String(t === selected)));
+      document.querySelectorAll("[data-pay-panel]").forEach((p) => {
+        p.hidden = p.dataset.payPanel !== selected.dataset.payTab;
+      });
+    }
+
+    const pickupHint = document.querySelector('[data-pay-panel="pickup"] .pay-alt-hint');
+    if (pickupHint) {
+      pickupHint.textContent = `${getTodayHoursText(settings)}${settings.address ? ` · ${settings.address}` : ""} · Ref: ${order.id}`;
+    }
+
+    const copyRefBtn = document.getElementById("copy-ref-btn");
+    if (copyRefBtn) copyRefBtn.dataset.copyValue = order.id;
+
+    setElText("pay-customer-name", order.customerName || "—");
+    setElText("pay-customer-phone", order.customerPhone || "—");
+    setElText("pay-customer-email", order.customerEmail || "Not provided");
+
+    const notesWrap = document.getElementById("pay-notes-wrap");
+    if (notesWrap) {
+      notesWrap.hidden = !order.notes;
+      setElText("pay-customer-notes", order.notes || "");
+    }
+
+    const badge = document.getElementById("pay-status-badge");
+    if (badge) {
+      badge.dataset.tone = info.tone;
+      badge.textContent =
+        order.status === "awaiting_payment"
+          ? "Accepted • Ready for Payment"
+          : order.status === "payment_submitted"
+            ? "Payment Reported • Verifying"
+            : order.status === "paid"
+              ? "Paid • Confirmed"
+              : info.label;
+    }
+
+    const amountLabel = document.getElementById("pay-amount-label");
+    const grandLabel = document.getElementById("pay-grand-label");
+    const statusNote = document.getElementById("pay-status-note");
+    const pendingLock = document.getElementById("pay-pending-lock");
+    const methodsContent = document.getElementById("pay-methods-content");
+    const confirmForm = document.getElementById("pay-confirm-form");
+    const markSentBtn = document.getElementById("mark-payment-sent-btn");
+
+    if (order.status === "pending_approval") {
+      if (amountLabel) amountLabel.textContent = "Estimated Total";
+      if (grandLabel) grandLabel.textContent = "Estimated Total";
+      if (statusNote) statusNote.textContent = "Your order request has been received and is awaiting vendor approval. Once accepted, bank transfer and payment options will appear below.";
+      if (pendingLock) pendingLock.hidden = false;
+      if (methodsContent) methodsContent.hidden = true;
+    } else if (order.status === "rejected") {
+      if (amountLabel) amountLabel.textContent = "Order Total";
+      if (grandLabel) grandLabel.textContent = "Order Total";
+      if (statusNote) statusNote.textContent = "This order was declined by the vendor. Please contact Northstar Studio LLC on WhatsApp if you have questions.";
+      if (pendingLock) pendingLock.hidden = true;
+      if (methodsContent) methodsContent.hidden = true;
+    } else if (order.status === "paid") {
+      if (amountLabel) amountLabel.textContent = "Total Paid";
+      if (grandLabel) grandLabel.textContent = "Total Paid";
+      if (statusNote) statusNote.textContent = "Payment confirmed! Thank you for your business with Northstar Studio LLC.";
+      if (pendingLock) pendingLock.hidden = true;
+      if (methodsContent) methodsContent.hidden = false;
+      if (confirmForm) confirmForm.hidden = true;
+    } else if (order.status === "payment_submitted") {
+      if (amountLabel) amountLabel.textContent = "Payment Reported";
+      if (grandLabel) grandLabel.textContent = "Total Amount";
+      if (statusNote) statusNote.textContent = "We've notified Northstar Studio LLC that your payment has been sent. They will verify and mark your order as paid shortly.";
+      if (pendingLock) pendingLock.hidden = true;
+      if (methodsContent) methodsContent.hidden = false;
+      if (confirmForm) confirmForm.hidden = false;
+      if (markSentBtn) {
+        markSentBtn.disabled = true;
+        markSentBtn.textContent = "Payment Reported ✓";
+      }
+    } else {
+      if (amountLabel) amountLabel.textContent = "Total Amount Due";
+      if (grandLabel) grandLabel.textContent = "Total Due";
+      if (statusNote) statusNote.textContent = "Your order has been accepted by the vendor. Review the selected items below and complete payment using any of the options provided.";
+      if (pendingLock) pendingLock.hidden = true;
+      if (methodsContent) methodsContent.hidden = false;
+      if (confirmForm) confirmForm.hidden = false;
+      if (markSentBtn) {
+        markSentBtn.disabled = false;
+        markSentBtn.textContent = "I've Completed Payment";
+      }
+    }
+
+    const itemsList = document.getElementById("pay-items-list");
+    if (itemsList) {
+      itemsList.replaceChildren(
+        ...(order.items || []).map((item) => {
+          const row = document.createElement("div");
+          row.className = "pay-item-row";
+
+          const left = document.createElement("div");
+          left.className = "pay-item-info";
+          const name = document.createElement("strong");
+          name.className = "pay-item-name";
+          name.textContent = item.name;
+          const meta = document.createElement("span");
+          meta.className = "pay-item-meta";
+          const typeLabel = item.type === "service" ? "Service" : item.type === "subscription" ? "Subscription" : "Product";
+          meta.textContent = `${typeLabel} · ${item.sku} · ${formatMoney(item.unitPrice)}${item.unit || ""} × ${item.qty}`;
+          left.append(name, meta);
+
+          const price = document.createElement("span");
+          price.className = "pay-item-price";
+          price.textContent = formatMoney(item.lineTotal);
+
+          row.append(left, price);
+          return row;
+        }),
+      );
+    }
+
+    const waBtn = document.getElementById("pay-whatsapp-vendor-link");
+    if (waBtn) {
+      const waDigits = String(settings.whatsapp || VENDOR_WHATSAPP_PHONE).replace(/\D/g, "") || VENDOR_WHATSAPP_PHONE;
+      const msg = `Hi ${settings.storeName}, regarding my order #${order.id} (${formatMoney(total)}).`;
+      waBtn.href = `https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`;
+    }
+  }
+
+  // Tabs
+  const tabs = Array.from(document.querySelectorAll("[data-pay-tab]"));
+  const panels = Array.from(document.querySelectorAll("[data-pay-panel]"));
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const target = tab.dataset.payTab;
+      tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+      panels.forEach((p) => {
+        p.hidden = p.dataset.payPanel !== target;
+      });
+    });
+  });
+
+  // Copy buttons
+  document.querySelectorAll("[data-copy-value]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const value = btn.dataset.copyValue || "";
+      const copied = await copyTextWithFeedback(value, btn, "Copy");
+      if (copied) showInlineToast(toastEl, `Copied ${value} to clipboard.`);
+    });
+  });
+
+  // Print buttons
+  [document.getElementById("pay-print-btn"), document.getElementById("pay-print-inline-btn")].forEach((btn) => {
+    btn?.addEventListener("click", () => window.print());
+  });
+
+  // Customer marks payment sent
+  document.getElementById("pay-confirm-form")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const order = getActiveOrder();
+    const refInput = document.getElementById("pay-tx-reference");
+    const orders = loadCustomerOrders();
+    const match = orders.find((entry) => entry.id === order.id);
+    if (match) {
+      match.status = "payment_submitted";
+      match.paymentRef = refInput?.value.trim() || "Customer confirmed transfer";
+      saveCustomerOrders(orders);
+      renderPaymentPage();
+      showInlineToast(toastEl, `Thank you! Northstar Studio LLC has been notified that payment for #${order.id} was sent.`);
+    }
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key === CUSTOMER_ORDERS_STORAGE_KEY || event.key === VENDOR_SETTINGS_STORAGE_KEY) renderPaymentPage();
+  });
+
+  renderPaymentPage();
+}
+
 initTheme();
 initMobileNavDrawer();
 initAuthPages();
@@ -3591,3 +5541,8 @@ initSuperAdminPage();
 initAdminPlansPage();
 initAdminSupportPage();
 initAdminReportsPage();
+initOrderStorefrontPage();
+initVendorOrderLinkAndIncoming();
+initPaymentDetailsPage();
+initVendorSettingsPage();
+syncVendorShellFromSettings();

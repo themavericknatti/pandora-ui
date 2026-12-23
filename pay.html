@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("pb-color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Payment Details — Northstar Studio LLC · Pandora Books</title>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body class="vendor-page storefront-page" data-storefront-page="pay">
+  <header class="app-header storefront-header">
+    <div class="header-inner storefront-header-inner">
+      <a href="order.html" class="brand-lockup landing-brand vendor-brand" aria-label="Back to Northstar Studio LLC catalog">
+        <span class="landing-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M4.5 8.2c3.8-1 7.7-.5 11.5 1.8 3.8-2.3 7.7-2.8 11.5-1.8v14.2c-3.8-1-7.7-.5-11.5 1.6-3.8-2.1-7.7-2.6-11.5-1.6V8.2Z" fill="var(--l-emerald)" fill-opacity=".16" stroke="var(--l-emerald)" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M16 10v14" stroke="var(--l-emerald)" stroke-width="1.7"/>
+            <path d="m8.2 19.3 3.6-3.6 2.5 2.1 3.5-4.3 2.7 1.8" stroke="var(--l-gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M17.8 14.4h3.2v3.1" stroke="var(--l-gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="storefront-brand-copy">
+          <span class="storefront-brand-name">Northstar Studio LLC</span>
+          <span class="storefront-brand-sub">Payment Invoice · Pandora Books</span>
+        </span>
+      </a>
+      <div class="header-actions pay-no-print">
+        <button type="button" class="icon-btn vendor-header-btn" id="pay-print-btn" aria-label="Print invoice">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        </button>
+        <button type="button" class="icon-btn vendor-header-btn" popovertarget="theme-popover" aria-label="Appearance settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="theme-popover" class="app-popover" popover="auto">
+    <h2 class="popover-title">Display Theme</h2>
+    <div class="theme-segmented" role="group" aria-label="Color theme">
+      <button type="button" class="theme-option" data-theme-value="system" aria-pressed="true">System</button>
+      <button type="button" class="theme-option" data-theme-value="light" aria-pressed="false">Light</button>
+      <button type="button" class="theme-option" data-theme-value="dark" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+
+  <main class="page-container storefront-container pay-container">
+    <div id="pay-page-toast" class="status-toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Dynamic Status & Amount Hero -->
+    <section class="wallet-card pay-hero" aria-label="Payment summary">
+      <div class="wallet-top">
+        <span class="wallet-tier">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6 15h4"/></svg>
+          <span id="pay-order-id-label">Order #ORD-3040</span>
+        </span>
+        <span class="item-type-badge" id="pay-status-badge" data-tone="service">Accepted • Awaiting Payment</span>
+      </div>
+
+      <div class="pay-hero-row">
+        <div>
+          <p class="wallet-balance-label" id="pay-amount-label">Total Amount Due</p>
+          <h1 class="wallet-balance-amount" id="pay-hero-total">$0.00</h1>
+          <p class="wallet-points" id="pay-hero-sub">Northstar Studio LLC · Ordered —</p>
+        </div>
+        <div class="pay-hero-ref">
+          <span class="pay-hero-ref-label">Payment Ref</span>
+          <strong class="pay-hero-ref-code" id="pay-ref-code">ORD-3040</strong>
+        </div>
+      </div>
+
+      <div class="pay-status-note" id="pay-status-note">
+        Your order has been accepted by the vendor. Review the selected items below and complete payment using any of the options provided.
+      </div>
+    </section>
+
+    <div class="pay-layout">
+      <!-- Left Column: Selected Items & Customer Details -->
+      <div class="pay-details-col">
+        <section class="pay-card" aria-labelledby="pay-items-heading">
+          <div class="pay-card-head">
+            <div>
+              <h2 class="pay-card-title" id="pay-items-heading">Selected Products &amp; Services</h2>
+              <p class="pay-card-sub" id="pay-items-count">0 items</p>
+            </div>
+            <span class="item-sku" id="pay-order-date">—</span>
+          </div>
+
+          <div class="pay-items-list" id="pay-items-list"></div>
+
+          <div class="pay-totals">
+            <div class="pay-total-row">
+              <span>Subtotal</span>
+              <span id="pay-subtotal">$0.00</span>
+            </div>
+            <div class="pay-total-row">
+              <span>Discount</span>
+              <span id="pay-discount">$0.00</span>
+            </div>
+            <div class="pay-total-row">
+              <span>Tax / Service Fee</span>
+              <span id="pay-tax">$0.00</span>
+            </div>
+            <div class="pay-total-row is-grand">
+              <span id="pay-grand-label">Total Due</span>
+              <strong id="pay-grand-total">$0.00</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="pay-card" aria-labelledby="pay-customer-heading">
+          <h2 class="pay-card-title" id="pay-customer-heading">Order &amp; Customer Details</h2>
+          <dl class="pay-meta-grid">
+            <div class="pay-meta-item">
+              <dt>Customer</dt>
+              <dd id="pay-customer-name">—</dd>
+            </div>
+            <div class="pay-meta-item">
+              <dt>Phone / WhatsApp</dt>
+              <dd id="pay-customer-phone">—</dd>
+            </div>
+            <div class="pay-meta-item">
+              <dt>Email</dt>
+              <dd id="pay-customer-email">—</dd>
+            </div>
+            <div class="pay-meta-item">
+              <dt>Vendor Store</dt>
+              <dd id="pay-vendor-store-val">Northstar Studio LLC</dd>
+            </div>
+            <div class="pay-meta-item pay-meta-full" id="pay-notes-wrap" hidden>
+              <dt>Order Notes</dt>
+              <dd id="pay-customer-notes">—</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      <!-- Right Column: Payment Methods & Confirmation -->
+      <aside class="pay-action-col" aria-label="Payment instructions and confirmation">
+        <section class="pay-card pay-method-card" id="pay-instructions-card">
+          <h2 class="pay-card-title">How to Pay</h2>
+          <p class="pay-card-sub">Choose your preferred payment method below and include the payment reference.</p>
+
+          <div class="pay-pending-lock" id="pay-pending-lock" hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <div>
+              <strong>Waiting for vendor approval</strong>
+              <p>Payment account details will unlock right here as soon as <span id="pay-pending-store-name">Northstar Studio LLC</span> accepts your order.</p>
+            </div>
+          </div>
+
+          <div id="pay-methods-content">
+            <div class="pay-method-tabs" role="tablist" aria-label="Payment method">
+              <button type="button" class="pay-method-tab" role="tab" data-pay-tab="transfer" aria-selected="true">Bank Transfer</button>
+              <button type="button" class="pay-method-tab" role="tab" data-pay-tab="card" aria-selected="false">Card / Online</button>
+              <button type="button" class="pay-method-tab" role="tab" data-pay-tab="pickup" aria-selected="false">Cash / Pickup</button>
+            </div>
+
+            <!-- Bank Transfer -->
+            <div class="pay-tab-panel" data-pay-panel="transfer">
+              <div class="pay-bank-accounts" id="pay-bank-accounts-list"></div>
+              <div class="pay-bank-box pay-ref-box">
+                <div class="pay-bank-row">
+                  <div>
+                    <span class="pay-bank-label">Payment Reference (Important)</span>
+                    <strong class="pay-bank-value pay-mono" id="bank-ref-val">ORD-3040</strong>
+                  </div>
+                  <button type="button" class="item-action-btn pay-copy-btn" id="copy-ref-btn" data-copy-value="ORD-3040">Copy</button>
+                </div>
+              </div>
+              <p class="pay-instructions-note" id="pay-instructions-note" hidden></p>
+            </div>
+
+            <!-- Card / Online -->
+            <div class="pay-tab-panel" data-pay-panel="card" hidden>
+              <div class="pay-alt-box">
+                <p id="pay-card-desc">Online card checkout can be connected to Paystack, Flutterwave, or Stripe when wired to your backend.</p>
+                <div class="pay-card-preview">
+                  <span class="pay-bank-label">Amount to Charge</span>
+                  <strong class="pay-mono" id="pay-card-amount">$0.00</strong>
+                </div>
+                <a href="#" class="landing-btn landing-btn-primary pay-submit-btn" id="pay-online-link-btn" target="_blank" rel="noopener" hidden>Pay Securely Online ↗</a>
+                <p class="pay-alt-hint" id="pay-card-hint">For this preview, please use <strong>Bank Transfer</strong> or notify the vendor on WhatsApp.</p>
+              </div>
+            </div>
+
+            <!-- Cash / Pickup -->
+            <div class="pay-tab-panel" data-pay-panel="pickup" hidden>
+              <div class="pay-alt-box">
+                <p>Pay in person by cash or POS terminal when picking up your order or during service delivery.</p>
+                <p class="pay-alt-hint"><strong>Store Hours:</strong> Mon–Sat, 9:00 AM – 6:00 PM · Bring reference <strong id="pay-pickup-ref">ORD-3040</strong>.</p>
+              </div>
+            </div>
+
+            <!-- Confirm Payment Form -->
+            <form id="pay-confirm-form" class="pay-confirm-form pay-no-print">
+              <div class="form-field">
+                <label class="form-label" for="pay-tx-reference">Transfer Reference / Note <span class="storefront-optional">(optional)</span></label>
+                <input type="text" id="pay-tx-reference" class="form-control" placeholder="e.g. Receipt # or last 4 digits">
+              </div>
+              <button type="submit" class="landing-btn landing-btn-primary pay-submit-btn" id="mark-payment-sent-btn">
+                I've Completed Payment
+              </button>
+            </form>
+          </div>
+
+          <div class="pay-secondary-actions pay-no-print">
+            <a class="whatsapp-btn pay-wa-btn" id="pay-whatsapp-vendor-link" href="https://wa.me/" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <span>Message Vendor on WhatsApp</span>
+            </a>
+            <div class="pay-tool-row">
+              <button type="button" class="item-action-btn" id="pay-print-inline-btn">Print / Save PDF</button>
+              <a href="order.html" class="item-action-btn">← Back to Catalog</a>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="storefront-footer pay-no-print">
+    <p id="pay-receipt-footer" hidden></p>
+    <p><span data-store-name>Northstar Studio LLC</span> · Verified Invoice Link powered by <strong>Pandora Books</strong></p>
+  </footer>
+</body>
+</html>

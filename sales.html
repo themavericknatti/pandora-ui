@@ -77,6 +77,12 @@
             </a>
           </li>
           <li>
+            <a href="settings.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>Settings</span>
+            </a>
+          </li>
+          <li>
             <a href="admin/index.html" class="sidebar-link">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
               <span>Admin Panel</span>
@@ -107,6 +113,9 @@
           </a>
           <div class="header-actions">
             <span class="vendor-online-pill"><i aria-hidden="true"></i>Online</span>
+            <a href="settings.html" class="icon-btn vendor-header-btn" aria-label="Store settings">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </a>
             <button type="button" class="icon-btn vendor-header-btn" popovertarget="theme-popover" aria-label="Appearance settings">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
             </button>
@@ -138,9 +147,36 @@
             <h1 class="vendor-page-title">Orders &amp; Sales</h1>
             <p class="vendor-page-sub">Northstar Studio LLC · <strong>4 records</strong></p>
           </div>
+          <a href="order.html" class="wallet-eye-btn vendor-head-link" target="_blank" rel="noopener">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <span>Preview Catalog</span>
+          </a>
         </section>
 
         <div id="sale-status-toast" class="status-toast" role="status" aria-live="polite" hidden></div>
+
+        <!-- Shareable Customer Order Link -->
+        <section class="order-link-card" id="share-order-link" aria-labelledby="share-order-link-title">
+          <div class="order-link-copy">
+            <span class="wallet-tier">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              Shareable Order Link
+            </span>
+            <h2 class="order-link-title" id="share-order-link-title">Send Catalog Link to Customers</h2>
+            <p class="order-link-desc">Customers pick available products or services and submit a pending order. Accept it to send their payment details link.</p>
+          </div>
+          <div class="order-link-controls">
+            <div class="order-link-input-wrap">
+              <label for="vendor-order-link-input" class="sale-visually-hidden">Customer order page link</label>
+              <input type="text" id="vendor-order-link-input" class="form-control order-link-input" value="order.html" readonly>
+              <button type="button" class="item-action-btn order-link-copy-btn" id="copy-order-link-btn">Copy Link</button>
+            </div>
+            <div class="order-link-actions">
+              <a href="https://wa.me/" target="_blank" rel="noopener" class="whatsapp-btn" id="share-order-link-wa">Share on WhatsApp</a>
+              <a href="order.html" class="item-action-btn">Open Storefront ↗</a>
+            </div>
+          </div>
+        </section>
 
         <section class="hero-bento" aria-label="Sales overview">
           <article class="wallet-card">
@@ -196,6 +232,26 @@
               <progress class="reading-progress" value="78" max="100" aria-label="Collection rate">78%</progress>
             </div>
           </div>
+        </section>
+
+        <!-- Incoming Customer Orders (from order.html link) -->
+        <section class="catalog-section incoming-orders-section" id="incoming-orders-section" aria-labelledby="incoming-orders-heading">
+          <div class="section-header">
+            <div class="incoming-orders-title-wrap">
+              <h2 class="section-title" id="incoming-orders-heading">Customer Orders</h2>
+              <span class="item-type-badge" data-tone="warning" id="pending-orders-pill">1 pending approval</span>
+            </div>
+            <span class="item-sku" id="incoming-orders-count">2 orders</span>
+          </div>
+          <div class="filter-bar" role="group" aria-label="Filter incoming customer orders">
+            <button type="button" class="filter-pill" data-incoming-filter="all" aria-pressed="true">All Orders</button>
+            <button type="button" class="filter-pill" data-incoming-filter="pending_approval" aria-pressed="false">Pending Approval</button>
+            <button type="button" class="filter-pill" data-incoming-filter="awaiting_payment" aria-pressed="false">Awaiting Payment</button>
+            <button type="button" class="filter-pill" data-incoming-filter="payment_submitted" aria-pressed="false">Payment Reported</button>
+            <button type="button" class="filter-pill" data-incoming-filter="paid" aria-pressed="false">Paid</button>
+          </div>
+          <div class="sales-list" id="incoming-orders-list"></div>
+          <p class="storefront-empty" id="incoming-orders-empty" hidden>No customer orders in this status yet. Share your order link above to start receiving requests.</p>
         </section>
 
         <section class="search-section" aria-label="Search sales and invoices">

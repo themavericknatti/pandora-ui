@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("pb-color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Order Catalog — Northstar Studio LLC · Pandora Books</title>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body class="vendor-page storefront-page" data-storefront-page="order">
+  <header class="app-header storefront-header">
+    <div class="header-inner storefront-header-inner">
+      <a href="order.html" class="brand-lockup landing-brand vendor-brand" aria-label="Northstar Studio LLC storefront">
+        <span class="landing-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M4.5 8.2c3.8-1 7.7-.5 11.5 1.8 3.8-2.3 7.7-2.8 11.5-1.8v14.2c-3.8-1-7.7-.5-11.5 1.6-3.8-2.1-7.7-2.6-11.5-1.6V8.2Z" fill="var(--l-emerald)" fill-opacity=".16" stroke="var(--l-emerald)" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M16 10v14" stroke="var(--l-emerald)" stroke-width="1.7"/>
+            <path d="m8.2 19.3 3.6-3.6 2.5 2.1 3.5-4.3 2.7 1.8" stroke="var(--l-gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M17.8 14.4h3.2v3.1" stroke="var(--l-gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="storefront-brand-copy">
+          <span class="storefront-brand-name">Northstar Studio LLC</span>
+          <span class="storefront-brand-sub">Powered by Pandora Books</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <span class="vendor-online-pill"><i aria-hidden="true"></i>Accepting Orders</span>
+        <button type="button" class="icon-btn vendor-header-btn" popovertarget="theme-popover" aria-label="Appearance settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button type="button" class="storefront-cart-btn" id="open-cart-header-btn" aria-label="Review selected items">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="storefront-cart-count" id="header-cart-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="theme-popover" class="app-popover" popover="auto">
+    <h2 class="popover-title">Display Theme</h2>
+    <div class="theme-segmented" role="group" aria-label="Color theme">
+      <button type="button" class="theme-option" data-theme-value="system" aria-pressed="true">System</button>
+      <button type="button" class="theme-option" data-theme-value="light" aria-pressed="false">Light</button>
+      <button type="button" class="theme-option" data-theme-value="dark" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+
+  <main class="page-container storefront-container">
+    <div id="order-page-toast" class="status-toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Storefront Hero -->
+    <section class="wallet-card storefront-hero" aria-label="Store information">
+      <div class="wallet-top">
+        <span class="wallet-tier">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          Customer Order Link
+        </span>
+        <span class="storefront-step-badge">Step 1 of 2 · Select Items</span>
+      </div>
+      <div class="storefront-hero-grid">
+        <div class="storefront-hero-copy">
+          <h1 class="storefront-title">Browse &amp; Place Your Order</h1>
+          <p class="storefront-subtitle">Select the products, services, or subscriptions you want from <strong data-store-name>Northstar Studio LLC</strong>. Your request goes straight to the vendor as a pending order—once accepted, you’ll receive a payment details link.</p>
+        </div>
+        <div class="storefront-meta-pills" aria-label="Store details">
+          <span class="storefront-meta-chip" id="storefront-available-count">5 items available</span>
+          <span class="storefront-meta-chip">No payment charged yet</span>
+          <span class="storefront-meta-chip">Fast WhatsApp confirmation</span>
+        </div>
+        <details class="storefront-info-details" id="storefront-info-panel">
+          <summary class="storefront-info-summary">Store hours, delivery &amp; pickup info</summary>
+          <div class="storefront-info-body">
+            <div class="storefront-info-col">
+              <strong>Opening Hours</strong>
+              <ul class="storefront-hours-list" id="storefront-hours-list"></ul>
+            </div>
+            <div class="storefront-info-col">
+              <strong>Delivery &amp; Pickup</strong>
+              <p id="storefront-delivery-info">—</p>
+              <p id="storefront-pickup-info">—</p>
+              <p id="storefront-address-info" hidden></p>
+              <p id="storefront-min-order-info" hidden></p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Order Submitted Confirmation View (hidden until submitted) -->
+    <section class="storefront-confirmation" id="order-confirmation" hidden aria-live="polite">
+      <div class="storefront-confirmation-card">
+        <div class="storefront-confirm-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <span class="item-type-badge" data-tone="warning">Pending Vendor Approval</span>
+        <h2 class="storefront-confirm-title">Order Request Sent!</h2>
+        <p class="storefront-confirm-desc">Your order <strong id="confirm-order-id">#ORD-3042</strong> has been sent to <strong data-store-name>Northstar Studio LLC</strong>. Once accepted, the vendor will send your payment details link to <strong id="confirm-customer-phone">—</strong>.</p>
+
+        <div class="storefront-confirm-summary">
+          <div class="storefront-confirm-lines" id="confirm-order-lines"></div>
+          <div class="storefront-summary-total-row">
+            <span>Estimated Total</span>
+            <strong id="confirm-order-total">$0.00</strong>
+          </div>
+        </div>
+
+        <div class="storefront-confirm-actions">
+          <a href="pay.html" class="landing-btn landing-btn-primary" id="confirm-pay-page-link">View Order Status Page →</a>
+          <a href="sales.html" class="btn-secondary storefront-secondary-link">Open Vendor Orders (Demo)</a>
+          <button type="button" class="item-action-btn" id="start-new-order-btn">Place Another Order</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Ordering Workspace -->
+    <div class="storefront-layout" id="storefront-workspace">
+      <div class="storefront-catalog-col">
+        <!-- Search & Filters -->
+        <section class="search-section" aria-label="Search available products and services">
+          <search>
+            <form class="search-form" id="storefront-search-form" role="search">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <label for="storefront-search" class="sale-visually-hidden">Search products, services, or SKU</label>
+              <input
+                id="storefront-search"
+                type="search"
+                class="search-input"
+                placeholder="Search products, services, or SKU..."
+                autocomplete="off"
+              >
+              <button type="submit" class="search-submit">Search</button>
+            </form>
+          </search>
+        </section>
+
+        <section aria-label="Filter catalog">
+          <div class="filter-bar" id="storefront-filter-bar" role="group" aria-label="Filter items by type or category">
+            <button type="button" class="filter-pill" data-store-filter="all" aria-pressed="true">All Available</button>
+            <button type="button" class="filter-pill" data-store-filter="product" aria-pressed="false">Products</button>
+            <button type="button" class="filter-pill" data-store-filter="service" aria-pressed="false">Services</button>
+            <button type="button" class="filter-pill" data-store-filter="subscription" aria-pressed="false">Subscriptions</button>
+          </div>
+        </section>
+
+        <section class="catalog-section" aria-labelledby="storefront-catalog-heading">
+          <div class="section-header">
+            <h2 class="section-title" id="storefront-catalog-heading">Available Products &amp; Services</h2>
+            <span class="item-sku" id="storefront-result-count">6 items</span>
+          </div>
+
+          <div class="catalog-grid storefront-grid" id="storefront-catalog-grid"></div>
+          <p class="storefront-empty" id="storefront-empty-state" hidden>No items match your search or filter. Try clearing your search.</p>
+        </section>
+      </div>
+
+      <!-- Sticky Desktop Order Summary -->
+      <aside class="storefront-summary-panel" aria-label="Your order summary">
+        <div class="storefront-summary-card">
+          <div class="storefront-summary-head">
+            <h2 class="storefront-summary-title">Your Order</h2>
+            <span class="item-sku" id="sidebar-cart-count">0 items</span>
+          </div>
+
+          <div class="storefront-summary-lines" id="sidebar-cart-lines">
+            <p class="storefront-cart-empty">Tap <strong>Add</strong> on any product or service to start your order.</p>
+          </div>
+
+          <div class="storefront-summary-totals">
+            <div class="storefront-summary-row">
+              <span>Subtotal</span>
+              <span id="sidebar-cart-subtotal">$0.00</span>
+            </div>
+            <div class="storefront-summary-row" id="sidebar-tax-row" hidden>
+              <span id="sidebar-tax-label">Tax (0%)</span>
+              <span id="sidebar-cart-tax">$0.00</span>
+            </div>
+            <div class="storefront-summary-row">
+              <span>Payment Status</span>
+              <span class="storefront-summary-note">Due after approval</span>
+            </div>
+            <div class="storefront-summary-total-row">
+              <span>Estimated Total</span>
+              <strong id="sidebar-cart-total">$0.00</strong>
+            </div>
+          </div>
+
+          <button type="button" class="landing-btn landing-btn-primary storefront-checkout-btn" id="sidebar-review-btn" disabled>
+            <span>Continue to Details</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="storefront-summary-footnote">Submitting sends a pending order to the vendor. No payment is taken here.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Mobile / Tablet Sticky Bottom Order Bar -->
+  <div class="storefront-mobile-bar" id="storefront-mobile-bar" hidden>
+    <div class="storefront-mobile-bar-copy">
+      <span class="storefront-mobile-bar-count" id="mobile-bar-count">0 items</span>
+      <strong class="storefront-mobile-bar-total" id="mobile-bar-total">$0.00</strong>
+    </div>
+    <button type="button" class="landing-btn landing-btn-primary storefront-mobile-bar-btn" id="mobile-review-btn">
+      Review Order <span aria-hidden="true">→</span>
+    </button>
+  </div>
+
+  <!-- Review & Customer Details Dialog -->
+  <dialog id="order-checkout-dialog" class="app-dialog storefront-dialog" closedby="any" aria-labelledby="order-checkout-title">
+    <div class="dialog-header">
+      <div>
+        <h2 class="dialog-title" id="order-checkout-title">Review &amp; Submit Order</h2>
+        <p class="storefront-dialog-sub"><span data-store-name>Northstar Studio LLC</span> · Pending vendor confirmation</p>
+      </div>
+      <button type="button" class="icon-btn" id="close-order-checkout" aria-label="Close order review">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <form id="customer-order-form" class="sale-form storefront-checkout-form">
+      <section class="storefront-dialog-items" aria-label="Selected items">
+        <div class="storefront-summary-head">
+          <span class="sale-card-label">Selected Items (<span id="dialog-cart-count">0</span>)</span>
+          <button type="button" class="section-link storefront-clear-btn" id="clear-order-cart-btn">Clear all</button>
+        </div>
+        <div class="storefront-dialog-lines" id="dialog-cart-lines"></div>
+        <div class="storefront-summary-total-row">
+          <span>Estimated Total</span>
+          <strong id="dialog-cart-total">$0.00</strong>
+        </div>
+      </section>
+
+      <div class="form-row-2">
+        <div class="form-field">
+          <label class="form-label" for="order-customer-name">Full Name / Business <span aria-hidden="true">*</span></label>
+          <input type="text" id="order-customer-name" name="customer_name" class="form-control" placeholder="e.g. Acme Studio" autocomplete="name" required>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="order-customer-phone">Phone / WhatsApp <span aria-hidden="true">*</span></label>
+          <input type="tel" id="order-customer-phone" name="customer_phone" class="form-control" placeholder="e.g. +1 555-0192" inputmode="tel" autocomplete="tel" required>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="order-customer-email">Email Address <span class="storefront-optional">(optional)</span></label>
+        <input type="email" id="order-customer-email" name="customer_email" class="form-control" placeholder="orders@example.com" autocomplete="email">
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="order-customer-notes">Delivery or Order Notes <span class="storefront-optional">(optional)</span></label>
+        <textarea id="order-customer-notes" name="order_notes" class="form-control storefront-textarea" rows="2" placeholder="Preferred pickup/delivery time, special requests..."></textarea>
+      </div>
+
+      <div class="storefront-dialog-notice">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span>After you submit, the vendor will review stock and confirm your order. You’ll get a payment details link once accepted.</span>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" id="cancel-order-checkout">Keep Browsing</button>
+        <button type="submit" class="btn-primary" id="submit-customer-order-btn">Submit Order Request →</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="storefront-footer">
+    <p><span data-store-name>Northstar Studio LLC</span> · Secure Order Request powered by <strong>Pandora Books</strong></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("pb-color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Store Settings — Pandora Books</title>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body class="vendor-page" data-vendor-settings-page>
+  <div class="app-shell">
+    <aside class="desktop-sidebar" aria-label="Desktop navigation">
+      <a href="home.html" class="brand-lockup landing-brand vendor-brand" aria-label="Pandora Books home">
+        <span class="landing-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M4.5 8.2c3.8-1 7.7-.5 11.5 1.8 3.8-2.3 7.7-2.8 11.5-1.8v14.2c-3.8-1-7.7-.5-11.5 1.6-3.8-2.1-7.7-2.6-11.5-1.6V8.2Z" fill="var(--l-emerald)" fill-opacity=".16" stroke="var(--l-emerald)" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M16 10v14" stroke="var(--l-emerald)" stroke-width="1.7"/>
+            <path d="m8.2 19.3 3.6-3.6 2.5 2.1 3.5-4.3 2.7 1.8" stroke="var(--l-gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M17.8 14.4h3.2v3.1" stroke="var(--l-gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>Pandora Books</span>
+      </a>
+
+      <nav aria-label="Primary">
+        <ul class="sidebar-nav-list">
+          <li>
+            <a href="home.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span>Home</span>
+            </a>
+          </li>
+          <li>
+            <a href="inventory.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+              <span>Products</span>
+            </a>
+          </li>
+          <li>
+            <a href="categories.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1.5"/></svg>
+              <span>Categories</span>
+            </a>
+          </li>
+          <li>
+            <a href="sales.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></svg>
+              <span>Orders</span>
+            </a>
+          </li>
+          <li>
+            <a href="customers.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Customers</span>
+            </a>
+          </li>
+          <li>
+            <a href="expenses.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              <span>Expenses &amp; Bills</span>
+            </a>
+          </li>
+          <li>
+            <a href="reports.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <span>Reports</span>
+            </a>
+          </li>
+          <li>
+            <a href="settings.html" class="sidebar-link" aria-current="page">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>Settings</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin/index.html" class="sidebar-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Admin Panel</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-promo">
+        <p class="sidebar-promo-title">Live Storefront Sync</p>
+        <p class="sidebar-promo-desc">Hours, delivery timing, and bank accounts update your order &amp; payment links automatically.</p>
+      </div>
+    </aside>
+
+    <div class="app-main-column">
+      <header class="app-header">
+        <div class="header-inner">
+          <a href="home.html" class="brand-lockup landing-brand vendor-brand" aria-label="Pandora Books home">
+            <span class="landing-logo" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <path d="M4.5 8.2c3.8-1 7.7-.5 11.5 1.8 3.8-2.3 7.7-2.8 11.5-1.8v14.2c-3.8-1-7.7-.5-11.5 1.6-3.8-2.1-7.7-2.6-11.5-1.6V8.2Z" fill="var(--l-emerald)" fill-opacity=".16" stroke="var(--l-emerald)" stroke-width="1.7" stroke-linejoin="round"/>
+                <path d="M16 10v14" stroke="var(--l-emerald)" stroke-width="1.7"/>
+                <path d="m8.2 19.3 3.6-3.6 2.5 2.1 3.5-4.3 2.7 1.8" stroke="var(--l-gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M17.8 14.4h3.2v3.1" stroke="var(--l-gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span>Pandora Books</span>
+          </a>
+          <div class="header-actions">
+            <span class="vendor-online-pill" id="settings-header-status"><i aria-hidden="true"></i>Open</span>
+            <button type="button" class="icon-btn vendor-header-btn" popovertarget="theme-popover" aria-label="Appearance settings">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            </button>
+            <button type="button" class="icon-btn vendor-header-btn" popovertarget="notifications-popover" aria-label="Notifications">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              <span class="notif-dot" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="notifications-popover" class="app-popover" popover="auto">
+        <h2 class="popover-title">Store Alerts</h2>
+        <p class="activity-date">Configure which alerts trigger notifications inside the Notifications section below.</p>
+      </div>
+
+      <div id="theme-popover" class="app-popover" popover="auto">
+        <h2 class="popover-title">Display Theme</h2>
+        <div class="theme-segmented" role="group" aria-label="Color theme">
+          <button type="button" class="theme-option" data-theme-value="system" aria-pressed="true">System</button>
+          <button type="button" class="theme-option" data-theme-value="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-option" data-theme-value="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+
+      <main class="page-container settings-container">
+        <section class="vendor-page-head">
+          <div>
+            <h1 class="vendor-page-title">Store Settings</h1>
+            <p class="vendor-page-sub"><strong id="settings-store-subtitle">Northstar Studio LLC</strong> · Hours, delivery, payments &amp; order rules</p>
+          </div>
+          <div class="settings-head-actions">
+            <a href="order.html" class="wallet-eye-btn vendor-head-link" target="_blank" rel="noopener">Preview Storefront ↗</a>
+            <a href="pay.html" class="wallet-eye-btn vendor-head-link" target="_blank" rel="noopener">Preview Pay Page ↗</a>
+          </div>
+        </section>
+
+        <div id="settings-status-toast" class="status-toast" role="status" aria-live="polite" hidden></div>
+
+        <!-- Live Store Summary Card -->
+        <section class="wallet-card settings-overview-card" aria-label="Current store configuration summary">
+          <div class="wallet-top">
+            <span class="wallet-tier">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/></svg>
+              Store Snapshot
+            </span>
+            <span class="item-type-badge" id="settings-snapshot-badge" data-tone="service">Accepting Orders</span>
+          </div>
+          <div class="settings-summary-grid">
+            <div class="settings-summary-stat">
+              <span class="settings-summary-label">Today’s Hours</span>
+              <strong class="settings-summary-value" id="settings-summary-hours">Mon–Fri · 9:00 AM – 6:00 PM</strong>
+            </div>
+            <div class="settings-summary-stat">
+              <span class="settings-summary-label">Delivery ETA</span>
+              <strong class="settings-summary-value" id="settings-summary-delivery">Same day (2–4 hrs)</strong>
+            </div>
+            <div class="settings-summary-stat">
+              <span class="settings-summary-label">Payment Methods</span>
+              <strong class="settings-summary-value" id="settings-summary-payments">Bank, Card, Pickup</strong>
+            </div>
+            <div class="settings-summary-stat">
+              <span class="settings-summary-label">Bank Accounts</span>
+              <strong class="settings-summary-value" id="settings-summary-banks">1 active</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section Jump Pills -->
+        <nav class="filter-bar settings-nav-bar" aria-label="Settings sections">
+          <a href="#sec-profile" class="filter-pill settings-jump-pill">Store Profile</a>
+          <a href="#sec-hours" class="filter-pill settings-jump-pill">Business Hours</a>
+          <a href="#sec-delivery" class="filter-pill settings-jump-pill">Delivery &amp; Pickup</a>
+          <a href="#sec-payments" class="filter-pill settings-jump-pill">Bank &amp; Payments</a>
+          <a href="#sec-policies" class="filter-pill settings-jump-pill">Orders &amp; Tax</a>
+          <a href="#sec-notifications" class="filter-pill settings-jump-pill">Alerts &amp; Display</a>
+        </nav>
+
+        <form id="vendor-settings-form" class="settings-form" novalidate>
+          <!-- 1. Store Profile & Contact -->
+          <section class="settings-card" id="sec-profile" aria-labelledby="sec-profile-title">
+            <div class="settings-card-head">
+              <div>
+                <h2 class="settings-card-title" id="sec-profile-title">Store Profile &amp; Contact</h2>
+                <p class="settings-card-sub">Shown on your customer order catalog, payment page, and WhatsApp receipts.</p>
+              </div>
+              <span class="item-sku">Public Info</span>
+            </div>
+
+            <div class="settings-grid-2">
+              <div class="form-field">
+                <label class="form-label" for="set-store-name">Business / Store Name</label>
+                <input type="text" id="set-store-name" name="storeName" class="form-control" placeholder="Northstar Studio LLC" required>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="set-store-status">Store Availability</label>
+                <select id="set-store-status" name="storeStatus" class="form-control">
+                  <option value="open">Open — Accepting Orders</option>
+                  <option value="schedule">Auto — Follow Business Hours</option>
+                  <option value="paused">Paused — Temporarily Closed</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="set-store-tagline">Short Description / Tagline</label>
+              <input type="text" id="set-store-tagline" name="tagline" class="form-control" placeholder="POS hardware, accessories &amp; consulting services">
+            </div>
+
+            <div class="settings-grid-2">
+              <div class="form-field">
+                <label class="form-label" for="set-store-whatsapp">WhatsApp Number (for order alerts)</label>
+                <input type="tel" id="set-store-whatsapp" name="whatsapp" class="form-control" placeholder="+1 555-0100" inputmode="tel">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="set-store-email">Support / Billing Email</label>
+                <input type="email" id="set-store-email" name="email" class="form-control" placeholder="hello@northstarstudio.example">
+              </div>
+            </div>
+
+            <div class="settings-grid-2">
+              <div class="form-field">
+                <label class="form-label" for="set-store-address">Store / Pickup Address</label>
+                <input type="text" id="set-store-address" name="address" class="form-control" placeholder="240 Market Street, Suite 4B">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="set-store-currency">Currency &amp; Timezone</label>
+                <div class="settings-inline-selects">
+                  <select id="set-store-currency" name="currency" class="form-control" aria-label="Store currency">
+                    <option value="USD">USD ($)</option>
+                    <option value="NGN">NGN (₦)</option>
+                    <option value="GBP">GBP (£)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GHS">GHS (₵)</option>
+                    <option value="KES">KES (KSh)</option>
+                    <option value="CAD">CAD ($)</option>
+                  </select>
+                  <select id="set-store-timezone" name="timezone" class="form-control" aria-label="Store timezone">
+                    <option value="America/New_York">EST / EDT</option>
+                    <option value="Africa/Lagos">WAT (Lagos)</option>
+                    <option value="Europe/London">GMT / BST</option>
+                    <option value="Africa/Nairobi">EAT (Nairobi)</option>
+                    <option value="America/Los_Angeles">PST / PDT</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Business & Opening Hours -->
+          <section class="settings-card" id="sec-hours" aria-labelledby="sec-hours-title">
+            <div class="settings-card-head">
+              <div>
+                <h2 class="settings-card-title" id="sec-hours-title">Business &amp; Opening Hours</h2>
+                <p class="settings-card-sub">Set when your store opens and closes each day. Customers see these hours before ordering.</p>
+              </div>
+              <div class="settings-quick-btns">
+                <button type="button" class="item-action-btn" id="apply-mon-weekdays-btn">Copy Mon to Mon–Fri</button>
+                <button type="button" class="item-action-btn" id="apply-mon-all-btn">Copy Mon to All</button>
+              </div>
+            </div>
+
+            <div class="hours-list" id="business-hours-list"></div>
+
+            <div class="form-field">
+              <label class="form-label" for="set-away-message">Closed / Holiday Notice <span class="storefront-optional">(shown when paused or closed)</span></label>
+              <input type="text" id="set-away-message" name="awayMessage" class="form-control" placeholder="e.g. Back Monday at 9 AM! You can still browse and leave an order request.">
+            </div>
+          </section>
+
+          <!-- 3. Store Delivery & Pickup -->
+          <section class="settings-card" id="sec-delivery" aria-labelledby="sec-delivery-title">
+            <div class="settings-card-head">
+              <div>
+                <h2 class="settings-card-title" id="sec-delivery-title">Delivery Time &amp; Fulfillment</h2>
+                <p class="settings-card-sub">Control delivery estimates, pickup availability, fees, and order cutoff times.</p>
+              </div>
+              <span class="item-sku">Fulfillment</span>
+            </div>
+
+            <div class="settings-toggle-grid">
+              <label class="settings-toggle-row">
+                <input type="checkbox" id="set-enable-delivery" name="enableDelivery" checked>
+                <span class="settings-toggle-copy">
+                  <strong>Home / Office Delivery</strong>
+                  <span>Allow customers to request delivery to their address.</span>
+                </span>
+                <span class="settings-switch" aria-hidden="true"></span>
+              </label>
+
+              <label class="settings-toggle-row">
+                <input type="checkbox" id="set-enable-pickup" name="enablePickup" checked>
+                <span class="settings-toggle-copy">
+                  <strong>In-Store Pickup</strong>
+                  <span>Let customers collect orders directly at your shop.</span>
+                </span>
+                <span class="settings-switch" aria-hidden="true"></span>
+              </label>
+
+              <label class="settings-toggle-row">
+                <input type="checkbox" id="set-enable-services" name="enableServices" checked>
+                <span class="settings-toggle-copy">
+                  <strong>Remote / On-Site Services</strong>
+                  <span>Accept service bookings and recurring retainers.</span>
+                </span>
+                <span class="settings-switch" aria-hidden="true"></span>
+              </label>
+            </div>
+
+            <div class="settings-grid-2">
+              <div class="form-field">
+                <label class="form-label" for="set-delivery-time">Estimated Delivery Time</label>
+                <input type="text" id="set-delivery-time" name="deliveryTime" class="form-control" placeholder="e.g. Same day (2–4 hrs) or 1–3 business days">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="set-pickup-time">Pickup Readiness Time</label>
+                <input type="text" id="set-pickup-time" name="pickupTime" class="form-control" placeholder="e.g. Ready in 45 mins after confirmation">
+              </div>
+            </div>
+
+            <div class="settings-grid-3">
+              <div class="form-field">
+                <label class="form-label" for="set-delivery-fee">Standard Delivery Fee</label>
+                <input type="number" id="set-delivery-fee" name="deliveryFee" class="form-control" min="0" step="0.01" placeholder="0.00">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="set-free-delivery-min">Free Delivery Over</label>
+                <input type="number" id="set-free-delivery-min" name="freeDeliveryMin" class="form-control" min="0" step="0.01" placeholder="250.00">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="set-same-day-cutoff">Same-Day Cutoff Time</label>
+                <input type="time" id="set-same-day-cutoff" name="sameDayCutoff" class="form-control" value="16:00">
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="set-delivery-areas">Delivery Coverage / Shipping Note</label>
+              <textarea id="set-delivery-areas" name="deliveryAreas" class="form-control storefront-textarea" rows="2" placeholder="e.g. Metro area same-day courier. Nationwide shipping takes 2–4 business days."></textarea>
+            </div>
+          </section>
+
+          <!-- 4. Bank Payment Options -->
+          <section class="settings-card" id="sec-payments" aria-labelledby="sec-payments-title">
+            <div class="settings-card-head">
+              <div>
+                <h2 class="settings-card-title" id="sec-payments-title">Bank Accounts &amp; Payment Options</h2>
+                <p class="settings-card-sub">Choose which payment methods appear on your customer payment link page.</p>
+              </div>
+              <button type="button" class="incoming-accept-btn" id="open-add-bank-btn">+ Add Bank Account</button>
+            </div>
+
+            <div class="settings-toggle-grid">
+              <label class="settings-toggle-row">
+                <input type="checkbox" id="set-pay-transfer" name="payTransfer" checked>
+                <span class="settings-toggle-copy">
+                  <strong>Bank Transfer</strong>
+                  <span>Show your bank account details on the payment page.</span>
+                </span>
+                <span class="settings-switch" aria-hidden="true"></span>
+              </label>
+
+              <label class="settings-toggle-row">
+                <input type="checkbox" id="set-pay-card" name="payCard" checked>
+                <span class="settings-toggle-copy">
+                  <strong>Card / Online Payment</strong>
+                  <span>Allow Paystack, Flutterwave, or Stripe checkout links.</span>
+                </span>
+                <span class="settings-switch" aria-hidden="true"></span>
+              </label>
+
+              <label class="settings-toggle-row">
+                <input type="checkbox" id="set-pay-cash" name="payCash" checked>
+                <span class="settings-toggle-copy">
+                  <strong>Cash / Pay on Pickup</strong>
+                  <span>Let customers pay in person or with your POS terminal.</span>
+                </span>
+                <span class="settings-switch" aria-hidden="true"></span>
+              </label>
+            </div>
+
+            <div class="settings-subhead">
+              <h3 class="settings-mini-title">Saved Bank Transfer Accounts</h3>
+              <span class="item-sku" id="bank-accounts-count">1 account</span>
+            </div>
+            <div class="bank-accounts-list" id="bank-accounts-list"></div>
+            <p class="storefront-empty" id="bank-accounts-empty" hidden>No bank accounts added yet. Click <strong>+ Add Bank Account</strong> to display transfer details to customers.</p>
+
+            <div class="settings-grid-2">
+              <div class="form-field">
+                <label class="form-label" for="set-payment-link-url">Online Payment Link <span class="storefront-optional">(optional)</span></label>
+                <input type="url" id="set-payment-link-url" name="paymentLinkUrl" class="form-control" placeholder="https://paystack.com/pay/your-store">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="set-payment-instructions">Payment Instructions / Note</label>
+                <input type="text" id="set-payment-instructions" name="paymentInstructions" class="form-control" placeholder="Include your Order ID as transfer narration.">
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. Order Workflow, Tax & Receipt Policies -->
+          <section class="settings-card" id="sec-policies" aria-labelledby="sec-policies-title">
+            <div class="settings-card-head">
+              <div>
+                <h2 class="settings-card-title" id="sec-policies-title">Order Workflow, Tax &amp; Policies</h2>
+                <p class="settings-card-sub">Manage approvals, minimum order amounts, tax rates, and receipt messages.</p>
+              </div>
+              <span class="item-sku">Rules</span>
+            </div>
+
+            <div class="settings-toggle-grid">
+              <label class="settings-toggle-row">
+                <input type="checkbox" id="set-require-approval" name="requireApproval" checked>
+                <span class="settings-toggle-copy">
+                  <strong>Require Approval Before Payment</strong>
+                  <span>Customer orders stay pending until you accept &amp; send the payment link.</span>
+                </span>
+                <span class="settings-switch" aria-hidden="true"></span>
+              </label>
+
+              <label class="settings-toggle-row">
+                <input type="checkbox" id="set-allow-backorders" name="allowBackorders">
+                <span class="settings-toggle-copy">
+                  <strong>Allow Out-of-Stock Requests</strong>
+                  <span>Let customers request out-of-stock items as pre-orders.</span>
+                </span>
+                <span class="settings-switch" aria-hidden="true"></span>
+              </label>
+            </div>
+
+            <div class="settings-grid-3">
+              <div class="form-field">
+                <label class="form-label" for="set-min-order">Minimum Order Amount</label>
+                <input type="number" id="set-min-order" name="minOrderAmount" class="form-control" min="0" step="0.01" placeholder="0.00">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="set-tax-rate">Tax / VAT Rate (%)</label>
+                <input type="number" id="set-tax-rate" name="taxRate" class="form-control" min="0" max="50" step="0.1" placeholder="0">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="set-order-prefix">Order / Invoice Prefix</label>
+                <input type="text" id="set-order-prefix" name="orderPrefix" class="form-control" maxlength="10" placeholder="ORD">
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="set-receipt-footer">Receipt &amp; Invoice Footer Message</label>
+              <textarea id="set-receipt-footer" name="receiptFooter" class="form-control storefront-textarea" rows="2" placeholder="Thank you for shopping with Northstar Studio LLC! Returns accepted within 7 days with receipt."></textarea>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="set-order-link-greeting">WhatsApp Order Link Greeting</label>
+              <textarea id="set-order-link-greeting" name="orderLinkGreeting" class="form-control storefront-textarea" rows="2" placeholder="Hi! Browse our available products and services and place your order here:"></textarea>
+            </div>
+          </section>
+
+          <!-- 6. Alerts & Display -->
+          <section class="settings-card" id="sec-notifications" aria-labelledby="sec-notifications-title">
+            <div class="settings-card-head">
+              <div>
+                <h2 class="settings-card-title" id="sec-notifications-title">Notifications &amp; Display</h2>
+                <p class="settings-card-sub">Choose what alerts you want to receive and how the dashboard looks.</p>
+              </div>
+              <span class="item-sku">Preferences</span>
+            </div>
+
+            <div class="settings-toggle-grid">
+              <label class="settings-toggle-row">
+                <input type="checkbox" id="set-notify-orders" name="notifyNewOrders" checked>
+                <span class="settings-toggle-copy">
+                  <strong>New Pending Orders</strong>
+                  <span>Alert when a customer submits an order via your link.</span>
+                </span>
+                <span class="settings-switch" aria-hidden="true"></span>
+              </label>
+
+              <label class="settings-toggle-row">
+                <input type="checkbox" id="set-notify-payments" name="notifyPayments" checked>
+                <span class="settings-toggle-copy">
+                  <strong>Payment Reported Alerts</strong>
+                  <span>Alert when a customer clicks “I’ve Completed Payment”.</span>
+                </span>
+                <span class="settings-switch" aria-hidden="true"></span>
+              </label>
+
+              <label class="settings-toggle-row">
+                <input type="checkbox" id="set-notify-low-stock" name="notifyLowStock" checked>
+                <span class="settings-toggle-copy">
+                  <strong>Low Stock &amp; Overdue Alerts</strong>
+                  <span>Remind when products hit reorder levels or invoices pass due date.</span>
+                </span>
+                <span class="settings-switch" aria-hidden="true"></span>
+              </label>
+            </div>
+
+            <div class="settings-theme-row">
+              <div>
+                <strong class="settings-mini-title">Appearance Theme</strong>
+                <p class="settings-card-sub">Applies across your dashboard and preview pages.</p>
+              </div>
+              <div class="theme-segmented" role="group" aria-label="Color theme">
+                <button type="button" class="theme-option" data-theme-value="system" aria-pressed="true">System</button>
+                <button type="button" class="theme-option" data-theme-value="light" aria-pressed="false">Light</button>
+                <button type="button" class="theme-option" data-theme-value="dark" aria-pressed="false">Dark</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Sticky Save Bar -->
+          <div class="settings-save-bar">
+            <div class="settings-save-status">
+              <span class="settings-unsaved-dot" id="settings-unsaved-dot" hidden aria-hidden="true"></span>
+              <span id="settings-save-hint">All changes saved locally</span>
+            </div>
+            <div class="settings-save-actions">
+              <button type="button" class="btn-secondary settings-reset-btn" id="reset-settings-btn">Reset Defaults</button>
+              <button type="submit" class="landing-btn landing-btn-primary settings-save-btn" id="save-settings-btn">Save Settings</button>
+            </div>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <ul class="bottom-nav-list">
+      <li>
+        <a href="home.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Home</span>
+        </a>
+      </li>
+      <li>
+        <a href="inventory.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+          <span>Products</span>
+        </a>
+      </li>
+      <li>
+        <a href="sales.html" class="vendor-voice-nav" aria-label="Record sale by voice">
+          <span class="vendor-voice-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21M9 21h6"/></svg></span>
+          <span>Voice/POS</span>
+        </a>
+      </li>
+      <li>
+        <a href="sales.html" class="bottom-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></svg>
+          <span>Orders</span>
+        </a>
+      </li>
+      <li>
+        <a href="settings.html" class="bottom-nav-link" aria-current="page">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Add / Edit Bank Account Dialog -->
+  <dialog id="bank-account-dialog" class="app-dialog storefront-dialog" closedby="any" aria-labelledby="bank-dialog-title">
+    <div class="dialog-header">
+      <h2 class="dialog-title" id="bank-dialog-title">Add Bank Account</h2>
+      <button type="button" class="icon-btn" id="close-bank-dialog" aria-label="Close bank account dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <form id="bank-account-form" class="sale-form storefront-checkout-form">
+      <input type="hidden" id="bank-edit-id">
+      <div class="form-field">
+        <label class="form-label" for="bank-form-name">Bank Name <span aria-hidden="true">*</span></label>
+        <input type="text" id="bank-form-name" class="form-control" placeholder="e.g. First Republic Bank / GTBank" required>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="bank-form-holder">Account Holder Name <span aria-hidden="true">*</span></label>
+        <input type="text" id="bank-form-holder" class="form-control" placeholder="e.g. Northstar Studio LLC" required>
+      </div>
+      <div class="form-row-2">
+        <div class="form-field">
+          <label class="form-label" for="bank-form-number">Account Number <span aria-hidden="true">*</span></label>
+          <input type="text" id="bank-form-number" class="form-control" inputmode="numeric" placeholder="0194827563" required>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="bank-form-routing">Routing / Sort Code / IBAN <span class="storefront-optional">(optional)</span></label>
+          <input type="text" id="bank-form-routing" class="form-control" placeholder="021000021">
+        </div>
+      </div>
+      <label class="settings-toggle-row settings-toggle-compact">
+        <input type="checkbox" id="bank-form-primary">
+        <span class="settings-toggle-copy">
+          <strong>Set as Primary Account</strong>
+          <span>Shown first on customer payment links.</span>
+        </span>
+        <span class="settings-switch" aria-hidden="true"></span>
+      </label>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" id="cancel-bank-dialog">Cancel</button>
+        <button type="submit" class="btn-primary" id="save-bank-btn">Save Account</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
