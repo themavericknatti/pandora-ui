@@ -4334,16 +4334,26 @@
     gap: 0.38rem;
     font-size: 0.95rem;
     color: var(--l-text);
+    min-inline-size: 0;
+    overflow: hidden;
+  }
+
+  .vendor-page .vendor-brand > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .vendor-page .vendor-brand .landing-logo {
     inline-size: 1.55rem;
     block-size: 1.55rem;
+    flex-shrink: 0;
   }
 
   .vendor-page .header-actions {
     gap: 0.3rem;
     margin-inline-start: auto;
+    flex-shrink: 0;
   }
 
   .vendor-online-pill {
@@ -4387,7 +4397,7 @@
     background-color: var(--l-gold);
   }
 
-  @media (max-width: 21.5rem) {
+  @media (max-width: 29.99rem) {
     .vendor-page .vendor-online-pill {
       display: none;
     }
@@ -4436,6 +4446,10 @@
   }
 
   /* Bottom nav with raised voice button */
+  .vendor-page .app-main-column {
+    padding-block-end: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 3.25rem);
+  }
+
   .vendor-page .bottom-nav {
     background-color: var(--l-nav-bg);
     border-block-start: 1px solid var(--l-border);
@@ -4978,6 +4992,7 @@
 
   .vendor-page .filter-bar {
     gap: 0.45rem;
+    min-inline-size: 0;
   }
 
   .vendor-page .filter-pill {
@@ -5227,6 +5242,7 @@
 
   .vendor-list-toolbar {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
   }
 
@@ -5263,6 +5279,10 @@
     border: 1px solid var(--l-border);
     background: linear-gradient(160deg, var(--l-card-start), var(--l-card-end));
     box-shadow: var(--l-card-shadow);
+  }
+
+  .vendor-page .item-card[hidden] {
+    display: none;
   }
 
   .vendor-page .item-card:hover {
@@ -7065,7 +7085,7 @@
     text-decoration: none;
   }
 
-  @media (max-width: 22.4rem) {
+  @media (max-width: 29.99rem) {
     .vendor-page .vendor-online-pill {
       display: none;
     }
@@ -7512,18 +7532,25 @@
   .storefront-brand-copy {
     display: grid;
     line-height: 1.15;
+    min-inline-size: 0;
   }
 
   .storefront-brand-name {
     font-size: 0.94rem;
     font-weight: 800;
     color: var(--l-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .storefront-brand-sub {
     font-size: 0.65rem;
     font-weight: 500;
     color: var(--l-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .storefront-cart-btn {
@@ -7589,6 +7616,11 @@
     gap: 0.9rem;
   }
 
+  .storefront-hero .wallet-top {
+    flex-wrap: wrap;
+    row-gap: 0.45rem;
+  }
+
   .storefront-title {
     font-size: clamp(1.45rem, 1.15rem + 1.2vw, 2.15rem);
     font-weight: 800;
@@ -7631,7 +7663,12 @@
 
   .storefront-catalog-col {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
+    min-inline-size: 0;
+  }
+
+  .storefront-catalog-col > * {
     min-inline-size: 0;
   }
 
