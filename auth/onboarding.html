@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("pb-color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Tailor Your Workspace — Pandora Books</title>
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <script src="../assets/js/app.js" defer></script>
+</head>
+<body class="auth-page onboarding-page" data-onboarding-page>
+  <div class="auth-shell onboarding-shell">
+    <header class="auth-topbar onboarding-topbar">
+      <a href="../index.html" class="brand-lockup landing-brand auth-brand" aria-label="Pandora Books home">
+        <span class="landing-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M4.5 8.2c3.8-1 7.7-.5 11.5 1.8 3.8-2.3 7.7-2.8 11.5-1.8v14.2c-3.8-1-7.7-.5-11.5 1.6-3.8-2.1-7.7-2.6-11.5-1.6V8.2Z" fill="var(--l-emerald)" fill-opacity=".16" stroke="var(--l-emerald)" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M16 10v14" stroke="var(--l-emerald)" stroke-width="1.7"/>
+            <path d="m8.2 19.3 3.6-3.6 2.5 2.1 3.5-4.3 2.7 1.8" stroke="var(--l-gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M17.8 14.4h3.2v3.1" stroke="var(--l-gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>Pandora Books</span>
+      </a>
+
+      <button type="button" class="icon-btn auth-theme-btn" popovertarget="theme-popover" aria-label="Appearance settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      </button>
+    </header>
+
+    <div id="theme-popover" class="app-popover" popover="auto">
+      <h2 class="popover-title">Display Theme</h2>
+      <div class="theme-segmented" role="group" aria-label="Color theme">
+        <button type="button" class="theme-option" data-theme-value="system" aria-pressed="true">System</button>
+        <button type="button" class="theme-option" data-theme-value="light" aria-pressed="false">Light</button>
+        <button type="button" class="theme-option" data-theme-value="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+
+    <main class="auth-main onboarding-main">
+      <section class="auth-card onboarding-card" aria-labelledby="onboarding-title">
+        <!-- Compact Top Bar: Progress + Skip -->
+        <div class="onboard-progress" aria-label="Setup progress">
+          <div class="onboard-progress-meta">
+            <span class="onboard-step-label" id="onboard-step-label">Step 1 of 3</span>
+            <a href="../home.html" class="onboard-skip-link" id="onboard-skip-link">Skip for now</a>
+          </div>
+          <div class="onboard-progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" id="onboard-progressbar">
+            <div class="onboard-progress-fill" id="onboard-progress-fill" style="width: 33.33%;"></div>
+          </div>
+        </div>
+
+        <!-- Inline Mascot Strip -->
+        <div class="onboard-mascot-strip">
+          <div class="auth-mascot onboard-mascot" data-auth-mascot data-mood="idle" aria-hidden="true"></div>
+          <div class="onboard-mascot-copy">
+            <p class="onboard-mascot-msg" data-mascot-message>Tell us what you sell.</p>
+            <p class="onboard-aside-note" id="onboard-aside-note">We’ll customize your menus, categories, and order link.</p>
+          </div>
+        </div>
+
+        <div id="auth-status-toast" class="status-toast" role="status" aria-live="polite" hidden></div>
+
+        <form id="onboarding-form" class="sale-form auth-form onboard-form" novalidate>
+          <!-- STEP 1: Business Type -->
+          <div class="onboard-step" data-onboard-step="1">
+            <div class="auth-header onboard-header">
+              <h1 class="auth-title onboard-title" id="onboarding-title">What do you offer?</h1>
+              <p class="auth-subtitle onboard-subtitle">Choose one — you can change this anytime in Settings.</p>
+            </div>
+
+            <div class="onboard-mode-grid" role="radiogroup" aria-label="What do you offer?">
+              <label class="onboard-mode-card">
+                <input type="radio" name="business_mode" value="products" checked>
+                <span class="onboard-mode-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+                </span>
+                <span class="onboard-mode-copy">
+                  <strong>Physical Products</strong>
+                  <span>Items with stock, pickup, or delivery.</span>
+                </span>
+                <span class="onboard-mode-check" aria-hidden="true"></span>
+              </label>
+
+              <label class="onboard-mode-card">
+                <input type="radio" name="business_mode" value="services">
+                <span class="onboard-mode-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg>
+                </span>
+                <span class="onboard-mode-copy">
+                  <strong>Services</strong>
+                  <span>Skills, bookings, repairs, or consulting.</span>
+                </span>
+                <span class="onboard-mode-check" aria-hidden="true"></span>
+              </label>
+
+              <label class="onboard-mode-card">
+                <input type="radio" name="business_mode" value="both">
+                <span class="onboard-mode-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>
+                </span>
+                <span class="onboard-mode-copy">
+                  <strong>Both Products &amp; Services</strong>
+                  <span>e.g. Salon + hair products, shop + repairs.</span>
+                </span>
+                <span class="onboard-mode-check" aria-hidden="true"></span>
+              </label>
+            </div>
+
+            <div class="onboard-preview-inline" aria-live="polite">
+              <span class="onboard-preview-eyebrow">Your menus:</span>
+              <span class="onboard-preview-pill is-highlight" id="onboard-preview-catalog">Products</span>
+              <span class="onboard-preview-pill is-highlight" id="onboard-preview-orders">Orders</span>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="onboard-industry">Business / Industry Type</label>
+              <select id="onboard-industry" name="industry" class="form-control">
+                <option value="general">General Retail / Other</option>
+                <option value="fashion">Fashion, Apparel &amp; Footwear</option>
+                <option value="food">Food, Drinks &amp; Catering</option>
+                <option value="beauty">Beauty, Salon &amp; Skincare</option>
+                <option value="electronics">Electronics, Phones &amp; Repairs</option>
+                <option value="provisions">Provisions &amp; Supermarket</option>
+                <option value="professional">Freelance, Agency &amp; Consulting</option>
+                <option value="logistics">Logistics, Dispatch &amp; Errands</option>
+                <option value="health">Pharmacy, Health &amp; Wellness</option>
+                <option value="home">Home, Furniture &amp; Hardware</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- STEP 2: Tailored Operational Questions -->
+          <div class="onboard-step" data-onboard-step="2" hidden>
+            <div class="auth-header onboard-header">
+              <h2 class="auth-title onboard-title">How do you run things?</h2>
+              <p class="auth-subtitle onboard-subtitle" id="onboard-step2-sub">Quick toggles so we only show fields you actually need.</p>
+            </div>
+
+            <div class="onboard-sections-wrap" id="onboard-sections-wrap">
+              <!-- Products questions -->
+              <div class="onboard-section" id="onboard-products-section">
+                <p class="onboard-section-title">Product Options</p>
+
+                <label class="onboard-toggle-row">
+                  <input type="checkbox" name="track_stock" id="opt-track-stock" checked>
+                  <span class="onboard-toggle-copy">
+                    <strong>Track stock &amp; low-stock alerts</strong>
+                    <span>Get warned before items run out.</span>
+                  </span>
+                </label>
+
+                <div class="form-field">
+                  <span class="form-label">Order fulfillment</span>
+                  <div class="onboard-chip-group" role="group" aria-label="Order fulfillment">
+                    <label class="onboard-chip">
+                      <input type="checkbox" name="fulfillment" value="pickup" checked>
+                      <span>Walk-in / Pickup</span>
+                    </label>
+                    <label class="onboard-chip">
+                      <input type="checkbox" name="fulfillment" value="delivery" checked>
+                      <span>Delivery</span>
+                    </label>
+                  </div>
+                </div>
+
+                <label class="onboard-toggle-row">
+                  <input type="checkbox" name="wholesale" id="opt-wholesale">
+                  <span class="onboard-toggle-copy">
+                    <strong>Sell wholesale / bulk units</strong>
+                    <span>Packs, cartons, and bulk pricing.</span>
+                  </span>
+                </label>
+              </div>
+
+              <!-- Services questions -->
+              <div class="onboard-section" id="onboard-services-section" hidden>
+                <p class="onboard-section-title">Service Options</p>
+
+                <div class="form-field">
+                  <span class="form-label">How you charge</span>
+                  <div class="onboard-chip-group" role="group" aria-label="Service pricing model">
+                    <label class="onboard-chip">
+                      <input type="checkbox" name="pricing_model" value="fixed" checked>
+                      <span>Fixed price</span>
+                    </label>
+                    <label class="onboard-chip">
+                      <input type="checkbox" name="pricing_model" value="hourly">
+                      <span>Hourly</span>
+                    </label>
+                    <label class="onboard-chip">
+                      <input type="checkbox" name="pricing_model" value="quote">
+                      <span>Quote</span>
+                    </label>
+                    <label class="onboard-chip">
+                      <input type="checkbox" name="pricing_model" value="retainer">
+                      <span>Retainer</span>
+                    </label>
+                  </div>
+                </div>
+
+                <label class="onboard-toggle-row">
+                  <input type="checkbox" name="appointments" id="opt-appointments" checked>
+                  <span class="onboard-toggle-copy">
+                    <strong>Scheduled bookings / dates</strong>
+                    <span>Clients include preferred times.</span>
+                  </span>
+                </label>
+
+                <label class="onboard-toggle-row">
+                  <input type="checkbox" name="deposits" id="opt-deposits" checked>
+                  <span class="onboard-toggle-copy">
+                    <strong>Accept deposits / part-payments</strong>
+                    <span>Highlights balance reminders.</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3: Payments & Primary Goal -->
+          <div class="onboard-step" data-onboard-step="3" hidden>
+            <div class="auth-header onboard-header">
+              <h2 class="auth-title onboard-title">Payments &amp; goals</h2>
+              <p class="auth-subtitle onboard-subtitle">Pre-fills your payment link and dashboard focus.</p>
+            </div>
+
+            <div class="form-field">
+              <span class="form-label">How do customers usually pay you?</span>
+              <div class="onboard-chip-group" role="group" aria-label="Payment methods">
+                <label class="onboard-chip">
+                  <input type="checkbox" name="payment_methods" value="cash" checked>
+                  <span>Cash</span>
+                </label>
+                <label class="onboard-chip">
+                  <input type="checkbox" name="payment_methods" value="transfer" id="pay-method-transfer" checked>
+                  <span>Bank Transfer</span>
+                </label>
+                <label class="onboard-chip">
+                  <input type="checkbox" name="payment_methods" value="pos" checked>
+                  <span>POS / Card</span>
+                </label>
+                <label class="onboard-chip">
+                  <input type="checkbox" name="payment_methods" value="credit">
+                  <span>Credit / Pay Later</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="onboard-bank-box" id="onboard-bank-box">
+              <p class="onboard-section-title">Optional · Bank Details for Payment Links</p>
+              <div class="onboard-bank-grid">
+                <div class="form-field">
+                  <label class="form-label" for="onboard-bank-name">Bank Name</label>
+                  <input type="text" id="onboard-bank-name" name="bank_name" class="form-control" placeholder="GTBank, Access...">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="onboard-account-number">Account Number</label>
+                  <input type="text" id="onboard-account-number" name="account_number" class="form-control" inputmode="numeric" maxlength="14" placeholder="0123456789">
+                </div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="onboard-account-name">Account Name</label>
+                <input type="text" id="onboard-account-name" name="account_name" class="form-control" placeholder="Your business or full name">
+              </div>
+            </div>
+
+            <div class="form-field">
+              <span class="form-label">Main goal right now</span>
+              <div class="onboard-chip-group" role="radiogroup" aria-label="Main goal">
+                <label class="onboard-chip">
+                  <input type="radio" name="primary_goal" value="profit" checked>
+                  <span>Sales &amp; profit</span>
+                </label>
+                <label class="onboard-chip">
+                  <input type="radio" name="primary_goal" value="receipts">
+                  <span>WhatsApp receipts</span>
+                </label>
+                <label class="onboard-chip">
+                  <input type="radio" name="primary_goal" value="debts">
+                  <span>Customer debts</span>
+                </label>
+                <label class="onboard-chip">
+                  <input type="radio" name="primary_goal" value="storefront">
+                  <span>Order link</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="onboard-actions">
+            <button type="button" class="btn-secondary onboard-back-btn" id="onboard-back-btn" hidden>← Back</button>
+            <button type="button" class="btn-primary auth-submit onboard-next-btn" id="onboard-next-btn">Continue →</button>
+            <button type="submit" class="btn-primary auth-submit onboard-finish-btn" id="onboard-finish-btn" hidden>Finish &amp; Open Dashboard</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

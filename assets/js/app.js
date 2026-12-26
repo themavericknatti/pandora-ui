@@ -1759,8 +1759,14 @@ function initInventoryPage() {
     addForm.querySelectorAll('input[name="item_type"]').forEach((radio) => {
       radio.addEventListener("change", () => {
         const isService = radio.value === "service";
-        if (stockQtyField) stockQtyField.hidden = isService;
+        const profile = loadBusinessProfile();
+        const hideStock = isService || (profile && profile.trackStock === false);
+        const skuField = document.getElementById("item-sku")?.closest(".form-field");
+        const skuInput = document.getElementById("item-sku");
+        if (stockQtyField) stockQtyField.hidden = hideStock;
         if (costPriceField) costPriceField.hidden = isService;
+        if (skuField) skuField.hidden = isService;
+        if (skuInput) skuInput.required = !isService;
       });
     });
 
@@ -1770,7 +1776,8 @@ function initInventoryPage() {
 
       const type = addForm.querySelector('input[name="item_type"]:checked')?.value || "product";
       const name = document.getElementById("item-name")?.value.trim() || "New Item";
-      const sku = document.getElementById("item-sku")?.value.trim() || "SKU-NEW";
+      const rawSku = document.getElementById("item-sku")?.value.trim();
+      const sku = rawSku || (type === "service" ? "SVC-NEW" : "SKU-NEW");
       const category = categoryField?.value || "general";
       const categoryLabel = categoryField?.selectedOptions[0]?.textContent.trim() || "General";
       const sellPrice = Number(document.getElementById("item-sell-price")?.value || 0);
@@ -3481,17 +3488,39 @@ function initAuthPages() {
       const kind = authForm.dataset.authForm;
       setMascotMood("success");
 
-      if (kind === "login" || kind === "verify") {
+      if (kind === "login") {
         if (toast) {
-          toast.textContent = kind === "verify" ? "Email verified. Opening your dashboard…" : "Signed in. Opening your dashboard…";
+          toast.textContent = "Signed in. Opening your dashboard…";
           toast.hidden = false;
         }
         window.setTimeout(() => {
-          window.location.href = "../index.html";
+          window.location.href = "../home.html";
+        }, 600);
+        return;
+      }
+      if (kind === "verify") {
+        if (toast) {
+          toast.textContent = "Email verified. Let's tailor your workspace…";
+          toast.hidden = false;
+        }
+        window.setTimeout(() => {
+          window.location.href = "onboarding.html";
         }, 600);
         return;
       }
       if (kind === "register") {
+        const storeInput = authForm.querySelector('[name="store_name"]');
+        const phoneInput = authForm.querySelector('[name="whatsapp"]');
+        const emailInput = authForm.querySelector('[name="email"]');
+        try {
+          const settings = loadVendorSettings();
+          if (storeInput?.value.trim()) settings.storeName = storeInput.value.trim();
+          if (phoneInput?.value.trim()) settings.whatsapp = phoneInput.value.trim();
+          if (emailInput?.value.trim()) settings.email = emailInput.value.trim();
+          saveVendorSettings(settings);
+        } catch {
+          // Ignore storage errors
+        }
         if (toast) {
           toast.textContent = "Store details saved. Let's verify your account…";
           toast.hidden = false;
@@ -5520,9 +5549,499 @@ function initPaymentDetailsPage() {
   renderPaymentPage();
 }
 
+const BUSINESS_PROFILE_STORAGE_KEY = "pb-business-profile";
+
+const STARTER_CATEGORIES_BY_INDUSTRY = {
+  general: [
+    { id: "general-items", name: "Featured Items" },
+    { id: "best-sellers", name: "Best Sellers" },
+    { id: "bundles", name: "Bundles & Packages" },
+  ],
+  fashion: [
+    { id: "tops-dresses", name: "Tops & Dresses" },
+    { id: "footwear", name: "Footwear" },
+    { id: "bags-accessories", name: "Bags & Accessories" },
+    { id: "tailoring", name: "Alterations & Tailoring" },
+  ],
+  food: [
+    { id: "meals", name: "Main Meals" },
+    { id: "drinks", name: "Drinks & Smoothies" },
+    { id: "snacks", name: "Pastries & Snacks" },
+    { id: "catering", name: "Event Catering" },
+  ],
+  beauty: [
+    { id: "hair-care", name: "Hair Care" },
+    { id: "skincare", name: "Skincare Products" },
+    { id: "styling-services", name: "Braiding & Styling" },
+    { id: "makeup-nails", name: "Makeup & Nails" },
+  ],
+  electronics: [
+    { id: "phones-tablets", name: "Phones & Tablets" },
+    { id: "accessories", name: "Chargers & Accessories" },
+    { id: "repairs", name: "Diagnostics & Repairs" },
+    { id: "screen-battery", name: "Screen & Battery Swap" },
+  ],
+  provisions: [
+    { id: "groceries", name: "Daily Groceries" },
+    { id: "beverages", name: "Beverages" },
+    { id: "household", name: "Household Essentials" },
+    { id: "bulk-packs", name: "Wholesale Packs" },
+  ],
+  professional: [
+    { id: "consulting", name: "Consulting" },
+    { id: "design-dev", name: "Design & Build" },
+    { id: "retainers", name: "Monthly Retainers" },
+    { id: "audits", name: "Audits & Strategy" },
+  ],
+  logistics: [
+    { id: "same-day", name: "Same-Day Dispatch" },
+    { id: "interstate", name: "Interstate Delivery" },
+    { id: "errands", name: "Errands & Pickups" },
+    { id: "packaging", name: "Packaging Supplies" },
+  ],
+  health: [
+    { id: "otc-meds", name: "Everyday Essentials" },
+    { id: "supplements", name: "Vitamins & Supplements" },
+    { id: "consultations", name: "Consultations" },
+    { id: "personal-care", name: "Personal Care" },
+  ],
+  home: [
+    { id: "furniture", name: "Furniture" },
+    { id: "hardware", name: "Tools & Hardware" },
+    { id: "decor", name: "Home Decor" },
+    { id: "installation", name: "Installations" },
+  ],
+};
+
+function loadBusinessProfile() {
+  try {
+    const raw = localStorage.getItem(BUSINESS_PROFILE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveBusinessProfile(profile) {
+  try {
+    localStorage.setItem(BUSINESS_PROFILE_STORAGE_KEY, JSON.stringify(profile));
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
+function applyBusinessProfileToVendorShell() {
+  const profile = loadBusinessProfile();
+  if (!profile) return;
+
+  const mode = profile.businessMode || "both";
+  const trackStock = profile.trackStock !== false;
+  const appointments = Boolean(profile.appointments);
+  const catalogLabel = mode === "products" ? "Products" : mode === "services" ? "Services" : "Catalog";
+  const ordersLabel = mode === "products" ? "Orders" : mode === "services" ? "Jobs & Bookings" : "Orders & Jobs";
+  const modeDisplay = mode === "products" ? "Products Only" : mode === "services" ? "Services Only" : "Products & Services";
+
+  document.body.dataset.businessMode = mode;
+
+  // Sidebar & mobile nav labels
+  document.querySelectorAll('a[href="inventory.html"].sidebar-link span, a[href="inventory.html"].bottom-nav-link span').forEach((el) => {
+    el.textContent = catalogLabel;
+  });
+  document.querySelectorAll('a[href="sales.html"].sidebar-link span, a[href="sales.html"].bottom-nav-link span').forEach((el) => {
+    el.textContent = ordersLabel;
+  });
+
+  // Settings summary
+  const summaryMode = document.getElementById("settings-summary-mode");
+  if (summaryMode) summaryMode.textContent = modeDisplay;
+
+  // Inventory / Catalog page adaptation
+  const inventoryGrid = document.getElementById("catalog-grid");
+  const addItemForm = document.getElementById("add-item-form");
+  if (inventoryGrid && addItemForm) {
+    const pageTitle = document.querySelector(".vendor-page-title");
+    const sectionHeading = document.getElementById("inventory-heading");
+    const dialogTitle = document.getElementById("add-item-title");
+    const typeFieldset = addItemForm.querySelector("fieldset.payment-fieldset");
+    const stockField = document.getElementById("stock-qty-field");
+    const costField = document.getElementById("cost-price-field");
+    const skuInput = document.getElementById("item-sku");
+    const skuField = skuInput?.closest(".form-field");
+    const nameInput = document.getElementById("item-name");
+    const priceLabel = document.querySelector('label[for="item-sell-price"]');
+
+    const setFilterPillVisible = (cat, visible) => {
+      const pill = document.querySelector(`.filter-pill[data-category="${cat}"]`);
+      if (pill) pill.hidden = !visible;
+    };
+
+    if (mode === "products") {
+      if (pageTitle) pageTitle.textContent = "Products & Stock";
+      if (sectionHeading) sectionHeading.textContent = "Products";
+      if (dialogTitle) dialogTitle.textContent = "Add Product";
+      if (typeFieldset) typeFieldset.hidden = true;
+      const prodRadio = addItemForm.querySelector('input[name="item_type"][value="product"]');
+      if (prodRadio) prodRadio.checked = true;
+      if (stockField) stockField.hidden = !trackStock;
+      if (costField) costField.hidden = false;
+      if (skuField) skuField.hidden = false;
+      if (skuInput) skuInput.required = true;
+      setFilterPillVisible("service", false);
+      setFilterPillVisible("subscription", false);
+      if (!trackStock) {
+        setFilterPillVisible("low-stock", false);
+        setFilterPillVisible("out-of-stock", false);
+      }
+    } else if (mode === "services") {
+      if (pageTitle) pageTitle.textContent = "Services Catalog";
+      if (sectionHeading) sectionHeading.textContent = "Services";
+      if (dialogTitle) dialogTitle.textContent = "Add Service";
+      if (typeFieldset) typeFieldset.hidden = true;
+      const svcRadio = addItemForm.querySelector('input[name="item_type"][value="service"]');
+      if (svcRadio) svcRadio.checked = true;
+      if (stockField) stockField.hidden = true;
+      if (costField) costField.hidden = true;
+      if (skuField) skuField.hidden = true;
+      if (skuInput) skuInput.required = false;
+      if (nameInput) nameInput.placeholder = "e.g. Hair Braiding, Phone Repair";
+      if (priceLabel) priceLabel.innerHTML = 'Service Price <span aria-hidden="true">*</span>';
+      setFilterPillVisible("product", false);
+      setFilterPillVisible("low-stock", false);
+      setFilterPillVisible("out-of-stock", false);
+    } else {
+      if (pageTitle) pageTitle.textContent = "Products & Services";
+      if (sectionHeading) sectionHeading.textContent = "Products & Services";
+      if (dialogTitle) dialogTitle.textContent = "Add Product or Service";
+      if (typeFieldset) typeFieldset.hidden = false;
+      if (!trackStock) {
+        if (stockField) stockField.hidden = true;
+        setFilterPillVisible("low-stock", false);
+        setFilterPillVisible("out-of-stock", false);
+      }
+    }
+  }
+
+  // Customer Order Storefront (order.html) adaptation
+  if (document.body.dataset.storefrontPage === "order") {
+    const heroTitle = document.querySelector(".storefront-title");
+    const heroSub = document.querySelector(".storefront-subtitle");
+    const catalogHeading = document.getElementById("storefront-catalog-heading");
+    const summaryTitle = document.querySelector(".storefront-summary-title");
+    const checkoutTitle = document.getElementById("order-checkout-title");
+    const submitBtn = document.getElementById("submit-customer-order-btn");
+    const notesLabel = document.querySelector('label[for="order-customer-notes"]');
+    const notesInput = document.getElementById("order-customer-notes");
+
+    const setStoreFilterVisible = (val, visible) => {
+      const btn = document.querySelector(`[data-store-filter="${val}"]`);
+      if (btn) btn.hidden = !visible;
+    };
+
+    const storeName = loadVendorSettings().storeName;
+
+    if (mode === "products") {
+      if (heroTitle) heroTitle.textContent = "Browse & Place Your Order";
+      if (catalogHeading) catalogHeading.textContent = "Available Products";
+      setStoreFilterVisible("service", false);
+      setStoreFilterVisible("subscription", false);
+    } else if (mode === "services") {
+      if (heroTitle) heroTitle.textContent = "Request a Service";
+      if (heroSub) {
+        const strong = document.createElement("strong");
+        strong.dataset.storeName = "";
+        strong.textContent = storeName;
+        heroSub.replaceChildren(
+          "Choose the services you need from ",
+          strong,
+          " and send your request. We’ll confirm availability and share your payment details link.",
+        );
+      }
+      if (catalogHeading) catalogHeading.textContent = "Available Services";
+      if (summaryTitle) summaryTitle.textContent = "Your Request";
+      if (checkoutTitle) checkoutTitle.textContent = "Review & Send Request";
+      if (submitBtn) submitBtn.textContent = "Send Service Request →";
+      if (notesLabel) {
+        notesLabel.innerHTML = appointments
+          ? 'Preferred Date, Time &amp; Job Notes <span class="storefront-optional">(optional)</span>'
+          : 'Job Details &amp; Notes <span class="storefront-optional">(optional)</span>';
+      }
+      if (notesInput) {
+        notesInput.placeholder = appointments
+          ? "Preferred date/time, location, and any details..."
+          : "Describe what you need and any special instructions...";
+      }
+      setStoreFilterVisible("product", false);
+    } else {
+      if (heroTitle) heroTitle.textContent = "Browse Products & Services";
+      if (catalogHeading) catalogHeading.textContent = "Available Products & Services";
+      if (appointments && notesInput) {
+        notesInput.placeholder = "Preferred date/time, delivery address, or special requests...";
+      }
+    }
+  }
+}
+
+function initOnboardingPage() {
+  const page = document.querySelector("[data-onboarding-page]");
+  if (!page) return;
+
+  const form = document.getElementById("onboarding-form");
+  if (!form) return;
+
+  const steps = Array.from(form.querySelectorAll("[data-onboard-step]"));
+  const backBtn = document.getElementById("onboard-back-btn");
+  const nextBtn = document.getElementById("onboard-next-btn");
+  const finishBtn = document.getElementById("onboard-finish-btn");
+  const stepLabel = document.getElementById("onboard-step-label");
+  const progressBar = document.getElementById("onboard-progressbar");
+  const progressFill = document.getElementById("onboard-progress-fill");
+  const mascot = document.querySelector("[data-auth-mascot]");
+  const mascotMsg = document.querySelector("[data-mascot-message]");
+  const asideNote = document.getElementById("onboard-aside-note");
+  const toast = document.getElementById("auth-status-toast");
+
+  const productsSection = document.getElementById("onboard-products-section");
+  const servicesSection = document.getElementById("onboard-services-section");
+  const step2Sub = document.getElementById("onboard-step2-sub");
+  const transferToggle = document.getElementById("pay-method-transfer");
+  const bankBox = document.getElementById("onboard-bank-box");
+
+  const existing = loadBusinessProfile();
+  if (existing) {
+    const modeRadio = form.querySelector(`input[name="business_mode"][value="${existing.businessMode}"]`);
+    if (modeRadio) modeRadio.checked = true;
+    const industryEl = document.getElementById("onboard-industry");
+    if (industryEl && existing.industry) industryEl.value = existing.industry;
+    if (typeof existing.trackStock === "boolean") {
+      const el = document.getElementById("opt-track-stock");
+      if (el) el.checked = existing.trackStock;
+    }
+    if (typeof existing.wholesale === "boolean") {
+      const el = document.getElementById("opt-wholesale");
+      if (el) el.checked = existing.wholesale;
+    }
+    if (typeof existing.appointments === "boolean") {
+      const el = document.getElementById("opt-appointments");
+      if (el) el.checked = existing.appointments;
+    }
+    if (typeof existing.deposits === "boolean") {
+      const el = document.getElementById("opt-deposits");
+      if (el) el.checked = existing.deposits;
+    }
+    if (Array.isArray(existing.fulfillment)) {
+      form.querySelectorAll('input[name="fulfillment"]').forEach((el) => {
+        el.checked = existing.fulfillment.includes(el.value);
+      });
+    }
+    if (Array.isArray(existing.pricingModel)) {
+      form.querySelectorAll('input[name="pricing_model"]').forEach((el) => {
+        el.checked = existing.pricingModel.includes(el.value);
+      });
+    }
+    if (Array.isArray(existing.paymentMethods)) {
+      form.querySelectorAll('input[name="payment_methods"]').forEach((el) => {
+        el.checked = existing.paymentMethods.includes(el.value);
+      });
+    }
+    if (existing.primaryGoal) {
+      const goalRadio = form.querySelector(`input[name="primary_goal"][value="${existing.primaryGoal}"]`);
+      if (goalRadio) goalRadio.checked = true;
+    }
+  }
+
+  let currentStep = 1;
+
+  const getSelectedMode = () => {
+    const checked = form.querySelector('input[name="business_mode"]:checked');
+    return checked ? checked.value : "products";
+  };
+
+  const syncConditionalPanels = () => {
+    const mode = getSelectedMode();
+    const showProducts = mode === "products" || mode === "both";
+    const showServices = mode === "services" || mode === "both";
+    if (productsSection) productsSection.hidden = !showProducts;
+    if (servicesSection) servicesSection.hidden = !showServices;
+
+    const sectionsWrap = document.getElementById("onboard-sections-wrap");
+    if (sectionsWrap) sectionsWrap.classList.toggle("is-split", showProducts && showServices);
+
+    // Update live workspace preview in left aside
+    const previewMode = document.getElementById("onboard-preview-mode");
+    const previewCatalog = document.getElementById("onboard-preview-catalog");
+    const previewOrders = document.getElementById("onboard-preview-orders");
+    const previewOrderTitle = document.getElementById("onboard-preview-order-title");
+    if (previewMode) {
+      previewMode.textContent = mode === "products" ? "Products Only" : mode === "services" ? "Services Only" : "Products & Services";
+    }
+    if (previewCatalog) {
+      previewCatalog.textContent = mode === "products" ? "Products" : mode === "services" ? "Services" : "Catalog";
+    }
+    if (previewOrders) {
+      previewOrders.textContent = mode === "products" ? "Orders" : mode === "services" ? "Jobs & Bookings" : "Orders & Jobs";
+    }
+    if (previewOrderTitle) {
+      previewOrderTitle.textContent =
+        mode === "products"
+          ? "Browse & Place Your Order"
+          : mode === "services"
+            ? "Request a Service"
+            : "Browse Products & Services";
+    }
+
+    if (step2Sub) {
+      step2Sub.textContent =
+        mode === "products"
+          ? "Quick toggles for your stock and order delivery."
+          : mode === "services"
+            ? "Quick toggles for how you price and schedule work."
+            : "Quick toggles for both your products and your services.";
+    }
+    if (bankBox && transferToggle) {
+      bankBox.hidden = !transferToggle.checked;
+    }
+  };
+
+  const stepCopy = {
+    1: {
+      msg: "Tell us what you sell.",
+      note: "We’ll shape your menus, categories, and order link to match your business.",
+    },
+    2: {
+      msg: "Nice! A quick tune-up.",
+      note: "These defaults keep your day-to-day screens clean and focused on what matters.",
+    },
+    3: {
+      msg: "Almost ready to launch!",
+      note: "Add how customers pay you so receipts and payment links work right away.",
+    },
+  };
+
+  const renderStep = (step) => {
+    currentStep = Math.max(1, Math.min(3, step));
+    syncConditionalPanels();
+
+    steps.forEach((panel) => {
+      panel.hidden = Number(panel.dataset.onboardStep) !== currentStep;
+    });
+
+    document.querySelectorAll("[data-stepper-item]").forEach((item) => {
+      const idx = Number(item.dataset.stepperItem);
+      const dot = item.querySelector(".onboard-stepper-dot");
+      if (idx === currentStep) {
+        item.setAttribute("aria-current", "step");
+        item.classList.remove("is-done");
+        if (dot) dot.textContent = String(idx);
+      } else if (idx < currentStep) {
+        item.removeAttribute("aria-current");
+        item.classList.add("is-done");
+        if (dot) dot.textContent = "✓";
+      } else {
+        item.removeAttribute("aria-current");
+        item.classList.remove("is-done");
+        if (dot) dot.textContent = String(idx);
+      }
+    });
+
+    if (stepLabel) stepLabel.textContent = `Step ${currentStep} of 3`;
+    if (progressBar) progressBar.setAttribute("aria-valuenow", String(currentStep));
+    if (progressFill) progressFill.style.width = `${(currentStep / 3) * 100}%`;
+
+    if (backBtn) backBtn.hidden = currentStep === 1;
+    if (nextBtn) nextBtn.hidden = currentStep === 3;
+    if (finishBtn) finishBtn.hidden = currentStep !== 3;
+
+    if (mascotMsg && stepCopy[currentStep]) mascotMsg.textContent = stepCopy[currentStep].msg;
+    if (asideNote && stepCopy[currentStep]) asideNote.textContent = stepCopy[currentStep].note;
+    if (mascot) mascot.dataset.mood = currentStep === 3 ? "watching" : "idle";
+  };
+
+  form.querySelectorAll('input[name="business_mode"]').forEach((radio) => {
+    radio.addEventListener("change", syncConditionalPanels);
+  });
+  transferToggle?.addEventListener("change", syncConditionalPanels);
+
+  nextBtn?.addEventListener("click", () => renderStep(currentStep + 1));
+  backBtn?.addEventListener("click", () => renderStep(currentStep - 1));
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const businessMode = getSelectedMode();
+    const industry = document.getElementById("onboard-industry")?.value || "general";
+    const fulfillment = Array.from(form.querySelectorAll('input[name="fulfillment"]:checked')).map((el) => el.value);
+    const pricingModel = Array.from(form.querySelectorAll('input[name="pricing_model"]:checked')).map((el) => el.value);
+    const paymentMethods = Array.from(form.querySelectorAll('input[name="payment_methods"]:checked')).map((el) => el.value);
+    const primaryGoal = form.querySelector('input[name="primary_goal"]:checked')?.value || "profit";
+
+    const profile = {
+      businessMode,
+      industry,
+      trackStock: Boolean(document.getElementById("opt-track-stock")?.checked),
+      wholesale: Boolean(document.getElementById("opt-wholesale")?.checked),
+      fulfillment,
+      pricingModel,
+      appointments: Boolean(document.getElementById("opt-appointments")?.checked),
+      deposits: Boolean(document.getElementById("opt-deposits")?.checked),
+      paymentMethods,
+      primaryGoal,
+      completedAt: new Date().toISOString(),
+    };
+    saveBusinessProfile(profile);
+
+    // Seed starter categories for the selected industry
+    const starter = STARTER_CATEGORIES_BY_INDUSTRY[industry];
+    if (starter && starter.length) {
+      saveVendorCategories(starter.map((item) => ({ ...item })));
+    }
+
+    // Sync relevant flags into vendor settings
+    const settings = loadVendorSettings();
+    settings.enableServices = businessMode === "services" || businessMode === "both";
+    settings.enableDelivery = fulfillment.includes("delivery");
+    settings.enablePickup = fulfillment.includes("pickup");
+    settings.payCash = paymentMethods.includes("cash");
+    settings.payTransfer = paymentMethods.includes("transfer");
+    settings.payCard = paymentMethods.includes("pos");
+
+    const bankName = document.getElementById("onboard-bank-name")?.value.trim();
+    const accountNumber = document.getElementById("onboard-account-number")?.value.trim();
+    const accountName = document.getElementById("onboard-account-name")?.value.trim();
+    if (bankName && accountNumber) {
+      settings.bankAccounts = [
+        {
+          id: "bank-onboard-1",
+          bankName,
+          accountName: accountName || settings.storeName,
+          accountNumber,
+          routingCode: "",
+          isPrimary: true,
+        },
+        ...settings.bankAccounts.filter((b) => b.id !== "bank-onboard-1").map((b) => ({ ...b, isPrimary: false })),
+      ];
+    }
+    saveVendorSettings(settings);
+
+    if (mascot) mascot.dataset.mood = "success";
+    if (mascotMsg) mascotMsg.textContent = "All set! Welcome in.";
+    if (toast) {
+      toast.textContent = "Workspace tailored! Opening your dashboard…";
+      toast.hidden = false;
+    }
+
+    window.setTimeout(() => {
+      window.location.href = "../home.html";
+    }, 650);
+  });
+
+  renderStep(1);
+}
+
 initTheme();
 initMobileNavDrawer();
 initAuthPages();
+initOnboardingPage();
 initLandingMenu();
 initLandingMascot();
 initLandingVideoModal();
@@ -5546,3 +6065,4 @@ initVendorOrderLinkAndIncoming();
 initPaymentDetailsPage();
 initVendorSettingsPage();
 syncVendorShellFromSettings();
+applyBusinessProfileToVendorShell();
